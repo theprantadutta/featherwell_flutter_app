@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "Featherwell",
+  "@appTitle": {"description": "App name shown in the task switcher and splash."},
+  "tagline": "Bird Sort Puzzle",
+  "@tagline": {"description": "Subtitle under the logo."}
+}
