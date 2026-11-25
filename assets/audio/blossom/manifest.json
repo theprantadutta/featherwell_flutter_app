@@ -1,0 +1,56 @@
+{
+  "contractVersion": 1,
+  "biome": "blossom",
+  "key": "D major",
+  "scale": [
+    62,
+    64,
+    66,
+    69,
+    71
+  ],
+  "bpm": 92.0,
+  "beatsPerBar": 4,
+  "barsPerLoop": 16,
+  "sampleRate": 48000,
+  "loopSamples": 2003478,
+  "ambience": {
+    "file": "ambience.ogg",
+    "gainDb": 0
+  },
+  "bed": {
+    "file": "bed.ogg",
+    "gainDb": 0
+  },
+  "stems": {
+    "robin": {
+      "file": "robin.ogg",
+      "gainDb": 0
+    },
+    "bluebird": {
+      "file": "bluebird.ogg",
+      "gainDb": 0
+    },
+    "finch": {
+      "file": "finch.ogg",
+      "gainDb": 0
+    },
+    "parakeet": {
+      "file": "parakeet.ogg",
+      "gainDb": 0
+    },
+    "cardinal": {
+      "file": "cardinal.ogg",
+      "gainDb": 0
+    },
+    "owl": {
+      "file": "owl.ogg",
+      "gainDb": 0
+    }
+  },
+  "sting": {
+    "file": "sting.ogg",
+    "offsetBeats": 1,
+    "gainDb": 0
+  }
+}

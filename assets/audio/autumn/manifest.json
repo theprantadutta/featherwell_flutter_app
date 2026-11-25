@@ -1,0 +1,56 @@
+{
+  "contractVersion": 1,
+  "biome": "autumn",
+  "key": "Eb major",
+  "scale": [
+    63,
+    65,
+    67,
+    70,
+    72
+  ],
+  "bpm": 84.0,
+  "beatsPerBar": 4,
+  "barsPerLoop": 12,
+  "sampleRate": 48000,
+  "loopSamples": 1645714,
+  "ambience": {
+    "file": "ambience.ogg",
+    "gainDb": 0
+  },
+  "bed": {
+    "file": "bed.ogg",
+    "gainDb": 0
+  },
+  "stems": {
+    "robin": {
+      "file": "robin.ogg",
+      "gainDb": 0
+    },
+    "bluebird": {
+      "file": "bluebird.ogg",
+      "gainDb": 0
+    },
+    "finch": {
+      "file": "finch.ogg",
+      "gainDb": 0
+    },
+    "parakeet": {
+      "file": "parakeet.ogg",
+      "gainDb": 0
+    },
+    "cardinal": {
+      "file": "cardinal.ogg",
+      "gainDb": 0
+    },
+    "owl": {
+      "file": "owl.ogg",
+      "gainDb": 0
+    }
+  },
+  "sting": {
+    "file": "sting.ogg",
+    "offsetBeats": 1,
+    "gainDb": 0
+  }
+}
