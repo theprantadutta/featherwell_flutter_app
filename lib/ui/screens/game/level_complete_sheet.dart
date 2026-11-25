@@ -63,7 +63,6 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
   void initState() {
     super.initState();
     _controller.addListener(_maybeFireStarThree);
-    if (widget.reduceMotion) _controller.value = 1;
     final auto = widget.autoNextAfter;
     if (auto != null) {
       Future<void>.delayed(auto, () {

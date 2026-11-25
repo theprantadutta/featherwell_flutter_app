@@ -37,6 +37,23 @@ final class BirdSprite {
   double hatchStart = double.nan;
   double fade = 1;
   double fadeTarget = 1;
+  double _fadeFrom = 1;
+  double _fadeStart = 0;
+  double _fadeMs = 200;
+
+  /// Fades to [target] over [ms], starting at [now] (time-based, not per frame).
+  void fadeTo(double target, double now, {double ms = 200}) {
+    _fadeFrom = fade;
+    fadeTarget = target;
+    _fadeStart = now;
+    _fadeMs = ms;
+  }
+
+  void _tickFade(double now) {
+    if (fade == fadeTarget) return;
+    final k = _fadeMs <= 0 ? 1.0 : ((now - _fadeStart) / _fadeMs).clamp(0.0, 1.0);
+    fade = _fadeFrom + (fadeTarget - _fadeFrom) * k;
+  }
 }
 
 final class BranchFx {
@@ -63,7 +80,7 @@ final class BoardScene extends ChangeNotifier {
     required this.layout,
     required Board board,
     required this.listener,
-    this.reduceMotion = false,
+    this._reduceMotion = false,
     math.Random? random,
   }) : _random = random ?? math.Random() {
     _rebuild(board, fadeIn: false);
@@ -72,7 +89,18 @@ final class BoardScene extends ChangeNotifier {
   final MotionSpec spec;
   BoardLayout layout;
   final BoardSceneListener listener;
-  bool reduceMotion;
+  bool _reduceMotion;
+
+  bool get reduceMotion => _reduceMotion;
+
+  /// Applies to every bird right away (the OS setting or toggle can change mid-level).
+  set reduceMotion(bool value) {
+    if (value == _reduceMotion) return;
+    _reduceMotion = value;
+    for (final s in perched.followedBy(_departing)) {
+      s.animator.reduceMotion = value;
+    }
+  }
   final math.Random _random;
 
   final List<List<BirdSprite>> _slots = [];
@@ -125,7 +153,7 @@ final class BoardScene extends ChangeNotifier {
         facesLeft: geometry.birdsFaceLeft, asleep: asleep, egg: piece is Egg);
     if (fadeIn) {
       sprite.fade = 0;
-      sprite.fadeTarget = 1;
+      sprite.fadeTo(1, _now);
     }
     return sprite;
   }
@@ -253,12 +281,12 @@ final class BoardScene extends ChangeNotifier {
   static const hatchMs = 450.0;
 
   void _hatch(BirdSprite egg, double start) {
-    egg.hatchStart = reduceMotion ? start - hatchMs : start;
+    if (!reduceMotion) egg.hatchStart = start;
     _at(start + (reduceMotion ? 0 : hatchMs), () {
       egg.egg = false;
       egg.hatchStart = double.nan;
-      egg.fade = 0.2;
-      egg.fadeTarget = 1;
+      egg.fade = reduceMotion ? 0 : 0.2;
+      egg.fadeTo(1, _now);
       egg.animator.play('landing');
       listener.onHatch(egg.species);
     });
@@ -295,7 +323,7 @@ final class BoardScene extends ChangeNotifier {
       final bird = birds[order[k]];
       bird.departing = true;
       if (reduceMotion) {
-        _at(crouchAt, () => bird.fadeTarget = 0);
+        _at(crouchAt, () => bird.fadeTo(0, _now, ms: 240));
         continue;
       }
       _at(crouchAt + k * 70, () {
@@ -349,6 +377,7 @@ final class BoardScene extends ChangeNotifier {
     for (final s in _departing) {
       if (!s.animator.isSinging) continue;
       s.animator.onBeat(_now, barStart: barStart);
+      if (reduceMotion) continue;
       final beak = Offset(s.facesLeft ? -4.8 : 4.8, -20.4);
       particles.add(Particle('note', s.position + beak, _now,
           {'sign': (_noteSign = -_noteSign).toDouble()}, s.species));
@@ -368,12 +397,7 @@ final class BoardScene extends ChangeNotifier {
       if (flight != null) {
         sprite.position = flight.at(_now - sprite.flightStart);
       }
-      if (sprite.fade != sprite.fadeTarget) {
-        final step = 1 / 12;
-        sprite.fade = sprite.fade < sprite.fadeTarget
-            ? math.min(sprite.fadeTarget, sprite.fade + step)
-            : math.max(sprite.fadeTarget, sprite.fade - step);
-      }
+      sprite._tickFade(_now);
       sprite.animator.tick(_now);
     }
     particles.removeWhere((p) => _now - p.start > 1900);

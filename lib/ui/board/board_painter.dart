@@ -43,6 +43,7 @@ final class BoardPainter extends CustomPainter {
     required this.pillFill,
     required this.pillInk,
     this.bold = false,
+    this.halo = const Color(0x662E8FE6),
   }) : super(repaint: scene);
 
   final BoardScene scene;
@@ -55,6 +56,9 @@ final class BoardPainter extends CustomPainter {
   final Color pillFill;
   final Color pillInk;
   final bool bold;
+
+  /// Reduce motion replaces the selection flutter with a lift + this halo.
+  final Color halo;
 
   static final _eggs = EggPainter();
   static final Map<(int, int), TextPainter> _pillText = {};
@@ -80,6 +84,7 @@ final class BoardPainter extends CustomPainter {
       _paintGhost(canvas, layout, i);
     }
     final unit = TreeMetrics.birdUnitScale * layout.scale;
+    if (scene.reduceMotion) _paintHalos(canvas, layout);
     for (var b = 0; b < layout.branches.length; b++) {
       for (final sprite in scene.spritesOn(b)) {
         if (sprite.flight == null) _paintBird(canvas, layout, sprite, unit);
@@ -170,6 +175,18 @@ final class BoardPainter extends CustomPainter {
     canvas.restore();
   }
 
+  void _paintHalos(Canvas canvas, BoardLayout layout) {
+    final paint = Paint()..color = halo;
+    for (final sprite in scene.perched) {
+      if (sprite.egg || !sprite.animator.isSelected) continue;
+      final c = layout.toScreen(sprite.position + const Offset(0, -18));
+      canvas.drawOval(
+          Rect.fromCenter(
+              center: c, width: 44 * layout.scale, height: 52 * layout.scale),
+          paint);
+    }
+  }
+
   /// The capacity pill under a twig's tip (twig icon stitch + number).
   void _paintTwigPill(Canvas canvas, BoardLayout layout, BranchGeometry g) {
     final tip = layout.toScreen(g.slots.last + const Offset(0, 14));
@@ -238,6 +255,17 @@ final class BoardPainter extends CustomPainter {
         canvas.rotate(pose.rotation * math.pi / 180);
         canvas.scale(pose.sx * layout.scale);
         canvas.drawPath(_feather, Paint()..color = color.withValues(alpha: a));
+        canvas.restore();
+      } else if (p.kind == 'wakeNote' && scene.reduceMotion) {
+        if (t > 600) continue;
+        final at = layout.toScreen(
+            p.origin + Offset(p.vars['dx']!, p.vars['dy']! - 10));
+        final a = t < 120 ? t / 120 : (600 - t) / 480;
+        canvas.save();
+        canvas.translate(at.dx, at.dy);
+        canvas.scale(layout.scale);
+        canvas.drawPath(_note,
+            Paint()..color = palette.shade.withValues(alpha: a.clamp(0, 1)));
         canvas.restore();
       } else if (p.kind == 'wakeNote') {
         final k = (t / 900).clamp(0.0, 1.0);
