@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../engine/model/species.dart';
 import '../birds/bird_painter.dart';
+import '../birds/egg_painter.dart';
 import '../felt/stitch_border.dart';
 import '../motion/motion_spec.dart';
 import '../motion/ui_clip.dart';
 import '../theme/tokens.dart';
+import 'ambient_particles.dart';
 import 'board_layout.dart';
 import 'board_scene.dart';
 import 'scene_art.dart';
@@ -37,6 +39,10 @@ final class BoardPainter extends CustomPainter {
     required this.spec,
     required this.danger,
     required this.ghost,
+    required this.ambient,
+    required this.pillFill,
+    required this.pillInk,
+    this.bold = false,
   }) : super(repaint: scene);
 
   final BoardScene scene;
@@ -45,7 +51,13 @@ final class BoardPainter extends CustomPainter {
   final MotionSpec spec;
   final Color danger;
   final Color ghost;
+  final AmbientParticles? ambient;
+  final Color pillFill;
+  final Color pillInk;
+  final bool bold;
 
+  static final _eggs = EggPainter();
+  static final Map<(int, int), TextPainter> _pillText = {};
   final _pose = PartPose();
   final _imagePaint = Paint()..filterQuality = FilterQuality.medium;
 
@@ -61,7 +73,9 @@ final class BoardPainter extends CustomPainter {
     );
     for (final g in layout.branches) {
       _paintBranch(canvas, layout, g);
+      if (g.capacity < Species.flockSize) _paintTwigPill(canvas, layout, g);
     }
+    ambient?.paint(canvas, layout, size);
     for (final i in scene.ghostBranches) {
       _paintGhost(canvas, layout, i);
     }
@@ -82,6 +96,23 @@ final class BoardPainter extends CustomPainter {
 
   void _paintBird(
       Canvas canvas, BoardLayout layout, BirdSprite sprite, double unit) {
+    if (sprite.egg) {
+      final t = scene.now - sprite.hatchStart;
+      final hatching = !sprite.hatchStart.isNaN && t >= 0;
+      _eggs.paint(
+        canvas,
+        layout.toScreen(sprite.position),
+        layout.scale,
+        sprite.species,
+        bold: bold,
+        wobbleDeg: hatching && !scene.reduceMotion
+            ? 10 * math.sin(t / 420 * 3 * math.pi) * (1 - t / 600).clamp(0, 1)
+            : 0,
+        crack: hatching ? ((t - 250) / 200).clamp(0, 1).toDouble() : 0,
+        opacity: sprite.fade,
+      );
+      return;
+    }
     final painter = birds[sprite.species];
     if (painter == null) return;
     painter.paint(
@@ -139,6 +170,31 @@ final class BoardPainter extends CustomPainter {
     canvas.restore();
   }
 
+  /// The capacity pill under a twig's tip (twig icon stitch + number).
+  void _paintTwigPill(Canvas canvas, BoardLayout layout, BranchGeometry g) {
+    final tip = layout.toScreen(g.slots.last + const Offset(0, 14));
+    final s = layout.scale;
+    final rect = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: tip, width: 26 * s, height: 16 * s),
+        Radius.circular(8 * s));
+    canvas.drawRRect(rect.shift(Offset(0, 2 * s)),
+        Paint()..color = pillInk.withValues(alpha: 0.25));
+    canvas.drawRRect(rect, Paint()..color = pillFill);
+    final key = (g.capacity, (s * 100).round());
+    final text = _pillText.putIfAbsent(key, () => TextPainter(
+          text: TextSpan(
+            text: '${g.capacity}',
+            style: TextStyle(
+                fontFamily: 'Fredoka',
+                fontWeight: FontWeight.w600,
+                fontSize: 11 * s,
+                color: pillInk),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout());
+    text.paint(canvas, tip - Offset(text.width / 2, text.height / 2));
+  }
+
   void _paintGhost(Canvas canvas, BoardLayout layout, int branch) {
     final g = layout.branches[branch];
     final filled = scene.spritesOn(branch).length;
@@ -182,6 +238,19 @@ final class BoardPainter extends CustomPainter {
         canvas.rotate(pose.rotation * math.pi / 180);
         canvas.scale(pose.sx * layout.scale);
         canvas.drawPath(_feather, Paint()..color = color.withValues(alpha: a));
+        canvas.restore();
+      } else if (p.kind == 'wakeNote') {
+        final k = (t / 900).clamp(0.0, 1.0);
+        if (t > 1000) continue;
+        final eased = Curves.easeInOut.transform(k);
+        final dx = p.vars['dx']!, dy = p.vars['dy']!;
+        final lift = math.sin(k * math.pi) * -30;
+        final at = layout.toScreen(p.origin + Offset(dx * eased, dy * eased + lift));
+        canvas.save();
+        canvas.translate(at.dx, at.dy);
+        canvas.scale(layout.scale * (0.8 + 0.3 * math.sin(k * math.pi)));
+        canvas.drawPath(_note,
+            Paint()..color = palette.shade.withValues(alpha: 1 - k * 0.6));
         canvas.restore();
       } else if (p.kind == 'note') {
         final pose = sampleUiClip(spec, 'note-float', 'note', t,

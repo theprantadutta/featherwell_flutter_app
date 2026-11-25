@@ -8,6 +8,7 @@ import '../../../engine/model/level.dart';
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../services/audio/audio_service.dart';
+import '../../../state/autopilot.dart';
 import '../../../state/debug_levels.dart';
 import '../../../state/game/game_session.dart';
 import '../../../state/game/hints.dart';
@@ -16,6 +17,7 @@ import '../../../state/rules/stars.dart';
 import '../../../state/services.dart';
 import '../../../state/settings.dart';
 import '../../asset_providers.dart';
+import '../../board/ambient_particles.dart';
 import '../../board/board_layout.dart';
 import '../../board/board_painter.dart';
 import '../../board/board_scene.dart';
@@ -49,6 +51,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
   late LevelDef _level = ref.read(progressProvider).currentLevel;
   late GameSession _session = GameSession(_level);
   BoardScene? _scene;
+  AmbientParticles? _ambient;
   late final Ticker _ticker = createTicker(_onTick);
   final _stats = FrameStats();
   bool _showStats = false;
@@ -72,6 +75,22 @@ class _GameScreenState extends ConsumerState<GameScreen>
   void initState() {
     super.initState();
     _ticker.start();
+    if (kAutopilot) _autopilotLoop();
+  }
+
+  Future<void> _autopilotLoop() async {
+    const step = Duration(milliseconds: kAutopilotStepMs);
+    while (mounted) {
+      await Future<void>.delayed(step);
+      final scene = _scene;
+      if (!mounted || scene == null || _completing || !scene.isIdle) continue;
+      if (_session.isComplete) continue;
+      final hint = await findHint(_session.board);
+      if (!mounted || hint is! HintResolved) continue;
+      _tapBranch(hint.move.from);
+      await Future<void>.delayed(step);
+      if (mounted) _tapBranch(hint.move.to);
+    }
   }
 
   @override
@@ -86,8 +105,13 @@ class _GameScreenState extends ConsumerState<GameScreen>
     super.dispose();
   }
 
-  void _onTick(Duration elapsed) =>
-      _scene?.tick(elapsed.inMicroseconds / 1000);
+  void _onTick(Duration elapsed) {
+    final now = elapsed.inMicroseconds / 1000;
+    final scene = _scene;
+    if (scene == null) return;
+    _ambient?.tick(now, sleeperHeads: scene.sleeperHeads);
+    scene.tick(now);
+  }
 
   bool get _reduceMotion =>
       ref.read(settingsProvider).reduceMotion ||
@@ -148,6 +172,16 @@ class _GameScreenState extends ConsumerState<GameScreen>
   }
 
   @override
+  void onHatch(Species species) {
+    ref.read(hapticsProvider).land();
+    _audio?.sfx.play('egg_crack');
+    _audio?.sfx.play('hatch_peep');
+  }
+
+  @override
+  void onWake() => _audio?.sfx.play('wake_stretch');
+
+  @override
   void onFlockGone(Species species) {
     if (_session.isComplete && !_completing) _complete();
   }
@@ -161,9 +195,16 @@ class _GameScreenState extends ConsumerState<GameScreen>
   // Input.
 
   void _onTapDown(TapDownDetails details) {
+    if (kAutopilot) return;
+    final scene = _scene;
+    if (scene == null) return;
+    _tapBranch(scene.layout.branchAt(details.localPosition));
+  }
+
+  /// The single entry point for branch taps (real taps and the autopilot).
+  void _tapBranch(int? branch) {
     final scene = _scene;
     if (scene == null || _completing) return;
-    final branch = scene.layout.branchAt(details.localPosition);
     if (branch == null) {
       final selected = _session.selected;
       if (selected != null) {
@@ -180,8 +221,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
       case Rejected(:final from, :final to):
         scene.reject(from, to);
       case Moved(:final from, :final to, :final count, :final completed,
-          :final woke):
-        scene.move(from, to, count, completed: completed, woke: woke);
+          :final woke, :final hatched):
+        scene.move(from, to, count,
+            completed: completed, woke: woke, hatched: hatched);
         if (_session.isStuck) _showStuck();
       case Ignored():
         break;
@@ -217,7 +259,12 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   /// A new level has a new tree, so the scene is rebuilt against its layout.
   void _loadLevel(LevelDef level) {
+    final biomeChanged = level.biome != _level.biome;
     _level = level;
+    final audio = _audio;
+    if (biomeChanged && audio != null) {
+      unawaited(audio.music.stop().then((_) => audio.music.start(level.biome.name)));
+    }
     _session = GameSession(level);
     _scene?.dispose();
     _scene = null;
@@ -299,6 +346,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
             threeStarMoves(minMoves: _level.minMoves, levelId: _level.id),
         reduceMotion: _reduceMotion,
         onStarThree: () => ref.read(hapticsProvider).levelComplete(),
+        autoNextAfter: kAutopilot && kAutopilotChain
+            ? const Duration(milliseconds: 3200)
+            : null,
         onNext: () {
           Navigator.of(sheetContext).pop();
           _loadLevel(ref.read(progressProvider).currentLevel);
@@ -393,6 +443,17 @@ class _GameScreenState extends ConsumerState<GameScreen>
                 .value;
         if (art != null) _ensureImages(art, size, layout, dpr);
 
+        if (spec != null) {
+          final ambient = _ambient ??= AmbientParticles(
+            spec: spec,
+            biome: _level.biome,
+            night: night,
+            reduceMotion: reduceMotion,
+          );
+          ambient
+            ..reconfigure(biome: _level.biome, night: night)
+            ..reduceMotion = reduceMotion;
+        }
         if (spec != null && _scene == null) {
           _scene = BoardScene(
             spec: spec,
@@ -430,6 +491,10 @@ class _GameScreenState extends ConsumerState<GameScreen>
                             spec: spec!,
                             danger: colors.danger,
                             ghost: colors.inkFaint,
+                            ambient: _ambient,
+                            pillFill: colors.surfaceRaised,
+                            pillInk: colors.ink,
+                            bold: settings.boldSilhouettes,
                           ),
                         ),
                       ),

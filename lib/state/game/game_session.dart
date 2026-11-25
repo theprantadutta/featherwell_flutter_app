@@ -28,8 +28,12 @@ final class Moved extends TapResult {
         count = outcome.events.whereType<BirdsMoved>().first.count,
         completed = [for (final f in outcome.flocks) f.branch],
         woke = {for (final w in outcome.events.whereType<BirdWoke>()) w.branch}
-            .toList();
+            .toList(),
+        hatched = [
+          for (final h in outcome.events.whereType<EggHatched>()) (h.branch, h.slot),
+        ];
   final MoveOutcome outcome;
+  final List<(int, int)> hatched;
   final int from;
   final int to;
   final int count;

@@ -17,6 +17,8 @@ abstract interface class BoardSceneListener {
   void onInvalid();
   void onFlockTakeoff(Species species, int branch);
   void onFlockGone(Species species);
+  void onHatch(Species species);
+  void onWake();
 }
 
 final class BirdSprite {
@@ -32,6 +34,7 @@ final class BirdSprite {
   FlightPath? flight;
   double flightStart = 0;
   bool departing = false;
+  double hatchStart = double.nan;
   double fade = 1;
   double fadeTarget = 1;
 }
@@ -174,7 +177,7 @@ final class BoardScene extends ChangeNotifier {
 
   /// Animates [count] birds from the tip of [from] to [to], then any flocks.
   void move(int from, int to, int count, {required List<int> completed,
-      required List<int> woke}) {
+      required List<int> woke, List<(int, int)> hatched = const []}) {
     selectedBranch = null;
     ghostBranches = {};
     hintFrom = hintTo = null;
@@ -221,9 +224,12 @@ final class BoardScene extends ChangeNotifier {
         listener.onBirdLanded(sprite.species, first: i == 0);
       });
     }
+    for (final (branch, slot) in hatched) {
+      if (slot < _slots[branch].length) _hatch(_slots[branch][slot], _now + 200);
+    }
     var t = latestLanding;
     for (final branch in completed) {
-      _flock(branch, t);
+      _flock(branch, t, wakes: woke);
       t += 400;
     }
     if (woke.isNotEmpty) {
@@ -237,14 +243,41 @@ final class BoardScene extends ChangeNotifier {
             }
           }
         }
+        listener.onWake();
       });
     }
     notifyListeners();
   }
 
+  /// Egg wobble (0–420 ms), crack (250–450 ms), then the chick pops out.
+  static const hatchMs = 450.0;
+
+  void _hatch(BirdSprite egg, double start) {
+    egg.hatchStart = reduceMotion ? start - hatchMs : start;
+    _at(start + (reduceMotion ? 0 : hatchMs), () {
+      egg.egg = false;
+      egg.hatchStart = double.nan;
+      egg.fade = 0.2;
+      egg.fadeTarget = 1;
+      egg.animator.play('landing');
+      listener.onHatch(egg.species);
+    });
+  }
+
   /// The flock-complete sequence (motion spec sequences.flock-complete).
-  void _flock(int branch, double start) {
+  void _flock(int branch, double start, {List<int> wakes = const []}) {
     final birds = [..._slots[branch]];
+    final from = _branchCenter(branch);
+    for (final b in wakes) {
+      for (final s in _slots[b]) {
+        if (!s.asleep) continue;
+        final head = s.position + const Offset(0, -34);
+        particles.add(Particle('wakeNote', from, start, {
+          'dx': head.dx - from.dx,
+          'dy': head.dy - from.dy,
+        }, birds.first.species));
+      }
+    }
     _slots[branch].clear();
     _departing.addAll(birds);
     final species = birds.first.species;
@@ -287,9 +320,18 @@ final class BoardScene extends ChangeNotifier {
 
   List<int> _innerToOuter(int n) => [for (var i = 0; i < n; i++) i];
 
-  void _burst(int branch, Species species) {
+  Offset _branchCenter(int branch) {
     final g = layout.branches[branch];
-    final center = Offset((g.slots.first.dx + g.slots.last.dx) / 2, g.perch.dy - 24);
+    return Offset((g.slots.first.dx + g.slots.last.dx) / 2, g.perch.dy - 24);
+  }
+
+  /// Head positions of sleeping birds (design px), for Zzz particles.
+  Iterable<Offset> get sleeperHeads => perched
+      .where((s) => s.asleep && !s.egg)
+      .map((s) => s.position + const Offset(0, -34));
+
+  void _burst(int branch, Species species) {
+    final center = _branchCenter(branch);
     for (var i = 0; i < 14; i++) {
       final angle = (i * 360 / 14 + _random.nextDouble() * 20 - 10) * math.pi / 180;
       final radius = 90 + _random.nextDouble() * 40;

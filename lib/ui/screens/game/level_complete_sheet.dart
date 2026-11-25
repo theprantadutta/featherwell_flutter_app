@@ -24,6 +24,7 @@ class LevelCompleteSheet extends StatefulWidget {
     required this.onReplay,
     this.onStarThree,
     this.reduceMotion = false,
+    this.autoNextAfter,
   });
 
   final MotionSpec spec;
@@ -35,6 +36,9 @@ class LevelCompleteSheet extends StatefulWidget {
   final VoidCallback onReplay;
   final VoidCallback? onStarThree;
   final bool reduceMotion;
+
+  /// Developer autopilot only: presses Next by itself after this delay.
+  final Duration? autoNextAfter;
 
   @override
   State<LevelCompleteSheet> createState() => _LevelCompleteSheetState();
@@ -60,6 +64,12 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
     super.initState();
     _controller.addListener(_maybeFireStarThree);
     if (widget.reduceMotion) _controller.value = 1;
+    final auto = widget.autoNextAfter;
+    if (auto != null) {
+      Future<void>.delayed(auto, () {
+        if (mounted) widget.onNext();
+      });
+    }
   }
 
   void _maybeFireStarThree() {

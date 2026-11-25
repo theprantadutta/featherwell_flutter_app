@@ -5,9 +5,12 @@ import '../../engine/notation.dart';
 /// A hand-tuned level. [minMoves] and [difficulty] are verified by tests.
 final class HandLevel {
   const HandLevel(this.id, this.branches,
-      {required this.minMoves, required this.difficulty});
+      {required this.minMoves,
+      required this.difficulty,
+      this.biome = Biome.meadow});
 
   final int id;
+  final Biome biome;
   final List<String> branches;
   final int minMoves;
   final double difficulty;
@@ -16,7 +19,7 @@ final class HandLevel {
 
   LevelDef toLevel() => LevelDef(
         id: id,
-        biome: Biome.meadow,
+        biome: biome,
         board: board,
         minMoves: minMoves,
         difficulty: difficulty,
