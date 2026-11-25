@@ -1,0 +1,92 @@
+{
+  "beanie": {
+    "name": "Berry beanie",
+    "file": "beanie.svg",
+    "socket": "hat",
+    "layer": "above-head",
+    "offsetFromSocket": {
+      "x": -20.6,
+      "y": -41.8
+    },
+    "size": {
+      "w": 41.2,
+      "h": 37.4
+    },
+    "note": "Drawn for a 20.5-unit head. Multiply by the species socket scale, then place offsetFromSocket from the socket point."
+  },
+  "flower-crown": {
+    "name": "Flower crown",
+    "file": "flower-crown.svg",
+    "socket": "hat",
+    "layer": "above-head",
+    "offsetFromSocket": {
+      "x": -29.32,
+      "y": -26.7
+    },
+    "size": {
+      "w": 52.63,
+      "h": 29.03
+    },
+    "note": "Drawn for a 20.5-unit head. Multiply by the species socket scale, then place offsetFromSocket from the socket point."
+  },
+  "party-hat": {
+    "name": "Party hat",
+    "file": "party-hat.svg",
+    "socket": "hat",
+    "layer": "above-head",
+    "offsetFromSocket": {
+      "x": -13.6,
+      "y": -48.6
+    },
+    "size": {
+      "w": 29.2,
+      "h": 39.49
+    },
+    "note": "Drawn for a 20.5-unit head. Multiply by the species socket scale, then place offsetFromSocket from the socket point."
+  },
+  "sun-hat": {
+    "name": "Sun hat",
+    "file": "sun-hat.svg",
+    "socket": "hat",
+    "layer": "above-head",
+    "offsetFromSocket": {
+      "x": -29.6,
+      "y": -33.6
+    },
+    "size": {
+      "w": 59.2,
+      "h": 30.2
+    },
+    "note": "Drawn for a 20.5-unit head. Multiply by the species socket scale, then place offsetFromSocket from the socket point."
+  },
+  "bow": {
+    "name": "Ribbon bow",
+    "file": "bow.svg",
+    "socket": "hat",
+    "layer": "above-head",
+    "offsetFromSocket": {
+      "x": -0.88,
+      "y": -23.66
+    },
+    "size": {
+      "w": 17.75,
+      "h": 21.31
+    },
+    "note": "Drawn for a 20.5-unit head. Multiply by the species socket scale, then place offsetFromSocket from the socket point."
+  },
+  "scarf": {
+    "name": "Knit scarf",
+    "file": "scarf.svg",
+    "socket": "neck",
+    "layer": "between-body-and-wing",
+    "offsetFromSocket": {
+      "x": -22.6,
+      "y": -7.6
+    },
+    "size": {
+      "w": 45.2,
+      "h": 34.2
+    },
+    "note": "Drawn for a 20.5-unit head. Multiply by the species socket scale, then place offsetFromSocket from the socket point."
+  }
+}

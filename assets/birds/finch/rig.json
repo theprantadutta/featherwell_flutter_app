@@ -1,0 +1,350 @@
+{
+  "species": "finch",
+  "name": "Finch",
+  "instrument": "Glockenspiel",
+  "personality": "Energetic",
+  "version": "2.0",
+  "units": "Design units. 1 unit = 1 logical px at scale 1. Board size: scale 0.4 (a 120-unit bird box renders 48 px tall).",
+  "origin": {
+    "note": "Centre between the feet. All offsets and pivots are relative to it, in the rest pose.",
+    "designX": 60.0,
+    "designY": 110.0
+  },
+  "designBox": {
+    "x": -60,
+    "y": -110,
+    "w": 120,
+    "h": 120
+  },
+  "transformOrder": "For each node: translate(pivot) * translate(tx, ty) * rotate(deg) * scale(sx, sy) * translate(-pivot). Compose parent first (root > body-wrap > head > beak/eyes).",
+  "mirroring": "Birds that face left: scale(-1, 1) about the origin, applied to root.",
+  "colors": {
+    "main": "#FFD21A",
+    "light": "#FFF3AE",
+    "shade": "#ECA600",
+    "rim": "#9A6200",
+    "beak": "#FF8A22"
+  },
+  "parts": [
+    {
+      "name": "shadow",
+      "parent": "root",
+      "type": "art",
+      "pivot": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "file": "shadow.svg",
+      "z": 0,
+      "offset": {
+        "x": -27.52,
+        "y": -7.4
+      },
+      "size": {
+        "w": 55.04,
+        "h": 16.0
+      },
+      "pivotInPart": {
+        "x": 27.52,
+        "y": 7.4
+      },
+      "opacity": 1
+    },
+    {
+      "name": "feet",
+      "parent": "root",
+      "type": "art",
+      "pivot": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "file": "feet.svg",
+      "z": 1,
+      "offset": {
+        "x": -15.87,
+        "y": -8.5
+      },
+      "size": {
+        "w": 31.74,
+        "h": 12.8
+      },
+      "pivotInPart": {
+        "x": 15.87,
+        "y": 8.5
+      },
+      "opacity": 1
+    },
+    {
+      "name": "body-wrap",
+      "parent": "root",
+      "type": "group",
+      "pivot": {
+        "x": 0.0,
+        "y": -0.5
+      },
+      "file": null,
+      "note": "Transform node for breathing, squash and stretch. Children inherit its transform."
+    },
+    {
+      "name": "tail",
+      "parent": "body-wrap",
+      "type": "art",
+      "pivot": {
+        "x": -21.32,
+        "y": -15.62
+      },
+      "file": "tail.svg",
+      "z": 2,
+      "offset": {
+        "x": -41.0,
+        "y": -23.22
+      },
+      "size": {
+        "w": 24.8,
+        "h": 21.6
+      },
+      "pivotInPart": {
+        "x": 19.68,
+        "y": 7.6
+      },
+      "opacity": 1
+    },
+    {
+      "name": "head-back",
+      "parent": "body-wrap",
+      "type": "group",
+      "pivot": {
+        "x": 7.25,
+        "y": -30.38
+      },
+      "file": null,
+      "mirrors": "head",
+      "note": "Carries the crest behind the body. Apply the head transform to it every frame."
+    },
+    {
+      "name": "crest-slot",
+      "parent": "head-back",
+      "type": "art",
+      "pivot": {
+        "x": 9.0,
+        "y": -61.0
+      },
+      "file": "crest-slot.svg",
+      "z": 3,
+      "empty": true,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "w": 0,
+        "h": 0
+      },
+      "pivotInPart": {
+        "x": 0,
+        "y": 0
+      },
+      "opacity": 1
+    },
+    {
+      "name": "body",
+      "parent": "body-wrap",
+      "type": "art",
+      "pivot": {
+        "x": 0.0,
+        "y": -0.5
+      },
+      "file": "body.svg",
+      "z": 4,
+      "offset": {
+        "x": -29.6,
+        "y": -46.1
+      },
+      "size": {
+        "w": 59.2,
+        "h": 49.2
+      },
+      "pivotInPart": {
+        "x": 29.6,
+        "y": 45.6
+      },
+      "opacity": 1
+    },
+    {
+      "name": "wing",
+      "parent": "body-wrap",
+      "type": "art",
+      "pivot": {
+        "x": -11.44,
+        "y": -31.58
+      },
+      "file": "wing.svg",
+      "z": 5,
+      "offset": {
+        "x": -29.08,
+        "y": -35.18
+      },
+      "size": {
+        "w": 24.65,
+        "h": 29.11
+      },
+      "pivotInPart": {
+        "x": 17.64,
+        "y": 3.6
+      },
+      "opacity": 1
+    },
+    {
+      "name": "head",
+      "parent": "body-wrap",
+      "type": "art",
+      "pivot": {
+        "x": 7.25,
+        "y": -30.38
+      },
+      "file": "head.svg",
+      "z": 6,
+      "offset": {
+        "x": -12.1,
+        "y": -68.1
+      },
+      "size": {
+        "w": 42.2,
+        "h": 42.2
+      },
+      "pivotInPart": {
+        "x": 19.35,
+        "y": 37.73
+      },
+      "opacity": 1
+    },
+    {
+      "name": "beak-lower",
+      "parent": "head",
+      "type": "art",
+      "pivot": {
+        "x": 9.35,
+        "y": -41.05
+      },
+      "file": "beak-lower.svg",
+      "z": 7,
+      "offset": {
+        "x": 0.97,
+        "y": -44.65
+      },
+      "size": {
+        "w": 16.76,
+        "h": 12.49
+      },
+      "pivotInPart": {
+        "x": 8.38,
+        "y": 3.6
+      },
+      "opacity": 1
+    },
+    {
+      "name": "beak-upper",
+      "parent": "head",
+      "type": "art",
+      "pivot": {
+        "x": 9.35,
+        "y": -41.05
+      },
+      "file": "beak-upper.svg",
+      "z": 8,
+      "offset": {
+        "x": 0.46,
+        "y": -47.38
+      },
+      "size": {
+        "w": 17.78,
+        "h": 9.93
+      },
+      "pivotInPart": {
+        "x": 8.89,
+        "y": 6.33
+      },
+      "opacity": 1
+    },
+    {
+      "name": "eyes",
+      "parent": "head",
+      "type": "art",
+      "pivot": {
+        "x": 9.2,
+        "y": -48.88
+      },
+      "file": "eyes.svg",
+      "z": 9,
+      "offset": {
+        "x": -3.91,
+        "y": -56.59
+      },
+      "size": {
+        "w": 26.22,
+        "h": 15.42
+      },
+      "pivotInPart": {
+        "x": 13.11,
+        "y": 7.71
+      },
+      "opacity": 1
+    },
+    {
+      "name": "eyes-closed",
+      "parent": "head",
+      "type": "art",
+      "pivot": {
+        "x": 9.2,
+        "y": -48.88
+      },
+      "file": "eyes-closed.svg",
+      "z": 10,
+      "offset": {
+        "x": -4.35,
+        "y": -52.7
+      },
+      "size": {
+        "w": 27.1,
+        "h": 9.12
+      },
+      "pivotInPart": {
+        "x": 13.55,
+        "y": 3.82
+      },
+      "opacity": 0
+    }
+  ],
+  "sockets": {
+    "hat": {
+      "parent": "head",
+      "x": 9.0,
+      "y": -47.0,
+      "scale": 0.85,
+      "z": "above eyes",
+      "note": "Hat accessories are drawn relative to the head centre."
+    },
+    "neck": {
+      "parent": "body-wrap",
+      "x": 6.9,
+      "y": -31.95,
+      "scale": 0.85,
+      "z": "between body and wing"
+    }
+  },
+  "anchors": {
+    "beak": {
+      "x": 9.35,
+      "y": -41.05,
+      "note": "Emit music notes here when singing"
+    },
+    "eyeLeft": {
+      "x": 2.75,
+      "y": -48.66
+    },
+    "eyeRight": {
+      "x": 15.65,
+      "y": -49.1
+    }
+  }
+}
