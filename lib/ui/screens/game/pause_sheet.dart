@@ -9,6 +9,12 @@ import '../../theme/app_theme.dart';
 
 enum PauseAction { resume, restart, toggleStats, stressTest }
 
+/// Developer-only: open a showcase level by id.
+final class OpenLevel {
+  const OpenLevel(this.id);
+  final int id;
+}
+
 /// Pause: resume, restart and the quick settings. Developer rows are only
 /// shown outside release builds.
 class PauseSheet extends ConsumerWidget {
@@ -70,6 +76,19 @@ class PauseSheet extends ConsumerWidget {
             TextButton(
               onPressed: () => Navigator.of(context).pop(PauseAction.stressTest),
               child: Text(l10n.stressTest),
+            ),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 6,
+              children: [
+                for (final (id, label) in const [
+                  (901, 'Twigs'), (902, 'Sleepy'), (903, 'Eggs'), (904, 'Mixed'),
+                ])
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(OpenLevel(id)),
+                    child: Text(label),
+                  ),
+              ],
             ),
           ],
           const SizedBox(height: 10),

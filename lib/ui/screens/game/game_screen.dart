@@ -365,7 +365,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
   }
 
   Future<void> _pause() async {
-    final result = await showFeltModal<PauseAction>(
+    final result = await showFeltModal<Object>(
       context,
       reduceMotion: _reduceMotion,
       barrierDismissible: true,
@@ -383,7 +383,12 @@ class _GameScreenState extends ConsumerState<GameScreen>
         _showStats ? _stats.start() : _stats.stop();
       case PauseAction.stressTest:
         _loadLevel(stressLevel());
+      case OpenLevel(:final id):
+        ref.read(progressProvider.notifier).goTo(id);
+        _loadLevel(levelById(id));
       case PauseAction.resume || null:
+        break;
+      default:
         break;
     }
   }
