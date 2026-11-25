@@ -40,6 +40,12 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.3
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.1.4
+  flutter_svg: ^2.5.0
+  flutter_soloud: ^5.3.2
+  audio_session: ^0.2.4
+  haptic_feedback: ^0.9.0+2
 
 dev_dependencies:
   flutter_test:
@@ -66,6 +72,25 @@ flutter:
 
   assets:
     - .env
+    - assets/birds/robin/
+    - assets/birds/bluebird/
+    - assets/birds/finch/
+    - assets/birds/parakeet/
+    - assets/birds/cardinal/
+    - assets/birds/owl/
+    - assets/birds/accessories/
+    - assets/motion/
+    - assets/design/
+    - assets/icons/
+    - assets/textures/
+    - assets/backgrounds/meadow/day/
+    - assets/backgrounds/meadow/day/tree/
+    - assets/backgrounds/meadow/night/
+    - assets/backgrounds/meadow/night/tree/
+    - assets/audio/meadow/
+    - assets/audio/sfx/
+    - assets/levels/
+    - assets/licenses/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
