@@ -88,6 +88,16 @@ flutter:
     - assets/backgrounds/meadow/night/
     - assets/backgrounds/meadow/night/tree/
     - assets/audio/meadow/
+    - assets/backgrounds/blossom/day/
+    - assets/backgrounds/blossom/day/tree/
+    - assets/backgrounds/blossom/night/
+    - assets/backgrounds/blossom/night/tree/
+    - assets/backgrounds/autumn/day/
+    - assets/backgrounds/autumn/day/tree/
+    - assets/backgrounds/autumn/night/
+    - assets/backgrounds/autumn/night/tree/
+    - assets/audio/blossom/
+    - assets/audio/autumn/
     - assets/audio/sfx/
     - assets/levels/
     - assets/licenses/
