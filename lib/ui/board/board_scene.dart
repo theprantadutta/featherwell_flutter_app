@@ -34,6 +34,10 @@ final class BirdSprite {
   FlightPath? flight;
   double flightStart = 0;
   bool departing = false;
+
+  /// Set once the fly-off starts; when the clip ends the bird is hidden in the
+  /// same tick so it never snaps back to its perch.
+  bool flewOff = false;
   double hatchStart = double.nan;
   double fade = 1;
   double fadeTarget = 1;
@@ -334,6 +338,7 @@ final class BoardScene extends ChangeNotifier {
       _at(takeoffAt + k * 70, () {
         bird.animator.play('flock-flyoff');
         bird.animator.play('flight-loop');
+        bird.flewOff = true;
       });
     }
     _at(takeoffAt, () {
@@ -399,6 +404,10 @@ final class BoardScene extends ChangeNotifier {
       }
       sprite._tickFade(_now);
       sprite.animator.tick(_now);
+      if (sprite.flewOff && !sprite.animator.isPlaying('flock-flyoff')) {
+        sprite.fade = 0;
+        sprite.fadeTo(0, _now, ms: 0);
+      }
     }
     particles.removeWhere((p) => _now - p.start > 1900);
     notifyListeners();
