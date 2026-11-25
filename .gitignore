@@ -75,3 +75,6 @@ key.properties
 # Windows reserved-name junk
 nul
 _nul
+
+# Music production cache (downloaded SoundFonts, intermediate renders)
+tool/music/.cache/
