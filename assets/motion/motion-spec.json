@@ -1,0 +1,4319 @@
+{
+  "version": "2.0",
+  "tokens": {
+    "duration": {
+      "instant": 80,
+      "quick": 160,
+      "base": 240,
+      "gentle": 360,
+      "slow": 560,
+      "linger": 900,
+      "beat@120bpm": 500,
+      "breath": 3200,
+      "sleep-breath": 4800
+    },
+    "easing": {
+      "linear": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "sine": [
+        0.37,
+        0.0,
+        0.63,
+        1.0
+      ],
+      "felt-standard": [
+        0.4,
+        0.0,
+        0.2,
+        1.0
+      ],
+      "felt-out": [
+        0.16,
+        1.0,
+        0.3,
+        1.0
+      ],
+      "felt-in": [
+        0.55,
+        0.0,
+        0.75,
+        0.45
+      ],
+      "felt-inout": [
+        0.45,
+        0.0,
+        0.35,
+        1.0
+      ],
+      "plush-bounce": [
+        0.34,
+        1.45,
+        0.64,
+        1.0
+      ],
+      "plush-settle": [
+        0.22,
+        1.25,
+        0.4,
+        1.0
+      ]
+    },
+    "notes": {
+      "plush-bounce": "Gentle overshoot (~10%). Use for things that land, pop in or get pressed.",
+      "plush-settle": "Smaller overshoot (~5%). Use for returning to rest after a squash.",
+      "felt-out": "Decelerate. Default for anything entering or rising.",
+      "felt-in": "Soft accelerate. Default for anything leaving or falling. Never ends abruptly.",
+      "sine": "Breathing and hover loops."
+    }
+  },
+  "conventions": {
+    "properties": "translate [x,y] (design units for bird parts, logical px for UI), rotate deg (clockwise positive), scale [sx,sy], opacity",
+    "keys": "[t_ms, value, easing-to-next]; the last key has no easing",
+    "composition": "Clips are additive: translate and rotate add, scale multiplies, opacity replaces. Rest: translate [0,0], rotate 0, scale [1,1]. Pivots come from rig.json.",
+    "boardScale": "Bird parts are in design units. At board size multiply translations by 0.4 (48 px bird box).",
+    "hold": "hold = true: keep the last frame until the next clip on that bird replaces it."
+  },
+  "bird": [
+    {
+      "name": "idle-breathe",
+      "duration": 3200,
+      "loop": true,
+      "hold": false,
+      "trigger": "Always while perched. Start each bird at a random phase (0-3200 ms) so a branch never breathes in unison.",
+      "tracks": [
+        {
+          "part": "body-wrap",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "sine"
+            ],
+            [
+              1600,
+              [
+                0.985,
+                1.032
+              ],
+              "sine"
+            ],
+            [
+              3200,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "head",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "sine"
+            ],
+            [
+              1720,
+              [
+                0,
+                -0.8
+              ],
+              "sine"
+            ],
+            [
+              3200,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Off."
+    },
+    {
+      "name": "blink",
+      "duration": 220,
+      "loop": false,
+      "hold": false,
+      "trigger": "Every 2400-6000 ms (random). 18% chance of a double blink: second blink starts 260 ms after the first. Not while asleep.",
+      "tracks": [
+        {
+          "part": "eyes",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "felt-in"
+            ],
+            [
+              60,
+              [
+                1,
+                0.55
+              ],
+              "linear"
+            ],
+            [
+              150,
+              [
+                1,
+                0.55
+              ],
+              "plush-settle"
+            ],
+            [
+              220,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "eyes",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              1,
+              "linear"
+            ],
+            [
+              60,
+              1,
+              "linear"
+            ],
+            [
+              70,
+              0,
+              "linear"
+            ],
+            [
+              150,
+              0,
+              "linear"
+            ],
+            [
+              160,
+              1,
+              "linear"
+            ],
+            [
+              220,
+              1
+            ]
+          ]
+        },
+        {
+          "part": "eyes-closed",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              60,
+              0,
+              "linear"
+            ],
+            [
+              70,
+              1,
+              "linear"
+            ],
+            [
+              150,
+              1,
+              "linear"
+            ],
+            [
+              160,
+              0,
+              "linear"
+            ],
+            [
+              220,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "The swap is a crossfade between the eyes and eyes-closed parts, no shape morphing.",
+      "reduceMotion": "Keep. Blinks carry life without moving anything across the screen."
+    },
+    {
+      "name": "ambient-look",
+      "duration": 1700,
+      "loop": false,
+      "hold": false,
+      "trigger": "Ambient pool.",
+      "tracks": [
+        {
+          "part": "head",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              260,
+              -8,
+              "linear"
+            ],
+            [
+              700,
+              -8,
+              "felt-inout"
+            ],
+            [
+              980,
+              9,
+              "linear"
+            ],
+            [
+              1400,
+              9,
+              "felt-out"
+            ],
+            [
+              1700,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "eyes",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-out"
+            ],
+            [
+              220,
+              [
+                -1.6,
+                0
+              ],
+              "linear"
+            ],
+            [
+              660,
+              [
+                -1.6,
+                0
+              ],
+              "felt-inout"
+            ],
+            [
+              940,
+              [
+                1.8,
+                0
+              ],
+              "linear"
+            ],
+            [
+              1360,
+              [
+                1.8,
+                0
+              ],
+              "felt-out"
+            ],
+            [
+              1700,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Off."
+    },
+    {
+      "name": "ambient-preen",
+      "duration": 1600,
+      "loop": false,
+      "hold": false,
+      "trigger": "Ambient pool.",
+      "tracks": [
+        {
+          "part": "head",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-inout"
+            ],
+            [
+              380,
+              -26,
+              "linear"
+            ],
+            [
+              460,
+              -30,
+              "linear"
+            ],
+            [
+              540,
+              -26,
+              "linear"
+            ],
+            [
+              620,
+              -30,
+              "linear"
+            ],
+            [
+              700,
+              -26,
+              "linear"
+            ],
+            [
+              780,
+              -30,
+              "linear"
+            ],
+            [
+              1100,
+              -26,
+              "plush-settle"
+            ],
+            [
+              1600,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "head",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-inout"
+            ],
+            [
+              380,
+              [
+                -3,
+                4
+              ],
+              "linear"
+            ],
+            [
+              1100,
+              [
+                -3,
+                4
+              ],
+              "plush-settle"
+            ],
+            [
+              1600,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "wing",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              300,
+              14,
+              "linear"
+            ],
+            [
+              1100,
+              14,
+              "plush-settle"
+            ],
+            [
+              1500,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "body-wrap",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-inout"
+            ],
+            [
+              380,
+              -3,
+              "linear"
+            ],
+            [
+              1100,
+              -3,
+              "felt-out"
+            ],
+            [
+              1600,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Off."
+    },
+    {
+      "name": "ambient-peck",
+      "duration": 1100,
+      "loop": false,
+      "hold": false,
+      "trigger": "Ambient pool.",
+      "tracks": [
+        {
+          "part": "body-wrap",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-inout"
+            ],
+            [
+              280,
+              8,
+              "linear"
+            ],
+            [
+              700,
+              8,
+              "plush-settle"
+            ],
+            [
+              1100,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "head",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-inout"
+            ],
+            [
+              280,
+              14,
+              "linear"
+            ],
+            [
+              700,
+              14,
+              "plush-settle"
+            ],
+            [
+              1100,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "head",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-inout"
+            ],
+            [
+              280,
+              [
+                1.5,
+                2
+              ],
+              "felt-in"
+            ],
+            [
+              360,
+              [
+                1.5,
+                5
+              ],
+              "felt-out"
+            ],
+            [
+              440,
+              [
+                1.5,
+                2
+              ],
+              "felt-in"
+            ],
+            [
+              520,
+              [
+                1.5,
+                5
+              ],
+              "felt-out"
+            ],
+            [
+              600,
+              [
+                1.5,
+                2
+              ],
+              "linear"
+            ],
+            [
+              700,
+              [
+                1.5,
+                2
+              ],
+              "plush-settle"
+            ],
+            [
+              1100,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "tail",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-inout"
+            ],
+            [
+              280,
+              -10,
+              "linear"
+            ],
+            [
+              700,
+              -10,
+              "plush-settle"
+            ],
+            [
+              1100,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Off."
+    },
+    {
+      "name": "ambient-ruffle",
+      "duration": 900,
+      "loop": false,
+      "hold": false,
+      "trigger": "Ambient pool.",
+      "tracks": [
+        {
+          "part": "body-wrap",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "felt-out"
+            ],
+            [
+              160,
+              [
+                1.09,
+                1.05
+              ],
+              "linear"
+            ],
+            [
+              520,
+              [
+                1.06,
+                1.03
+              ],
+              "plush-settle"
+            ],
+            [
+              900,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "body-wrap",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "sine"
+            ],
+            [
+              160,
+              4,
+              "sine"
+            ],
+            [
+              260,
+              -4,
+              "sine"
+            ],
+            [
+              360,
+              3,
+              "sine"
+            ],
+            [
+              460,
+              -2,
+              "sine"
+            ],
+            [
+              560,
+              1,
+              "plush-settle"
+            ],
+            [
+              900,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "wing",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              160,
+              18,
+              "sine"
+            ],
+            [
+              300,
+              -4,
+              "sine"
+            ],
+            [
+              440,
+              10,
+              "plush-settle"
+            ],
+            [
+              900,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "tail",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "sine"
+            ],
+            [
+              180,
+              -14,
+              "sine"
+            ],
+            [
+              320,
+              8,
+              "sine"
+            ],
+            [
+              460,
+              -6,
+              "plush-settle"
+            ],
+            [
+              900,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "head",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "sine"
+            ],
+            [
+              200,
+              -3,
+              "sine"
+            ],
+            [
+              340,
+              3,
+              "plush-settle"
+            ],
+            [
+              900,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Off."
+    },
+    {
+      "name": "selected",
+      "duration": 460,
+      "loop": false,
+      "hold": true,
+      "trigger": "Player taps a bird. Holds its last frame until deselect or move.",
+      "tracks": [
+        {
+          "part": "root",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-in"
+            ],
+            [
+              80,
+              [
+                0,
+                2
+              ],
+              "felt-out"
+            ],
+            [
+              300,
+              [
+                0,
+                -26
+              ],
+              "plush-settle"
+            ],
+            [
+              460,
+              [
+                0,
+                -22
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "body-wrap",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "felt-in"
+            ],
+            [
+              80,
+              [
+                1.1,
+                0.88
+              ],
+              "felt-out"
+            ],
+            [
+              220,
+              [
+                0.93,
+                1.1
+              ],
+              "sine"
+            ],
+            [
+              340,
+              [
+                1.02,
+                0.98
+              ],
+              "felt-out"
+            ],
+            [
+              460,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "wing",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              80,
+              0,
+              "sine"
+            ],
+            [
+              130,
+              38,
+              "sine"
+            ],
+            [
+              180,
+              -6,
+              "sine"
+            ],
+            [
+              230,
+              38,
+              "sine"
+            ],
+            [
+              280,
+              -6,
+              "sine"
+            ],
+            [
+              330,
+              34,
+              "sine"
+            ],
+            [
+              380,
+              -4,
+              "plush-settle"
+            ],
+            [
+              460,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "head",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              100,
+              0,
+              "felt-out"
+            ],
+            [
+              300,
+              -6,
+              "linear"
+            ],
+            [
+              460,
+              -6
+            ]
+          ]
+        },
+        {
+          "part": "eyes",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "linear"
+            ],
+            [
+              120,
+              [
+                1,
+                1
+              ],
+              "felt-out"
+            ],
+            [
+              300,
+              [
+                1.08,
+                1.08
+              ],
+              "linear"
+            ],
+            [
+              460,
+              [
+                1.08,
+                1.08
+              ]
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Root lifts 6 units with felt-out 160 ms. No squash, no flutter. Show the selection halo."
+    },
+    {
+      "name": "selected-hover",
+      "duration": 1400,
+      "loop": true,
+      "hold": false,
+      "trigger": "Starts when selected finishes. Adds on top of the held lift.",
+      "tracks": [
+        {
+          "part": "root",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "sine"
+            ],
+            [
+              700,
+              [
+                0,
+                -4
+              ],
+              "sine"
+            ],
+            [
+              1400,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "wing",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              900,
+              0,
+              "sine"
+            ],
+            [
+              960,
+              22,
+              "sine"
+            ],
+            [
+              1020,
+              -4,
+              "sine"
+            ],
+            [
+              1080,
+              18,
+              "plush-settle"
+            ],
+            [
+              1200,
+              0
+            ],
+            [
+              1400,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Off."
+    },
+    {
+      "name": "deselect",
+      "duration": 380,
+      "loop": false,
+      "hold": false,
+      "trigger": "Tap the same bird again, or tap an invalid target after the invalid clip.",
+      "tracks": [
+        {
+          "part": "root",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                -22
+              ],
+              "felt-in"
+            ],
+            [
+              200,
+              [
+                0,
+                0
+              ],
+              "linear"
+            ],
+            [
+              380,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "body-wrap",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "felt-in"
+            ],
+            [
+              200,
+              [
+                1.16,
+                0.84
+              ],
+              "felt-out"
+            ],
+            [
+              300,
+              [
+                0.97,
+                1.04
+              ],
+              "plush-settle"
+            ],
+            [
+              380,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "head",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              -6,
+              "felt-out"
+            ],
+            [
+              380,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "eyes",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1.08,
+                1.08
+              ],
+              "felt-out"
+            ],
+            [
+              380,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Root drops 6 units, felt-in 160 ms."
+    },
+    {
+      "name": "hop-takeoff",
+      "duration": 340,
+      "loop": false,
+      "hold": true,
+      "trigger": "A valid move is chosen. Path movement starts at 200 ms.",
+      "tracks": [
+        {
+          "part": "body-wrap",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "felt-in"
+            ],
+            [
+              130,
+              [
+                1.14,
+                0.84
+              ],
+              "felt-out"
+            ],
+            [
+              240,
+              [
+                0.88,
+                1.14
+              ],
+              "sine"
+            ],
+            [
+              340,
+              [
+                0.96,
+                1.05
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "root",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-in"
+            ],
+            [
+              130,
+              [
+                0,
+                3
+              ],
+              "felt-out"
+            ],
+            [
+              340,
+              [
+                0,
+                -14
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "wing",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              200,
+              0,
+              "felt-out"
+            ],
+            [
+              340,
+              48
+            ]
+          ]
+        },
+        {
+          "part": "feet",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "linear"
+            ],
+            [
+              240,
+              [
+                1,
+                1
+              ],
+              "felt-out"
+            ],
+            [
+              340,
+              [
+                1,
+                0.7
+              ]
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Replaced by a 120 ms fade out at the source."
+    },
+    {
+      "name": "flight-loop",
+      "duration": 440,
+      "loop": true,
+      "hold": false,
+      "trigger": "While travelling between branches.",
+      "tracks": [
+        {
+          "part": "wing",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              48,
+              "felt-inout"
+            ],
+            [
+              220,
+              -14,
+              "felt-inout"
+            ],
+            [
+              440,
+              48
+            ]
+          ]
+        },
+        {
+          "part": "body-wrap",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              -6,
+              "linear"
+            ],
+            [
+              440,
+              -6
+            ]
+          ]
+        },
+        {
+          "part": "body-wrap",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                0.96,
+                1.05
+              ],
+              "linear"
+            ],
+            [
+              440,
+              [
+                0.96,
+                1.05
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "tail",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              -6,
+              "sine"
+            ],
+            [
+              220,
+              6,
+              "sine"
+            ],
+            [
+              440,
+              -6
+            ]
+          ]
+        },
+        {
+          "part": "head",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              -4,
+              "sine"
+            ],
+            [
+              220,
+              2,
+              "sine"
+            ],
+            [
+              440,
+              -4
+            ]
+          ]
+        },
+        {
+          "part": "feet",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                0.7
+              ],
+              "linear"
+            ],
+            [
+              440,
+              [
+                1,
+                0.7
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "root",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "sine"
+            ],
+            [
+              220,
+              [
+                0,
+                -2
+              ],
+              "sine"
+            ],
+            [
+              440,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        }
+      ],
+      "notes": "The path itself is engine-driven: quadratic Bezier from source slot to target slot. Control point = midpoint raised by (40 + 0.25 x distance) px at board scale. Duration = clamp(280 + 0.9 x distance_px, 380, 720) ms, easing felt-inout. Mirror the bird to face the direction of travel.",
+      "reduceMotion": "Replaced by a 120 ms fade in at the target."
+    },
+    {
+      "name": "landing",
+      "duration": 560,
+      "loop": false,
+      "hold": false,
+      "trigger": "On arrival at the target slot.",
+      "tracks": [
+        {
+          "part": "root",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                -4
+              ],
+              "felt-in"
+            ],
+            [
+              60,
+              [
+                0,
+                0
+              ],
+              "linear"
+            ],
+            [
+              560,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "body-wrap",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                0.92,
+                1.1
+              ],
+              "felt-in"
+            ],
+            [
+              90,
+              [
+                1.24,
+                0.76
+              ],
+              "felt-out"
+            ],
+            [
+              230,
+              [
+                0.94,
+                1.09
+              ],
+              "sine"
+            ],
+            [
+              360,
+              [
+                1.04,
+                0.97
+              ],
+              "felt-out"
+            ],
+            [
+              560,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "wing",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              40,
+              "felt-out"
+            ],
+            [
+              200,
+              -8,
+              "plush-settle"
+            ],
+            [
+              560,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "feet",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                0.7
+              ],
+              "felt-out"
+            ],
+            [
+              90,
+              [
+                1.15,
+                0.9
+              ],
+              "plush-settle"
+            ],
+            [
+              300,
+              [
+                1,
+                1
+              ]
+            ],
+            [
+              560,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "head",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-in"
+            ],
+            [
+              110,
+              [
+                0,
+                3
+              ],
+              "felt-out"
+            ],
+            [
+              260,
+              [
+                0,
+                -1.5
+              ],
+              "plush-settle"
+            ],
+            [
+              560,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "tail",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              110,
+              -12,
+              "sine"
+            ],
+            [
+              280,
+              5,
+              "plush-settle"
+            ],
+            [
+              560,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Off (the fade-in already covered arrival)."
+    },
+    {
+      "name": "invalid",
+      "duration": 520,
+      "loop": false,
+      "hold": false,
+      "trigger": "Selected bird + tap on a branch it cannot land on. Plays on the selected (still lifted) bird. Pair with UI clip branch-reject.",
+      "tracks": [
+        {
+          "part": "head",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              80,
+              -10,
+              "sine"
+            ],
+            [
+              180,
+              9,
+              "sine"
+            ],
+            [
+              280,
+              -6,
+              "sine"
+            ],
+            [
+              380,
+              3,
+              "plush-settle"
+            ],
+            [
+              520,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "body-wrap",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-out"
+            ],
+            [
+              80,
+              [
+                -1.5,
+                0
+              ],
+              "sine"
+            ],
+            [
+              180,
+              [
+                1.5,
+                0
+              ],
+              "sine"
+            ],
+            [
+              280,
+              [
+                -0.8,
+                0
+              ],
+              "plush-settle"
+            ],
+            [
+              520,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "eyes",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "felt-out"
+            ],
+            [
+              80,
+              [
+                1,
+                0.7
+              ],
+              "linear"
+            ],
+            [
+              380,
+              [
+                1,
+                0.7
+              ],
+              "plush-settle"
+            ],
+            [
+              520,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Head shake reduced to +/-3 deg, 240 ms. Branch tint still flashes."
+    },
+    {
+      "name": "sleep-enter",
+      "duration": 900,
+      "loop": false,
+      "hold": true,
+      "trigger": "Level start for sleeping birds, or the bird falls asleep in a mechanic.",
+      "tracks": [
+        {
+          "part": "eyes",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              1,
+              "linear"
+            ],
+            [
+              300,
+              1,
+              "linear"
+            ],
+            [
+              420,
+              0,
+              "linear"
+            ],
+            [
+              900,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "eyes-closed",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              300,
+              0,
+              "linear"
+            ],
+            [
+              420,
+              1,
+              "linear"
+            ],
+            [
+              900,
+              1
+            ]
+          ]
+        },
+        {
+          "part": "head",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-inout"
+            ],
+            [
+              900,
+              9
+            ]
+          ]
+        },
+        {
+          "part": "head",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-inout"
+            ],
+            [
+              900,
+              [
+                0,
+                2.5
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "body-wrap",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "felt-inout"
+            ],
+            [
+              900,
+              [
+                1.05,
+                0.95
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "wing",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-inout"
+            ],
+            [
+              900,
+              -4
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Crossfade eyes only, 200 ms."
+    },
+    {
+      "name": "sleep-loop",
+      "duration": 4800,
+      "loop": true,
+      "hold": false,
+      "trigger": "After sleep-enter. Emit a Zzz particle every 1600 ms from 6 units above the head.",
+      "tracks": [
+        {
+          "part": "body-wrap",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "sine"
+            ],
+            [
+              2400,
+              [
+                1.02,
+                1.035
+              ],
+              "sine"
+            ],
+            [
+              4800,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "head",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "sine"
+            ],
+            [
+              2600,
+              2,
+              "sine"
+            ],
+            [
+              4800,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Off. Show one static Zzz."
+    },
+    {
+      "name": "wake",
+      "duration": 1000,
+      "loop": false,
+      "hold": false,
+      "trigger": "When a flock next to the sleeper sings (game rule), or on the intro card.",
+      "tracks": [
+        {
+          "part": "eyes-closed",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              1,
+              "linear"
+            ],
+            [
+              180,
+              1,
+              "linear"
+            ],
+            [
+              260,
+              0,
+              "linear"
+            ],
+            [
+              1000,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "eyes",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              180,
+              0,
+              "linear"
+            ],
+            [
+              260,
+              1,
+              "linear"
+            ],
+            [
+              1000,
+              1
+            ]
+          ]
+        },
+        {
+          "part": "eyes",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "linear"
+            ],
+            [
+              420,
+              [
+                1,
+                1
+              ],
+              "felt-in"
+            ],
+            [
+              480,
+              [
+                1,
+                0.2
+              ],
+              "plush-settle"
+            ],
+            [
+              580,
+              [
+                1,
+                1
+              ]
+            ],
+            [
+              1000,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "head",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              9,
+              "felt-out"
+            ],
+            [
+              520,
+              -8,
+              "plush-settle"
+            ],
+            [
+              1000,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "head",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                2.5
+              ],
+              "felt-out"
+            ],
+            [
+              520,
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              1000,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "body-wrap",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1.05,
+                0.95
+              ],
+              "felt-out"
+            ],
+            [
+              480,
+              [
+                0.92,
+                1.12
+              ],
+              "sine"
+            ],
+            [
+              700,
+              [
+                1.03,
+                0.98
+              ],
+              "plush-settle"
+            ],
+            [
+              1000,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "wing",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              -4,
+              "felt-out"
+            ],
+            [
+              520,
+              32,
+              "plush-settle"
+            ],
+            [
+              900,
+              0
+            ],
+            [
+              1000,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "root",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "linear"
+            ],
+            [
+              480,
+              [
+                0,
+                0
+              ],
+              "felt-out"
+            ],
+            [
+              620,
+              [
+                0,
+                -8
+              ],
+              "felt-in"
+            ],
+            [
+              820,
+              [
+                0,
+                0
+              ],
+              "linear"
+            ],
+            [
+              1000,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Crossfade eyes only, 200 ms."
+    },
+    {
+      "name": "sing-beat",
+      "duration": 500,
+      "loop": true,
+      "hold": false,
+      "trigger": "Restart on every beat from the audio clock (do not free-run on a timer). Duration = one beat: 60000 / bpm ms; scale every key time by beat / 500.",
+      "tracks": [
+        {
+          "part": "beak-lower",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-out"
+            ],
+            [
+              90,
+              [
+                0,
+                3.2
+              ],
+              "felt-inout"
+            ],
+            [
+              320,
+              [
+                0,
+                0
+              ],
+              "linear"
+            ],
+            [
+              500,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "beak-upper",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-out"
+            ],
+            [
+              90,
+              [
+                0,
+                -1
+              ],
+              "felt-inout"
+            ],
+            [
+              320,
+              [
+                0,
+                0
+              ],
+              "linear"
+            ],
+            [
+              500,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "body-wrap",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "felt-out"
+            ],
+            [
+              90,
+              [
+                1.035,
+                0.955
+              ],
+              "sine"
+            ],
+            [
+              260,
+              [
+                0.99,
+                1.02
+              ],
+              "sine"
+            ],
+            [
+              500,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "eyes",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "felt-out"
+            ],
+            [
+              90,
+              [
+                1,
+                0.9
+              ],
+              "sine"
+            ],
+            [
+              300,
+              [
+                1,
+                1
+              ]
+            ],
+            [
+              500,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        }
+      ],
+      "notes": "Emit one note particle from the beak anchor on each beat.",
+      "reduceMotion": "Beak moves only (no body bob)."
+    },
+    {
+      "name": "sing-bar",
+      "duration": 2000,
+      "loop": true,
+      "hold": false,
+      "trigger": "Runs alongside sing-beat. One loop = one bar of 4 beats.",
+      "tracks": [
+        {
+          "part": "head",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              -4,
+              "sine"
+            ],
+            [
+              1000,
+              4,
+              "sine"
+            ],
+            [
+              2000,
+              -4
+            ]
+          ]
+        },
+        {
+          "part": "head",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "sine"
+            ],
+            [
+              500,
+              [
+                0,
+                -0.8
+              ],
+              "sine"
+            ],
+            [
+              1000,
+              [
+                0,
+                0
+              ],
+              "sine"
+            ],
+            [
+              1500,
+              [
+                0,
+                -0.8
+              ],
+              "sine"
+            ],
+            [
+              2000,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Off."
+    },
+    {
+      "name": "flock-crouch",
+      "duration": 260,
+      "loop": false,
+      "hold": true,
+      "trigger": "Flock fly-off step 2. Stagger each bird by 70 ms (inner to outer).",
+      "tracks": [
+        {
+          "part": "body-wrap",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "felt-in"
+            ],
+            [
+              160,
+              [
+                1.12,
+                0.86
+              ],
+              "felt-out"
+            ],
+            [
+              260,
+              [
+                0.88,
+                1.14
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "wing",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              160,
+              0,
+              "felt-out"
+            ],
+            [
+              260,
+              48
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Off."
+    },
+    {
+      "name": "flock-flyoff",
+      "duration": 2000,
+      "loop": false,
+      "hold": false,
+      "trigger": "Flock fly-off step 3, run with flight-loop. Values in px at board scale for a bird on a right-hand branch; mirror x for left branches. Stagger 70 ms per bird; add +/-12 px of y jitter per bird.",
+      "tracks": [
+        {
+          "part": "root",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-out"
+            ],
+            [
+              400,
+              [
+                -20,
+                -70
+              ],
+              "sine"
+            ],
+            [
+              1100,
+              [
+                -150,
+                -170
+              ],
+              "felt-in"
+            ],
+            [
+              2000,
+              [
+                -430,
+                -250
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "root",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "felt-out"
+            ],
+            [
+              1100,
+              [
+                1.35,
+                1.35
+              ],
+              "felt-in"
+            ],
+            [
+              2000,
+              [
+                1.2,
+                1.2
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "root",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              1,
+              "linear"
+            ],
+            [
+              1840,
+              1,
+              "felt-in"
+            ],
+            [
+              2000,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "Full sequence (see sequences.flock-complete): sing 2 beats, flock-crouch, then flock-flyoff + flight-loop with feathers-burst at take-off, tray-slot-light at +340 ms, banner-in at +240 ms after take-off.",
+      "reduceMotion": "Birds fade out together over 240 ms. No feathers. Tray slot and banner fade in."
+    }
+  ],
+  "ui": [
+    {
+      "name": "screen-push-in",
+      "duration": 360,
+      "loop": false,
+      "hold": false,
+      "trigger": "Navigating forward (Home > Daily Song, Birdbook > species).",
+      "tracks": [
+        {
+          "part": "incoming",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                24,
+                0
+              ],
+              "felt-out"
+            ],
+            [
+              360,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "incoming",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              240,
+              1,
+              "linear"
+            ],
+            [
+              360,
+              1
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Crossfade 200 ms.",
+      "units": "px"
+    },
+    {
+      "name": "screen-push-out",
+      "duration": 280,
+      "loop": false,
+      "hold": false,
+      "trigger": "The screen being left. Back navigation plays both clips mirrored (translate -24 px).",
+      "tracks": [
+        {
+          "part": "outgoing",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "felt-in"
+            ],
+            [
+              280,
+              [
+                0.98,
+                0.98
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "outgoing",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              1,
+              "felt-in"
+            ],
+            [
+              280,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Crossfade 200 ms.",
+      "units": "px"
+    },
+    {
+      "name": "modal-in",
+      "duration": 420,
+      "loop": false,
+      "hold": false,
+      "trigger": "Pause, Stuck, Level complete, mechanic intro cards.",
+      "tracks": [
+        {
+          "part": "scrim",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              200,
+              1,
+              "linear"
+            ],
+            [
+              420,
+              1
+            ]
+          ]
+        },
+        {
+          "part": "sheet",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                40
+              ],
+              "plush-bounce"
+            ],
+            [
+              420,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "sheet",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                0.94,
+                0.94
+              ],
+              "plush-bounce"
+            ],
+            [
+              420,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "sheet",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              160,
+              1,
+              "linear"
+            ],
+            [
+              420,
+              1
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Scrim and sheet fade 200 ms.",
+      "units": "px"
+    },
+    {
+      "name": "modal-out",
+      "duration": 240,
+      "loop": false,
+      "hold": false,
+      "trigger": "",
+      "tracks": [
+        {
+          "part": "sheet",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-in"
+            ],
+            [
+              240,
+              [
+                0,
+                24
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "sheet",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              1,
+              "felt-in"
+            ],
+            [
+              240,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "scrim",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              1,
+              "felt-in"
+            ],
+            [
+              240,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Fade 160 ms.",
+      "units": "px"
+    },
+    {
+      "name": "button-press",
+      "duration": 90,
+      "loop": false,
+      "hold": true,
+      "trigger": "Pointer down. The felt shadow under the button shrinks from 6 px to 2 px over the same 90 ms (button sinks into the fabric).",
+      "tracks": [
+        {
+          "part": "button",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "felt-in"
+            ],
+            [
+              90,
+              [
+                0.95,
+                0.95
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "button",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-in"
+            ],
+            [
+              90,
+              [
+                0,
+                3
+              ]
+            ]
+          ]
+        }
+      ],
+      "notes": "Haptic: light impact on press (if haptics on).",
+      "reduceMotion": "Keep (it is feedback, not decoration).",
+      "units": "px"
+    },
+    {
+      "name": "button-release",
+      "duration": 300,
+      "loop": false,
+      "hold": false,
+      "trigger": "Pointer up. Shadow returns to 6 px with the same timing.",
+      "tracks": [
+        {
+          "part": "button",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                0.95,
+                0.95
+              ],
+              "felt-out"
+            ],
+            [
+              140,
+              [
+                1.04,
+                1.04
+              ],
+              "plush-settle"
+            ],
+            [
+              300,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "button",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                3
+              ],
+              "felt-out"
+            ],
+            [
+              140,
+              [
+                0,
+                -1
+              ],
+              "plush-settle"
+            ],
+            [
+              300,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Scale back to 1 in 120 ms, no overshoot.",
+      "units": "px"
+    },
+    {
+      "name": "counter-tick",
+      "duration": 320,
+      "loop": false,
+      "hold": false,
+      "trigger": "Feathers or stars change. Each changing digit rolls; stagger digits by 40 ms right to left. Counting up: step every 40 ms, max 900 ms total.",
+      "tracks": [
+        {
+          "part": "digit-in",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                16
+              ],
+              "felt-out"
+            ],
+            [
+              320,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "digit-in",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              200,
+              1,
+              "linear"
+            ],
+            [
+              320,
+              1
+            ]
+          ]
+        },
+        {
+          "part": "digit-out",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-in"
+            ],
+            [
+              240,
+              [
+                0,
+                -16
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "digit-out",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              1,
+              "felt-in"
+            ],
+            [
+              240,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "pill",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "plush-bounce"
+            ],
+            [
+              180,
+              [
+                1.12,
+                1.12
+              ],
+              "felt-out"
+            ],
+            [
+              320,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Number swaps instantly; pill does not pulse.",
+      "units": "px"
+    },
+    {
+      "name": "tray-slot-light",
+      "duration": 900,
+      "loop": false,
+      "hold": false,
+      "trigger": "A flock completes: its instrument slot in the tray lights up. Instrument stem fades in on the audio side at the same time.",
+      "tracks": [
+        {
+          "part": "slot",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                0.6,
+                0.6
+              ],
+              "plush-bounce"
+            ],
+            [
+              320,
+              [
+                1.14,
+                1.14
+              ],
+              "felt-out"
+            ],
+            [
+              520,
+              [
+                1,
+                1
+              ]
+            ],
+            [
+              900,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "slot-fill",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              200,
+              1,
+              "linear"
+            ],
+            [
+              900,
+              1
+            ]
+          ]
+        },
+        {
+          "part": "slot-icon",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              -14,
+              "plush-settle"
+            ],
+            [
+              520,
+              0
+            ],
+            [
+              900,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "glow-ring",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "linear"
+            ],
+            [
+              120,
+              [
+                1,
+                1
+              ],
+              "felt-out"
+            ],
+            [
+              900,
+              [
+                1.9,
+                1.9
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "glow-ring",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              120,
+              0.9,
+              "felt-out"
+            ],
+            [
+              900,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "neighbours",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "linear"
+            ],
+            [
+              60,
+              [
+                1,
+                1
+              ],
+              "sine"
+            ],
+            [
+              200,
+              [
+                0.94,
+                0.94
+              ],
+              "plush-settle"
+            ],
+            [
+              360,
+              [
+                1,
+                1
+              ]
+            ],
+            [
+              900,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Slot fill fades in 200 ms, no scale, no ring.",
+      "units": "px"
+    },
+    {
+      "name": "banner-in",
+      "duration": 520,
+      "loop": false,
+      "hold": true,
+      "trigger": "\"<Instrument> joins the song\" banner. Holds 1600 ms, then banner-out.",
+      "tracks": [
+        {
+          "part": "banner",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                -28
+              ],
+              "plush-bounce"
+            ],
+            [
+              520,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "banner",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                0.6,
+                0.6
+              ],
+              "plush-bounce"
+            ],
+            [
+              320,
+              [
+                1.08,
+                1.08
+              ],
+              "felt-out"
+            ],
+            [
+              520,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "banner",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              160,
+              1,
+              "linear"
+            ],
+            [
+              520,
+              1
+            ]
+          ]
+        },
+        {
+          "part": "banner-chip",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              200,
+              0,
+              "sine"
+            ],
+            [
+              360,
+              -10,
+              "sine"
+            ],
+            [
+              520,
+              8,
+              "sine"
+            ],
+            [
+              680,
+              -4,
+              "plush-settle"
+            ],
+            [
+              820,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "banner-chip track runs 820 ms; it overruns the banner clip on purpose.",
+      "reduceMotion": "Fade in 200 ms, hold, fade out 200 ms.",
+      "units": "px"
+    },
+    {
+      "name": "banner-out",
+      "duration": 280,
+      "loop": false,
+      "hold": false,
+      "trigger": "",
+      "tracks": [
+        {
+          "part": "banner",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-in"
+            ],
+            [
+              280,
+              [
+                0,
+                -14
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "banner",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              1,
+              "felt-in"
+            ],
+            [
+              280,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Fade 200 ms.",
+      "units": "px"
+    },
+    {
+      "name": "branch-reject",
+      "duration": 420,
+      "loop": false,
+      "hold": false,
+      "trigger": "Invalid target branch. Tint colour: danger token at 55%. Haptic: warning (if haptics on).",
+      "tracks": [
+        {
+          "part": "branch",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "sine"
+            ],
+            [
+              70,
+              2,
+              "sine"
+            ],
+            [
+              160,
+              -2,
+              "sine"
+            ],
+            [
+              250,
+              1,
+              "plush-settle"
+            ],
+            [
+              420,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "branch-tint",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              80,
+              0.55,
+              "linear"
+            ],
+            [
+              300,
+              0.55,
+              "felt-in"
+            ],
+            [
+              520,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Tint only.",
+      "units": "px"
+    },
+    {
+      "name": "star-pop",
+      "duration": 420,
+      "loop": false,
+      "hold": false,
+      "trigger": "Level complete: stars at 600, 820 and 1040 ms. Unearned stars stay as stitched outlines (no pop).",
+      "tracks": [
+        {
+          "part": "star",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-out"
+            ],
+            [
+              260,
+              [
+                1.25,
+                1.25
+              ],
+              "plush-settle"
+            ],
+            [
+              420,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "star",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              -24,
+              "plush-settle"
+            ],
+            [
+              420,
+              0
+            ]
+          ]
+        },
+        {
+          "part": "star",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              120,
+              1,
+              "linear"
+            ],
+            [
+              420,
+              1
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Fade in 120 ms each, same stagger.",
+      "units": "px"
+    },
+    {
+      "name": "next-breathe",
+      "duration": 1400,
+      "loop": true,
+      "hold": false,
+      "trigger": "Level complete: Next button, from 2400 ms until pressed.",
+      "tracks": [
+        {
+          "part": "button",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                1,
+                1
+              ],
+              "sine"
+            ],
+            [
+              700,
+              [
+                1.04,
+                1.04
+              ],
+              "sine"
+            ],
+            [
+              1400,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Off.",
+      "units": "px"
+    },
+    {
+      "name": "feathers-burst",
+      "duration": 900,
+      "loop": false,
+      "hold": false,
+      "trigger": "14 feathers per flock. Feather i: angle = i x 360/14 + random(-10, 10) deg, radius = 90-130 px, dx = cos(angle) x radius, dy = sin(angle) x radius x 0.8, r = random(-180, 180) deg. Colours: the species main, light and white.",
+      "tracks": [
+        {
+          "part": "feather",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-out"
+            ],
+            [
+              560,
+              [
+                "dx",
+                "dy"
+              ],
+              "felt-in"
+            ],
+            [
+              900,
+              [
+                "dx*1.15",
+                "dy*1.15+30"
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "feather",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              900,
+              "r"
+            ]
+          ]
+        },
+        {
+          "part": "feather",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                0.5,
+                0.5
+              ],
+              "felt-out"
+            ],
+            [
+              240,
+              [
+                1.1,
+                1.1
+              ],
+              "linear"
+            ],
+            [
+              900,
+              [
+                0.9,
+                0.9
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "feather",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              1,
+              "linear"
+            ],
+            [
+              500,
+              1,
+              "felt-in"
+            ],
+            [
+              900,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Off.",
+      "units": "px"
+    },
+    {
+      "name": "note-float",
+      "duration": 1800,
+      "loop": false,
+      "hold": false,
+      "trigger": "One per beat from a singing bird's beak anchor. Alternate x sign each beat.",
+      "tracks": [
+        {
+          "part": "note",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-out"
+            ],
+            [
+              1800,
+              [
+                "+/-24",
+                -72
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "note",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "sine"
+            ],
+            [
+              1800,
+              "+/-16"
+            ]
+          ]
+        },
+        {
+          "part": "note",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                0.5,
+                0.5
+              ],
+              "felt-out"
+            ],
+            [
+              400,
+              [
+                1.1,
+                1.1
+              ],
+              "linear"
+            ],
+            [
+              1800,
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "note",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              200,
+              1,
+              "linear"
+            ],
+            [
+              1200,
+              1,
+              "felt-in"
+            ],
+            [
+              1800,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Off.",
+      "units": "px"
+    },
+    {
+      "name": "zzz-float",
+      "duration": 2400,
+      "loop": false,
+      "hold": false,
+      "trigger": "Every 1600 ms from each sleeping bird.",
+      "tracks": [
+        {
+          "part": "zzz",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "felt-out"
+            ],
+            [
+              2400,
+              [
+                14,
+                -34
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "zzz",
+          "prop": "scale",
+          "keys": [
+            [
+              0,
+              [
+                0.5,
+                0.5
+              ],
+              "felt-out"
+            ],
+            [
+              2400,
+              [
+                1.15,
+                1.15
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "zzz",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0,
+              "felt-out"
+            ],
+            [
+              360,
+              1,
+              "linear"
+            ],
+            [
+              1400,
+              1,
+              "felt-in"
+            ],
+            [
+              2400,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "One static Zzz at 70% opacity.",
+      "units": "px"
+    },
+    {
+      "name": "firefly",
+      "duration": 5200,
+      "loop": true,
+      "hold": false,
+      "trigger": "Night theme ambient: 10-16 fireflies, each with a random phase and a random 0.7-1.3 speed factor.",
+      "tracks": [
+        {
+          "part": "firefly",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0
+              ],
+              "sine"
+            ],
+            [
+              1300,
+              [
+                10,
+                -8
+              ],
+              "sine"
+            ],
+            [
+              2600,
+              [
+                18,
+                4
+              ],
+              "sine"
+            ],
+            [
+              3900,
+              [
+                6,
+                10
+              ],
+              "sine"
+            ],
+            [
+              5200,
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "firefly",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0.25,
+              "sine"
+            ],
+            [
+              900,
+              1,
+              "sine"
+            ],
+            [
+              1800,
+              0.25,
+              "sine"
+            ],
+            [
+              2700,
+              0.9,
+              "sine"
+            ],
+            [
+              3600,
+              0.2,
+              "sine"
+            ],
+            [
+              5200,
+              0.25
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Static, opacity 0.6.",
+      "units": "px"
+    },
+    {
+      "name": "petal-drift",
+      "duration": 7000,
+      "loop": true,
+      "hold": false,
+      "trigger": "Blossom Grove ambient: 6-8 petals (day), 4 (night). Random x start and phase. Autumn Woods uses the same clip with leaf sprites, 5 at a time.",
+      "tracks": [
+        {
+          "part": "petal",
+          "prop": "translate",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                -20
+              ],
+              "linear"
+            ],
+            [
+              7000,
+              [
+                -60,
+                880
+              ]
+            ]
+          ]
+        },
+        {
+          "part": "petal",
+          "prop": "rotate",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              7000,
+              540
+            ]
+          ]
+        },
+        {
+          "part": "petal",
+          "prop": "opacity",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              500,
+              1,
+              "linear"
+            ],
+            [
+              6500,
+              1,
+              "linear"
+            ],
+            [
+              7000,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "",
+      "reduceMotion": "Off.",
+      "units": "px"
+    }
+  ],
+  "sequences": {
+    "flock-complete": [
+      [
+        0,
+        "All 4 birds: sing-beat + sing-bar for 2 beats (1000 ms at 120 bpm)."
+      ],
+      [
+        1000,
+        "flock-crouch, staggered 70 ms per bird."
+      ],
+      [
+        1260,
+        "flock-flyoff + flight-loop per bird (stagger continues). feathers-burst at the branch centre."
+      ],
+      [
+        1600,
+        "tray-slot-light on the instrument slot."
+      ],
+      [
+        1500,
+        "banner-in: \"<Instrument> joins the song\". Hold 1600 ms, then banner-out."
+      ],
+      [
+        3600,
+        "Branch is free. Remaining birds may resume ambient."
+      ]
+    ],
+    "level-complete": [
+      [
+        0,
+        "Last flock-complete sequence finishes. Board birds stop ambient."
+      ],
+      [
+        0,
+        "modal-in (scrim 50% of night-ink, sheet = level card)."
+      ],
+      [
+        600,
+        "star-pop star 1"
+      ],
+      [
+        820,
+        "star-pop star 2"
+      ],
+      [
+        1040,
+        "star-pop star 3"
+      ],
+      [
+        1250,
+        "counter-tick: feathers count up to the earned amount (max 900 ms)."
+      ],
+      [
+        1400,
+        "Full song plays from the start; all 6 tray slots run tray-slot-light, 180 ms apart."
+      ],
+      [
+        1900,
+        "Next button: modal-in style entrance (scale + fade)."
+      ],
+      [
+        2400,
+        "next-breathe loop on Next until pressed."
+      ]
+    ],
+    "invalid-move": [
+      [
+        0,
+        "invalid on the selected bird + branch-reject on the target branch + warning haptic."
+      ],
+      [
+        520,
+        "Bird stays selected (selected-hover resumes)."
+      ]
+    ],
+    "wake-up": [
+      [
+        0,
+        "A flock next to a sleeper completes."
+      ],
+      [
+        900,
+        "wake on each adjacent sleeper, staggered 120 ms. Stop zzz-float emission."
+      ]
+    ]
+  },
+  "reduceMotion": [
+    [
+      "Global",
+      "All movement over 6 px or 4 deg is replaced by crossfades of 120-200 ms. Loops that move things stop. Blinks stay. Audio and haptics are unchanged."
+    ],
+    [
+      "Bird travel",
+      "Fade out at the source (120 ms), fade in at the target (120 ms). No path, no flight loop."
+    ],
+    [
+      "Selection",
+      "Lift 6 units + halo. No squash, no flutter, no hover loop."
+    ],
+    [
+      "Flock complete",
+      "Birds fade out together (240 ms). No feathers, no crouch. Tray slot fills (200 ms fade). Banner fades in, holds, fades out."
+    ],
+    [
+      "Level complete",
+      "Card fades in. Stars fade in 120 ms each, same stagger. Counter shows the final number. Next does not breathe."
+    ],
+    [
+      "Screen transitions",
+      "Crossfade 200 ms."
+    ],
+    [
+      "Ambient particles",
+      "Fireflies static at 60%. Petals and leaves off. One static Zzz per sleeper."
+    ]
+  ],
+  "ambient": {
+    "schedule": "Per perched, idle bird: wait random(4000, 9000) ms, then play one clip from the pool. Never the same clip twice in a row. Skip while selected, travelling, singing or asleep.",
+    "weights": {
+      "default": {
+        "ambient-look": 35,
+        "ambient-preen": 25,
+        "ambient-peck": 20,
+        "ambient-ruffle": 20
+      },
+      "owl": {
+        "ambient-look": 45,
+        "ambient-preen": 25,
+        "ambient-peck": 5,
+        "ambient-ruffle": 25
+      },
+      "finch": {
+        "ambient-look": 25,
+        "ambient-preen": 15,
+        "ambient-peck": 30,
+        "ambient-ruffle": 30
+      }
+    }
+  }
+}

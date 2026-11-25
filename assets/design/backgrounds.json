@@ -1,0 +1,239 @@
+{
+  "size": {
+    "w": 390,
+    "h": 844,
+    "note": "Logical px (portrait phone). PNGs are @3x (1170 x 2532). Scale to cover; anchor the bottom edge."
+  },
+  "layers": [
+    {
+      "name": "sky",
+      "parallax": 0.05,
+      "note": "Gradient, sun/moon, clouds, stars at night"
+    },
+    {
+      "name": "far",
+      "parallax": 0.2,
+      "note": "Distant tree line"
+    },
+    {
+      "name": "mid",
+      "parallax": 0.45,
+      "note": "Rolling hills"
+    },
+    {
+      "name": "near",
+      "parallax": 0.8,
+      "note": "Ground with flowers/petals/mushrooms"
+    },
+    {
+      "name": "glow",
+      "parallax": 0.8,
+      "note": "Night only: warm lanterns with soft halos (draw additive or normal)"
+    }
+  ],
+  "biomes": {
+    "meadow": {
+      "name": "Sunny Meadow",
+      "day": [
+        {
+          "file": "0-sky.svg",
+          "png": "0-sky@3x.png",
+          "z": 0,
+          "parallax": 0.05
+        },
+        {
+          "file": "1-far.svg",
+          "png": "1-far@3x.png",
+          "z": 1,
+          "parallax": 0.2
+        },
+        {
+          "file": "2-mid.svg",
+          "png": "2-mid@3x.png",
+          "z": 2,
+          "parallax": 0.45
+        },
+        {
+          "file": "3-near.svg",
+          "png": "3-near@3x.png",
+          "z": 3,
+          "parallax": 0.8
+        }
+      ],
+      "night": [
+        {
+          "file": "0-sky.svg",
+          "png": "0-sky@3x.png",
+          "z": 0,
+          "parallax": 0.05
+        },
+        {
+          "file": "1-far.svg",
+          "png": "1-far@3x.png",
+          "z": 1,
+          "parallax": 0.2
+        },
+        {
+          "file": "2-mid.svg",
+          "png": "2-mid@3x.png",
+          "z": 2,
+          "parallax": 0.45
+        },
+        {
+          "file": "3-near.svg",
+          "png": "3-near@3x.png",
+          "z": 3,
+          "parallax": 0.8
+        },
+        {
+          "file": "4-glow.svg",
+          "png": "4-glow@3x.png",
+          "z": 4,
+          "parallax": 0.8
+        }
+      ]
+    },
+    "blossom": {
+      "name": "Blossom Grove",
+      "day": [
+        {
+          "file": "0-sky.svg",
+          "png": "0-sky@3x.png",
+          "z": 0,
+          "parallax": 0.05
+        },
+        {
+          "file": "1-far.svg",
+          "png": "1-far@3x.png",
+          "z": 1,
+          "parallax": 0.2
+        },
+        {
+          "file": "2-mid.svg",
+          "png": "2-mid@3x.png",
+          "z": 2,
+          "parallax": 0.45
+        },
+        {
+          "file": "3-near.svg",
+          "png": "3-near@3x.png",
+          "z": 3,
+          "parallax": 0.8
+        }
+      ],
+      "night": [
+        {
+          "file": "0-sky.svg",
+          "png": "0-sky@3x.png",
+          "z": 0,
+          "parallax": 0.05
+        },
+        {
+          "file": "1-far.svg",
+          "png": "1-far@3x.png",
+          "z": 1,
+          "parallax": 0.2
+        },
+        {
+          "file": "2-mid.svg",
+          "png": "2-mid@3x.png",
+          "z": 2,
+          "parallax": 0.45
+        },
+        {
+          "file": "3-near.svg",
+          "png": "3-near@3x.png",
+          "z": 3,
+          "parallax": 0.8
+        },
+        {
+          "file": "4-glow.svg",
+          "png": "4-glow@3x.png",
+          "z": 4,
+          "parallax": 0.8
+        }
+      ]
+    },
+    "autumn": {
+      "name": "Autumn Woods",
+      "day": [
+        {
+          "file": "0-sky.svg",
+          "png": "0-sky@3x.png",
+          "z": 0,
+          "parallax": 0.05
+        },
+        {
+          "file": "1-far.svg",
+          "png": "1-far@3x.png",
+          "z": 1,
+          "parallax": 0.2
+        },
+        {
+          "file": "2-mid.svg",
+          "png": "2-mid@3x.png",
+          "z": 2,
+          "parallax": 0.45
+        },
+        {
+          "file": "3-near.svg",
+          "png": "3-near@3x.png",
+          "z": 3,
+          "parallax": 0.8
+        }
+      ],
+      "night": [
+        {
+          "file": "0-sky.svg",
+          "png": "0-sky@3x.png",
+          "z": 0,
+          "parallax": 0.05
+        },
+        {
+          "file": "1-far.svg",
+          "png": "1-far@3x.png",
+          "z": 1,
+          "parallax": 0.2
+        },
+        {
+          "file": "2-mid.svg",
+          "png": "2-mid@3x.png",
+          "z": 2,
+          "parallax": 0.45
+        },
+        {
+          "file": "3-near.svg",
+          "png": "3-near@3x.png",
+          "z": 3,
+          "parallax": 0.8
+        },
+        {
+          "file": "4-glow.svg",
+          "png": "4-glow@3x.png",
+          "z": 4,
+          "parallax": 0.8
+        }
+      ]
+    }
+  },
+  "tree": {
+    "note": "Gameplay tree pieces. The engine places the trunk centred at x = 195 and lays branches from the level layout: branch top edge = perch line; 4-slot branches are 177 px long, twigs = capacity x 40 + 20 px. Slots are 40 px apart starting 35 px from the trunk centre.",
+    "pieces": [
+      "trunk",
+      "branch-left",
+      "branch-right",
+      "twig-left",
+      "twig-right"
+    ],
+    "perchLineInPiece": 30
+  },
+  "particles": {
+    "day": {
+      "meadow": "none",
+      "blossom": "petal-drift x7",
+      "autumn": "leaf drift x5 (petal-drift clip with leaf sprites)"
+    },
+    "night": "fireflies x12 (firefly clip) in every biome; blossom petals x4",
+    "spec": "motion/motion-spec.md"
+  }
+}
