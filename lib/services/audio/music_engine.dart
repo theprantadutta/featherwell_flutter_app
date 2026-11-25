@@ -116,7 +116,7 @@ final class MusicEngine {
   /// Home/map mix: the bed plus the given stems, no bar wait.
   void setStems(Iterable<String> species, {Duration fade = const Duration(milliseconds: 600)}) {
     final m = _manifest;
-    if (m == null) return;
+    if (m == null || _bed == null) return;
     _joined
       ..clear()
       ..addAll(species);
@@ -169,6 +169,8 @@ final class MusicEngine {
     _group = null;
     _stems.clear();
     _joined.clear();
+    _manifest = null;
+    _stingClip = null;
   }
 
   void _later(Duration delay, void Function() action) {

@@ -263,7 +263,10 @@ class _GameScreenState extends ConsumerState<GameScreen>
     _level = level;
     final audio = _audio;
     if (biomeChanged && audio != null) {
-      unawaited(audio.music.stop().then((_) => audio.music.start(level.biome.name)));
+      unawaited(audio.music.start(level.biome.name).then((_) {
+        final bpm = audio.music.manifest?.bpm;
+        if (bpm != null) _scene?.beatMs = 60000 / bpm;
+      }));
     }
     _session = GameSession(level);
     _scene?.dispose();
@@ -462,6 +465,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
             listener: this,
             reduceMotion: reduceMotion,
           );
+          final bpm = _audio?.music.manifest?.bpm;
+          if (bpm != null) _scene!.beatMs = 60000 / bpm;
         }
         final scene = _scene;
         if (scene != null) {

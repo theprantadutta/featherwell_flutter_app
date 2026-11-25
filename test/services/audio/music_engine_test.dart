@@ -113,4 +113,17 @@ void main() {
     expect(sfx.play('star'), isFalse);
     expect(stemSpecies.every((s) => sfx.chirp(s, scale) == null), isTrue);
   });
+
+  test('stem calls during a biome switch are safe no-ops', () async {
+    engine.join('robin');
+    await engine.stop();
+    expect(engine.manifest, isNull);
+    expect(engine.resetStems, returnsNormally);
+    expect(() => engine.setStems(['robin']), returnsNormally);
+    expect(engine.join('finch'), isNull);
+    expect(() => engine.setMusicEnabled(false), returnsNormally);
+    await engine.start('blossom');
+    expect(engine.manifest!.bpm, isNot(100));
+    expect(engine.join('finch'), isNotNull);
+  });
 }
