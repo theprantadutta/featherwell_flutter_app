@@ -1,0 +1,216 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../engine/model/species.dart';
+import '../birds/bird_painter.dart';
+import '../felt/stitch_border.dart';
+import '../motion/motion_spec.dart';
+import '../motion/ui_clip.dart';
+import '../theme/tokens.dart';
+import 'board_layout.dart';
+import 'board_scene.dart';
+import 'scene_art.dart';
+
+/// Rasterized art the painter needs; rebuilt when size, theme or level changes.
+final class BoardImages {
+  BoardImages({required this.backdrop, required this.pieces, required this.dpr});
+  final ui.Image backdrop;
+  final Map<TreePiece, ui.Image> pieces;
+  final double dpr;
+
+  void dispose() {
+    backdrop.dispose();
+    for (final p in pieces.values) {
+      p.dispose();
+    }
+  }
+}
+
+/// Paints the whole board every frame from cached images and sprite poses.
+final class BoardPainter extends CustomPainter {
+  BoardPainter({
+    required this.scene,
+    required this.images,
+    required this.birds,
+    required this.spec,
+    required this.danger,
+    required this.ghost,
+  }) : super(repaint: scene);
+
+  final BoardScene scene;
+  final BoardImages images;
+  final Map<Species, BirdPainter> birds;
+  final MotionSpec spec;
+  final Color danger;
+  final Color ghost;
+
+  final _pose = PartPose();
+  final _imagePaint = Paint()..filterQuality = FilterQuality.medium;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final layout = scene.layout;
+    canvas.drawImageRect(
+      images.backdrop,
+      Rect.fromLTWH(0, 0, images.backdrop.width.toDouble(),
+          images.backdrop.height.toDouble()),
+      Offset.zero & size,
+      _imagePaint,
+    );
+    for (final g in layout.branches) {
+      _paintBranch(canvas, layout, g);
+    }
+    for (final i in scene.ghostBranches) {
+      _paintGhost(canvas, layout, i);
+    }
+    final unit = TreeMetrics.birdUnitScale * layout.scale;
+    for (var b = 0; b < layout.branches.length; b++) {
+      for (final sprite in scene.spritesOn(b)) {
+        if (sprite.flight == null) _paintBird(canvas, layout, sprite, unit);
+      }
+    }
+    for (final sprite in scene.perched) {
+      if (sprite.flight != null) _paintBird(canvas, layout, sprite, unit);
+    }
+    for (final sprite in scene.departing) {
+      _paintBird(canvas, layout, sprite, unit);
+    }
+    _paintParticles(canvas, layout);
+  }
+
+  void _paintBird(
+      Canvas canvas, BoardLayout layout, BirdSprite sprite, double unit) {
+    final painter = birds[sprite.species];
+    if (painter == null) return;
+    painter.paint(
+      canvas,
+      sprite.animator.poses,
+      feet: layout.toScreen(sprite.position),
+      unitScale: unit,
+      facesLeft: sprite.facesLeft,
+      opacity: sprite.fade,
+    );
+  }
+
+  void _paintBranch(Canvas canvas, BoardLayout layout, BranchGeometry g) {
+    final twig = g.capacity < Species.flockSize;
+    final piece = g.isLeft
+        ? (twig ? TreePiece.twigLeft : TreePiece.branchLeft)
+        : (twig ? TreePiece.twigRight : TreePiece.branchRight);
+    final image = images.pieces[piece]!;
+    final width = twig ? g.length + 20 : piece.size.width;
+    final height = piece.size.height;
+    final left = g.isLeft ? TreeMetrics.trunkX - width : TreeMetrics.trunkX;
+    final top = g.perch.dy - TreeMetrics.perchLineInPiece;
+    final dst = Rect.fromLTWH(left, top, width, height);
+
+    final rejectT = scene.now - scene.branchFx[g.index].rejectStart;
+    final rejecting = rejectT >= 0 && rejectT < 520;
+    canvas.save();
+    final pivot = layout.toScreen(g.perch);
+    if (rejecting && !scene.reduceMotion) {
+      final r = sampleUiClip(spec, 'branch-reject', 'branch', rejectT, into: _pose);
+      canvas.translate(pivot.dx, pivot.dy);
+      canvas.rotate((g.isLeft ? -r.rotation : r.rotation) * math.pi / 180);
+      canvas.translate(-pivot.dx, -pivot.dy);
+    }
+    final screen = Rect.fromPoints(layout.toScreen(dst.topLeft),
+        layout.toScreen(dst.bottomRight));
+    final src = Rect.fromLTWH(
+        0, 0, image.width.toDouble(), image.height.toDouble());
+    canvas.drawImageRect(image, src, screen, _imagePaint);
+    if (rejecting) {
+      final tint =
+          sampleUiClip(spec, 'branch-reject', 'branch-tint', rejectT, into: _pose);
+      final a = tint.hasOpacity ? tint.opacity : 0.0;
+      if (a > 0) {
+        canvas.drawImageRect(
+          image,
+          src,
+          screen,
+          Paint()
+            ..colorFilter = ColorFilter.mode(
+                danger.withValues(alpha: a), BlendMode.srcATop),
+        );
+      }
+    }
+    canvas.restore();
+  }
+
+  void _paintGhost(Canvas canvas, BoardLayout layout, int branch) {
+    final g = layout.branches[branch];
+    final filled = scene.spritesOn(branch).length;
+    if (filled >= g.slots.length) return;
+    final center = layout.toScreen(g.slots[filled] - const Offset(0, 22));
+    final r = 17 * layout.scale;
+    final path = stitchPath(
+      Size.square(2 * r),
+      outerRadius: r,
+      inset: 0,
+      dash: 5 * layout.scale,
+      gap: 4 * layout.scale,
+    ).shift(center - Offset(r, r));
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 2 * layout.scale
+        ..color = ghost,
+    );
+  }
+
+  void _paintParticles(Canvas canvas, BoardLayout layout) {
+    for (final p in scene.particles) {
+      final t = scene.now - p.start;
+      final palette = speciesPalettes[p.species.name]!;
+      if (p.kind == 'feather') {
+        final pose = sampleUiClip(spec, 'feathers-burst', 'feather', t,
+            vars: p.vars, into: _pose);
+        final a = pose.hasOpacity ? pose.opacity : 1.0;
+        if (a <= 0) continue;
+        final at = layout.toScreen(p.origin + Offset(pose.tx, pose.ty));
+        final color = switch (p.tint) {
+          0 => palette.main,
+          1 => palette.light,
+          _ => const Color(0xFFFFFFFF),
+        };
+        canvas.save();
+        canvas.translate(at.dx, at.dy);
+        canvas.rotate(pose.rotation * math.pi / 180);
+        canvas.scale(pose.sx * layout.scale);
+        canvas.drawPath(_feather, Paint()..color = color.withValues(alpha: a));
+        canvas.restore();
+      } else if (p.kind == 'note') {
+        final pose = sampleUiClip(spec, 'note-float', 'note', t,
+            vars: p.vars, into: _pose);
+        final a = pose.hasOpacity ? pose.opacity : 1.0;
+        if (a <= 0) continue;
+        final at = layout.toScreen(p.origin + Offset(pose.tx, pose.ty));
+        canvas.save();
+        canvas.translate(at.dx, at.dy);
+        canvas.rotate(pose.rotation * math.pi / 180);
+        canvas.scale(pose.sx * layout.scale);
+        canvas.drawPath(_note, Paint()..color = palette.shade.withValues(alpha: a));
+        canvas.restore();
+      }
+    }
+  }
+
+  static final Path _feather = Path()
+    ..moveTo(0, -8)
+    ..quadraticBezierTo(5, -2, 0, 8)
+    ..quadraticBezierTo(-5, -2, 0, -8)
+    ..close();
+
+  static final Path _note = Path()
+    ..addOval(Rect.fromCircle(center: const Offset(-2, 5), radius: 3.6))
+    ..addRect(const Rect.fromLTWH(0.8, -9, 1.8, 14))
+    ..addRect(const Rect.fromLTWH(0.8, -9, 6, 2.2));
+
+  @override
+  bool shouldRepaint(BoardPainter old) =>
+      old.images != images || old.birds != birds || old.scene != scene;
+}

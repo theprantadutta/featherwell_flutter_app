@@ -20,9 +20,21 @@ final class Deselected extends TapResult {
   final int branch;
 }
 
+/// A move, summarized for the UI (which may not import engine rules).
 final class Moved extends TapResult {
-  const Moved(this.outcome);
+  Moved(this.outcome)
+      : from = outcome.events.whereType<BirdsMoved>().first.move.from,
+        to = outcome.events.whereType<BirdsMoved>().first.move.to,
+        count = outcome.events.whereType<BirdsMoved>().first.count,
+        completed = [for (final f in outcome.flocks) f.branch],
+        woke = {for (final w in outcome.events.whereType<BirdWoke>()) w.branch}
+            .toList();
   final MoveOutcome outcome;
+  final int from;
+  final int to;
+  final int count;
+  final List<int> completed;
+  final List<int> woke;
 }
 
 final class Rejected extends TapResult {
@@ -112,6 +124,12 @@ final class GameSession {
     _undos++;
     return true;
   }
+
+  /// Non-empty branches the selected run could land on (for ghost slots).
+  Set<int> ghostTargets(int from) => {
+        for (var j = 0; j < _board.length; j++)
+          if (!_board[j].isEmpty && isLegal(_board, Move(from, j))) j,
+      };
 
   void recordHint() => _hints++;
 

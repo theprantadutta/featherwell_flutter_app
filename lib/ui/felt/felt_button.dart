@@ -99,8 +99,15 @@ class FeltButton extends StatelessWidget {
                       SvgIcon(icon!, size: 22, color: ink),
                       const SizedBox(width: 8),
                     ],
-                    Text(label,
-                        style: (small ? text.label : text.button).copyWith(color: ink)),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(label,
+                            maxLines: 1,
+                            style: (small ? text.label : text.button)
+                                .copyWith(color: ink)),
+                      ),
+                    ),
                   ],
                 ),
               ),

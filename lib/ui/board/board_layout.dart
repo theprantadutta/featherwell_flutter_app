@@ -122,6 +122,9 @@ final class BoardLayout {
   /// Design px of the trunk base.
   double get trunkBottom => designHeight - 20;
 
+  BoardLayout shift(Offset by) =>
+      BoardLayout._(branches, scale, origin + by, designHeight);
+
   Offset toScreen(Offset design) => origin + design * scale;
   Offset toDesign(Offset screen) => (screen - origin) / scale;
 

@@ -18,8 +18,13 @@ Path stitchPath(
   final radius = (outerRadius - inset).clamp(0.0, inner.shortestSide / 2);
   final outline = Path()
     ..addRRect(RRect.fromRectAndRadius(inner, Radius.circular(radius)));
+  return dashPath(outline, dash: dash, gap: gap);
+}
+
+/// Any path as felt stitches (real dash segments, never a platform dash effect).
+Path dashPath(Path source, {required double dash, required double gap}) {
   final dashed = Path();
-  for (final ui.PathMetric metric in outline.computeMetrics()) {
+  for (final ui.PathMetric metric in source.computeMetrics()) {
     var distance = 0.0;
     while (distance < metric.length) {
       final end = (distance + dash).clamp(0.0, metric.length);

@@ -79,4 +79,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get biomeAutumn => 'Autumn Woods';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get restartLevel => 'Restart level';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get hint => 'Hint';
+
+  @override
+  String get paused => 'Paused';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get restart => 'Restart';
+
+  @override
+  String get music => 'Music';
+
+  @override
+  String get soundEffects => 'Sound effects';
+
+  @override
+  String get haptics => 'Haptics';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get boldSilhouettes => 'Bold silhouettes';
+
+  @override
+  String get reduceMotion => 'Reduce motion';
+
+  @override
+  String get frameStats => 'Frame timing overlay';
+
+  @override
+  String get stressTest => 'Stress test (40 birds)';
+
+  @override
+  String levelComplete(int number) {
+    return 'Level $number complete!';
+  }
+
+  @override
+  String threeStarTarget(int moves) {
+    return '3 stars at $moves moves or fewer';
+  }
+
+  @override
+  String movesUsed(int moves) {
+    String _temp0 = intl.Intl.pluralLogic(
+      moves,
+      locale: localeName,
+      other: '$moves moves',
+      one: '1 move',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get replay => 'Replay';
+
+  @override
+  String get noMovesLeft => 'No moves left';
+
+  @override
+  String get stuckBody => 'Pick a way out:';
+
+  @override
+  String get undoLastMove => 'Undo last move';
+
+  @override
+  String get bestWithSound => 'Best with sound';
 }

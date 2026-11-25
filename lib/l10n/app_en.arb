@@ -1,61 +1,233 @@
 {
   "@@locale": "en",
   "appTitle": "Featherwell",
-  "@appTitle": {"description": "App name shown in the task switcher and splash."},
+  "@appTitle": {
+    "description": "App name shown in the task switcher and splash."
+  },
   "tagline": "Bird Sort Puzzle",
-  "@tagline": {"description": "Subtitle under the logo."},
-
+  "@tagline": {
+    "description": "Subtitle under the logo."
+  },
   "levelSongSemantics": "Level song: {count} of {total} instruments playing",
   "@levelSongSemantics": {
     "description": "Screen reader label for the instrument tray.",
-    "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "flockTitle": "{species} flock!",
   "@flockTitle": {
     "description": "Banner title when a flock completes, e.g. 'Bluebird flock!'.",
-    "placeholders": {"species": {"type": "String"}}
+    "placeholders": {
+      "species": {
+        "type": "String"
+      }
+    }
   },
   "joinsTheSong": "{instrument} joins the song",
   "@joinsTheSong": {
     "description": "Banner sub-pill when a flock's instrument joins the music.",
-    "placeholders": {"instrument": {"type": "String"}}
+    "placeholders": {
+      "instrument": {
+        "type": "String"
+      }
+    }
   },
   "levelTitle": "Level {number}",
   "@levelTitle": {
     "description": "HUD level pill title.",
-    "placeholders": {"number": {"type": "int"}}
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   },
-
   "speciesRobin": "Robin",
   "speciesBluebird": "Bluebird",
   "speciesFinch": "Finch",
   "speciesParakeet": "Parakeet",
   "speciesCardinal": "Cardinal",
   "speciesOwl": "Owl",
-  "@speciesRobin": {"description": "Bird species name."},
-  "@speciesBluebird": {"description": "Bird species name."},
-  "@speciesFinch": {"description": "Bird species name."},
-  "@speciesParakeet": {"description": "Bird species name."},
-  "@speciesCardinal": {"description": "Bird species name."},
-  "@speciesOwl": {"description": "Bird species name."},
-
+  "@speciesRobin": {
+    "description": "Bird species name."
+  },
+  "@speciesBluebird": {
+    "description": "Bird species name."
+  },
+  "@speciesFinch": {
+    "description": "Bird species name."
+  },
+  "@speciesParakeet": {
+    "description": "Bird species name."
+  },
+  "@speciesCardinal": {
+    "description": "Bird species name."
+  },
+  "@speciesOwl": {
+    "description": "Bird species name."
+  },
   "instrumentFlute": "Flute",
   "instrumentHarp": "Harp",
   "instrumentGlockenspiel": "Glockenspiel",
   "instrumentMarimba": "Marimba",
   "instrumentStrings": "Strings",
   "instrumentClarinet": "Clarinet",
-  "@instrumentFlute": {"description": "Robin's instrument."},
-  "@instrumentHarp": {"description": "Bluebird's instrument."},
-  "@instrumentGlockenspiel": {"description": "Finch's instrument."},
-  "@instrumentMarimba": {"description": "Parakeet's instrument."},
-  "@instrumentStrings": {"description": "Cardinal's instrument (pizzicato strings)."},
-  "@instrumentClarinet": {"description": "Owl's instrument."},
-
+  "@instrumentFlute": {
+    "description": "Robin's instrument."
+  },
+  "@instrumentHarp": {
+    "description": "Bluebird's instrument."
+  },
+  "@instrumentGlockenspiel": {
+    "description": "Finch's instrument."
+  },
+  "@instrumentMarimba": {
+    "description": "Parakeet's instrument."
+  },
+  "@instrumentStrings": {
+    "description": "Cardinal's instrument (pizzicato strings)."
+  },
+  "@instrumentClarinet": {
+    "description": "Owl's instrument."
+  },
   "biomeMeadow": "Sunny Meadow",
   "biomeBlossom": "Blossom Grove",
   "biomeAutumn": "Autumn Woods",
-  "@biomeMeadow": {"description": "Biome name."},
-  "@biomeBlossom": {"description": "Biome name."},
-  "@biomeAutumn": {"description": "Biome name."}
+  "@biomeMeadow": {
+    "description": "Biome name."
+  },
+  "@biomeBlossom": {
+    "description": "Biome name."
+  },
+  "@biomeAutumn": {
+    "description": "Biome name."
+  },
+  "pause": "Pause",
+  "@pause": {
+    "description": "HUD button label."
+  },
+  "restartLevel": "Restart level",
+  "@restartLevel": {
+    "description": "HUD button label."
+  },
+  "undo": "Undo",
+  "@undo": {
+    "description": "HUD button label."
+  },
+  "hint": "Hint",
+  "@hint": {
+    "description": "HUD button label."
+  },
+  "paused": "Paused",
+  "@paused": {
+    "description": "Pause sheet title."
+  },
+  "resume": "Resume",
+  "@resume": {
+    "description": "Pause sheet button."
+  },
+  "restart": "Restart",
+  "@restart": {
+    "description": "Pause sheet button."
+  },
+  "music": "Music",
+  "@music": {
+    "description": "Setting label."
+  },
+  "soundEffects": "Sound effects",
+  "@soundEffects": {
+    "description": "Setting label."
+  },
+  "haptics": "Haptics",
+  "@haptics": {
+    "description": "Setting label."
+  },
+  "theme": "Theme",
+  "@theme": {
+    "description": "Setting label."
+  },
+  "themeLight": "Light",
+  "@themeLight": {
+    "description": "Theme option."
+  },
+  "themeDark": "Dark",
+  "@themeDark": {
+    "description": "Theme option."
+  },
+  "themeSystem": "System",
+  "@themeSystem": {
+    "description": "Theme option."
+  },
+  "boldSilhouettes": "Bold silhouettes",
+  "@boldSilhouettes": {
+    "description": "Setting label."
+  },
+  "reduceMotion": "Reduce motion",
+  "@reduceMotion": {
+    "description": "Setting label."
+  },
+  "frameStats": "Frame timing overlay",
+  "@frameStats": {
+    "description": "Developer setting label."
+  },
+  "stressTest": "Stress test (40 birds)",
+  "@stressTest": {
+    "description": "Developer action label."
+  },
+  "levelComplete": "Level {number} complete!",
+  "@levelComplete": {
+    "description": "Level complete title.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "threeStarTarget": "3 stars at {moves} moves or fewer",
+  "@threeStarTarget": {
+    "description": "Shown on level complete.",
+    "placeholders": {
+      "moves": {
+        "type": "int"
+      }
+    }
+  },
+  "movesUsed": "{moves, plural, =1{1 move} other{{moves} moves}}",
+  "@movesUsed": {
+    "description": "Moves the player used.",
+    "placeholders": {
+      "moves": {
+        "type": "int"
+      }
+    }
+  },
+  "next": "Next",
+  "@next": {
+    "description": "Level complete button."
+  },
+  "replay": "Replay",
+  "@replay": {
+    "description": "Level complete button."
+  },
+  "noMovesLeft": "No moves left",
+  "@noMovesLeft": {
+    "description": "Stuck modal title."
+  },
+  "stuckBody": "Pick a way out:",
+  "@stuckBody": {
+    "description": "Stuck modal body."
+  },
+  "undoLastMove": "Undo last move",
+  "@undoLastMove": {
+    "description": "Stuck option."
+  },
+  "bestWithSound": "Best with sound",
+  "@bestWithSound": {
+    "description": "Chip shown on level 1 when muted."
+  }
 }

@@ -26,9 +26,12 @@ class FeltModalSheet extends StatelessWidget {
         child: CustomPaint(
           foregroundPainter:
               StitchBorderPainter(color: c.stitch, outerRadius: radius, inset: 7),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
-            child: child,
+          child: Material(
+            type: MaterialType.transparency,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
+              child: child,
+            ),
           ),
         ),
       ),

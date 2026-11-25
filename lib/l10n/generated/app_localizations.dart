@@ -219,6 +219,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Autumn Woods'**
   String get biomeAutumn;
+
+  /// HUD button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// HUD button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart level'**
+  String get restartLevel;
+
+  /// HUD button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// HUD button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint'**
+  String get hint;
+
+  /// Pause sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get paused;
+
+  /// Pause sheet button.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resume;
+
+  /// Pause sheet button.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get restart;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get music;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound effects'**
+  String get soundEffects;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptics'**
+  String get haptics;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// Theme option.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// Theme option.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// Theme option.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold silhouettes'**
+  String get boldSilhouettes;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get reduceMotion;
+
+  /// Developer setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame timing overlay'**
+  String get frameStats;
+
+  /// Developer action label.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress test (40 birds)'**
+  String get stressTest;
+
+  /// Level complete title.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {number} complete!'**
+  String levelComplete(int number);
+
+  /// Shown on level complete.
+  ///
+  /// In en, this message translates to:
+  /// **'3 stars at {moves} moves or fewer'**
+  String threeStarTarget(int moves);
+
+  /// Moves the player used.
+  ///
+  /// In en, this message translates to:
+  /// **'{moves, plural, =1{1 move} other{{moves} moves}}'**
+  String movesUsed(int moves);
+
+  /// Level complete button.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// Level complete button.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get replay;
+
+  /// Stuck modal title.
+  ///
+  /// In en, this message translates to:
+  /// **'No moves left'**
+  String get noMovesLeft;
+
+  /// Stuck modal body.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a way out:'**
+  String get stuckBody;
+
+  /// Stuck option.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last move'**
+  String get undoLastMove;
+
+  /// Chip shown on level 1 when muted.
+  ///
+  /// In en, this message translates to:
+  /// **'Best with sound'**
+  String get bestWithSound;
 }
 
 class _AppLocalizationsDelegate
