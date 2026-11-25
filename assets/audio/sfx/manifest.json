@@ -1,0 +1,26 @@
+{
+  "contractVersion": 1,
+  "chirpRootMidi": 77,
+  "maxShiftSemitones": 7,
+  "chirps": {
+    "robin": "chirp_robin.ogg",
+    "bluebird": "chirp_bluebird.ogg",
+    "finch": "chirp_finch.ogg",
+    "parakeet": "chirp_parakeet.ogg",
+    "cardinal": "chirp_cardinal.ogg",
+    "owl": "chirp_owl.ogg"
+  },
+  "sfx": {
+    "flap": "flap.ogg",
+    "tap": "tap.ogg",
+    "egg_crack": "egg_crack.ogg",
+    "hatch_peep": "hatch_peep.ogg",
+    "yawn": "yawn.ogg",
+    "wake_stretch": "wake_stretch.ogg",
+    "ui_click": "ui_click.ogg",
+    "star": "star.ogg",
+    "feather_tick": "feather_tick.ogg",
+    "invalid": "invalid.ogg",
+    "flyoff_whoosh": "flyoff_whoosh.ogg"
+  }
+}
