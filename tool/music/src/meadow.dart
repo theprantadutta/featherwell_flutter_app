@@ -57,7 +57,7 @@ final class Meadow extends BiomeSong {
   }
 
   Part robin() {
-    final p = Part(channel: 1, program: 73, volume: 96, reverb: 70);
+    final p = Part(channel: 1, program: 73, volume: 78, reverb: 70);
     const melody = <(double, double, int)>[
       (0, 1, 84), (1, .5, 81), (1.5, .5, 79), (2, 2, 77),
       (5, 1, 81), (6, 1, 77), (7, 1, 74),
@@ -96,7 +96,7 @@ final class Meadow extends BiomeSong {
   }
 
   Part finch() {
-    final p = Part(channel: 3, program: 9, volume: 84, reverb: 85);
+    final p = Part(channel: 3, program: 9, volume: 124, reverb: 95);
     const tops = {
       'F': [93, 96], 'Dm': [98, 93], 'Bb': [98, 89],
       'C': [91, 96], 'Am': [93, 96],
@@ -105,15 +105,16 @@ final class Meadow extends BiomeSong {
       final t = tops[_chords[bar]]!;
       final b = bar * 4.0;
       p
-        ..add(b + 1.5, 0.5, t[0], 48)
-        ..add(b + 3.5, 0.5, t[1], 44);
-      if (bar.isOdd) p.add(b + 2.75, 0.25, t[1], 36);
+        ..add(b + 0.5, 0.5, t[1], 70)
+        ..add(b + 1.5, 0.5, t[0], 86)
+        ..add(b + 3.5, 0.5, t[1], 80);
+      if (bar.isOdd) p.add(b + 2.75, 0.25, t[1], 70);
     }
     return p;
   }
 
   Part parakeet() {
-    final p = Part(channel: 4, program: 12, volume: 88, reverb: 55);
+    final p = Part(channel: 4, program: 12, volume: 114, reverb: 60);
     const hits = <(double, int, int)>[
       (0, 0, 64), (0.75, 2, 50), (1.5, 3, 56), (2.5, 2, 50), (3, 1, 54), (3.5, 2, 48),
     ];
@@ -128,7 +129,7 @@ final class Meadow extends BiomeSong {
   }
 
   Part cardinal() {
-    final p = Part(channel: 5, program: 45, volume: 96, reverb: 60);
+    final p = Part(channel: 5, program: 45, volume: 110, reverb: 60);
     for (var bar = 0; bar < bars; bar++) {
       final c = _chord(bar);
       final b = bar * 4.0;
@@ -142,7 +143,7 @@ final class Meadow extends BiomeSong {
   }
 
   Part owl() {
-    final p = Part(channel: 6, program: 71, volume: 84, reverb: 80);
+    final p = Part(channel: 6, program: 71, volume: 104, reverb: 80);
     const counter = {
       'F': [69, 72], 'Dm': [65, 69], 'Bb': [62, 65],
       'C': [67, 72], 'Am': [72, 69],
