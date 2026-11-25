@@ -1,0 +1,123 @@
+import '../../engine/model/board.dart';
+import '../../engine/model/level.dart';
+import '../../engine/model/move.dart';
+import '../../engine/model/species.dart';
+import '../../engine/rules/rules.dart';
+import '../rules/stars.dart';
+
+sealed class TapResult {
+  const TapResult();
+}
+
+final class Selected extends TapResult {
+  const Selected(this.branch, this.count);
+  final int branch;
+  final int count;
+}
+
+final class Deselected extends TapResult {
+  const Deselected(this.branch);
+  final int branch;
+}
+
+final class Moved extends TapResult {
+  const Moved(this.outcome);
+  final MoveOutcome outcome;
+}
+
+final class Rejected extends TapResult {
+  const Rejected(this.from, this.to);
+  final int from;
+  final int to;
+}
+
+final class Ignored extends TapResult {
+  const Ignored();
+}
+
+/// One attempt at a level: board, selection, undo history and counters.
+final class GameSession {
+  GameSession(this.level) : _board = level.board;
+
+  final LevelDef level;
+  Board _board;
+  int? _selected;
+  final List<(Board, int)> _history = [];
+  final List<Species> _songOrder = [];
+  int _moves = 0;
+  int _undos = 0;
+  int _hints = 0;
+  bool _extraBranchUsed = false;
+
+  Board get board => _board;
+  int? get selected => _selected;
+  int get moves => _moves;
+  int get undos => _undos;
+  int get hintsUsed => _hints;
+  bool get usedAssist => _hints > 0 || _extraBranchUsed;
+  bool get canUndo => _history.isNotEmpty;
+  bool get isComplete => _board.isCleared;
+  bool get isStuck => isStuckBoard(_board);
+
+  /// Species in the order their flocks completed (the song's arrangement).
+  List<Species> get songOrder => List.unmodifiable(_songOrder);
+
+  int get stars => starsFor(
+        moves: _moves,
+        minMoves: level.minMoves,
+        levelId: level.id,
+        usedAssist: usedAssist,
+      );
+
+  TapResult tap(int branch) {
+    if (isComplete || branch < 0 || branch >= _board.length) {
+      return const Ignored();
+    }
+    final current = _selected;
+    if (current == null) {
+      final run = movableRunLength(_board[branch]);
+      if (run == 0) return const Ignored();
+      _selected = branch;
+      return Selected(branch, run);
+    }
+    if (current == branch) {
+      _selected = null;
+      return Deselected(branch);
+    }
+    final move = Move(current, branch);
+    if (!isLegal(_board, move)) return Rejected(current, branch);
+    _selected = null;
+    return Moved(_apply(move));
+  }
+
+  MoveOutcome _apply(Move move) {
+    _history.add((_board, _songOrder.length));
+    final outcome = applyMove(_board, move);
+    _board = outcome.board;
+    _moves++;
+    for (final f in outcome.flocks) {
+      _songOrder.add(f.species);
+    }
+    return outcome;
+  }
+
+  /// Undo is free and unlimited; undone moves never count toward stars.
+  bool undo() {
+    if (_history.isEmpty) return false;
+    final (board, songLength) = _history.removeLast();
+    _board = board;
+    _songOrder.removeRange(songLength, _songOrder.length);
+    _selected = null;
+    _moves--;
+    _undos++;
+    return true;
+  }
+
+  void recordHint() => _hints++;
+
+  void markExtraBranchUsed() => _extraBranchUsed = true;
+
+  void cancelSelection() => _selected = null;
+}
+
+bool isStuckBoard(Board board) => isStuck(board);
