@@ -11,7 +11,7 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 - Latest stable version of every package; re-check when adding.
 - Riverpod manual providers only. build_runner is allowed only for Drift.
 - Layering (`dart run tool/check_layers.dart`): `engine/` imports only dart:core/dart:math; `ui/` may import `engine/model/` only.
-- `material_ui` app: register `material_ui` localization delegates on MaterialApp.
+- Fully on `material_ui` (Flutter 3.50): import `package:material_ui/material_ui.dart` (and `cupertino_ui`), never `package:flutter/material.dart`; use material_ui's `GlobalMaterialLocalizations.delegates` (no flutter_localizations); wrap with `MaterialUiCompatibilityBridge` only if a dependency still uses the legacy import.
 - Comments: one line where needed, no comment blocks.
 - Write all code fresh for Featherwell; never copy another app's code into this repo.
 

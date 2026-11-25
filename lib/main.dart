@@ -21,6 +21,8 @@ class FeatherwellApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       title: 'Featherwell',
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: [Locale('en', 'US')],
       home: Scaffold(body: Center(child: Text('Featherwell'))),
     );
   }
