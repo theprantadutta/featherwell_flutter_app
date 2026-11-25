@@ -107,6 +107,39 @@ SolveResult solve(Board start, {int nodeBudget = 200000, double weight = 1}) {
   return Unsolvable(nodes: expanded);
 }
 
+/// Whether [start] can be cleared in at most [limit] moves: true, false, or
+/// null if [nodeBudget] ran out. Depth-bounded A*, cheap when the bound is tight.
+bool? solvableWithin(Board start, int limit, {int nodeBudget = 200000}) {
+  if (start.isCleared) return true;
+  if (runLowerBound(start) > limit) return false;
+  final open = MinHeap<_Node>((a, b) {
+    if (a.f != b.f) return a.f - b.f;
+    return a.order - b.order;
+  });
+  final bestG = <String, int>{canonicalKey(start): 0};
+  var order = 0;
+  open.add(_Node(start, 0, runLowerBound(start), null, null, order++));
+  var expanded = 0;
+  while (!open.isEmpty) {
+    final node = open.removeFirst();
+    if (node.board.isCleared) return true;
+    if ((bestG[canonicalKey(node.board)] ?? 1 << 30) < node.g) continue;
+    if (++expanded > nodeBudget) return null;
+    for (final move in legalMoves(node.board)) {
+      if (_isPointless(node.board, move)) continue;
+      final next = applyMove(node.board, move).board;
+      final g = node.g + 1;
+      final h = runLowerBound(next);
+      if (g + h > limit) continue;
+      final key = canonicalKey(next);
+      if ((bestG[key] ?? 1 << 30) <= g) continue;
+      bestG[key] = g;
+      open.add(_Node(next, g, h, null, move, order++));
+    }
+  }
+  return false;
+}
+
 /// Moving a branch's only run onto an empty branch of the same capacity changes
 /// nothing unless positions matter (sleepers on the board).
 bool _isPointless(Board board, Move move) {
