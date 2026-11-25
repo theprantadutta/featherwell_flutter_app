@@ -87,7 +87,65 @@ Map<String, Float64List> sfx() {
 }
 
 /// Seamless forest bed for one loop: soft wind plus sparse distant birdsong.
-Stereo ambience(int loopFrames, {int seed = 3}) {
+Stereo forestAmbience(int loopFrames, {int seed = 3}) =>
+    _ambience(loopFrames, seed: seed);
+
+/// Blossom Grove: a lighter, brighter breeze, birdsong and sparse wind chimes.
+Stereo blossomAmbience(int loopFrames, List<int> chimeNotes) {
+  final out = _ambience(loopFrames,
+      seed: 17, windHz: 620, windGain: 1.1, gustsPerLoop: 2, callEvery: 2.1);
+  final rng = Noise(23);
+  final chimes = loopFrames ~/ (sampleRate * 3.2);
+  for (var c = 0; c < chimes; c++) {
+    final at = rng.nextInt(loopFrames);
+    final pan = rng.uniform(-0.7, 0.7);
+    final count = 2 + rng.nextInt(3);
+    for (var k = 0; k < count; k++) {
+      final note = chimeNotes[rng.nextInt(chimeNotes.length)] + 24;
+      out.mix(bell(midiToHz(note), 2.2, brightness: 0.35),
+          at + k * frames(rng.uniform(0.12, 0.3)),
+          gain: rng.uniform(0.012, 0.022), pan: pan, circular: true);
+    }
+  }
+  return out;
+}
+
+/// Autumn Woods: a low breeze, rustling leaves, soft crickets and few birds.
+Stereo autumnAmbience(int loopFrames) {
+  final out = _ambience(loopFrames,
+      seed: 29, windHz: 300, windGain: 1.5, gustsPerLoop: 2, callEvery: 3.4);
+  final rng = Noise(31);
+  final rustles = loopFrames ~/ (sampleRate * 1.1);
+  for (var r = 0; r < rustles; r++) {
+    final burst = noiseSweep(rng, rng.uniform(0.25, 0.7), 2400, 1500,
+        attack: 0.08, curve: 1.8);
+    highPass(burst, 900);
+    out.mix(burst, rng.nextInt(loopFrames),
+        gain: rng.uniform(0.05, 0.11), pan: rng.uniform(-0.9, 0.9), circular: true);
+  }
+  for (final (hz, pan, offset) in [(4600.0, -0.6, 0.0), (5100.0, 0.55, 0.37)]) {
+    final chirp = concat([
+      for (var i = 0; i < 3; i++) ...[
+        glideTone(0.018, hz, (t) => 0, attack: 0.003, curve: 2, harmonics: [1]),
+        silence(0.045),
+      ],
+    ]);
+    final period = frames(0.85);
+    for (var at = frames(offset); at < loopFrames; at += period) {
+      out.mix(chirp, at, gain: 0.018, pan: pan, circular: true);
+    }
+  }
+  return out;
+}
+
+Stereo _ambience(
+  int loopFrames, {
+  required int seed,
+  double windHz = 380,
+  double windGain = 1.6,
+  int gustsPerLoop = 3,
+  double callEvery = 1.6,
+}) {
   final rng = Noise(seed);
   final out = Stereo(loopFrames);
   for (final side in [out.left, out.right]) {
@@ -95,16 +153,20 @@ Stereo ambience(int loopFrames, {int seed = 3}) {
     for (var i = 0; i < loopFrames; i++) {
       wind[i] = rng.next();
     }
-    lowPass(wind, 380, circular: true);
-    lowPass(wind, 380, circular: true);
+    lowPass(wind, windHz, circular: true);
+    lowPass(wind, windHz, circular: true);
     for (var i = 0; i < loopFrames; i++) {
       final t = i / loopFrames;
-      final gust = 0.55 + 0.45 * math.sin(2 * math.pi * (t * 3 + (side == out.left ? 0 : 0.3)));
-      side[i] += wind[i] * 1.6 * gust;
+      final gust = 0.55 +
+          0.45 *
+              math.sin(2 *
+                  math.pi *
+                  (t * gustsPerLoop + (side == out.left ? 0 : 0.3)));
+      side[i] += wind[i] * windGain * gust;
     }
   }
   final voices = chirps().values.toList();
-  final calls = loopFrames ~/ (sampleRate * 1.6);
+  final calls = loopFrames ~/ (sampleRate * callEvery);
   for (var c = 0; c < calls; c++) {
     final at = rng.nextInt(loopFrames);
     final voice = voices[rng.nextInt(voices.length)];

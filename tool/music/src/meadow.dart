@@ -1,14 +1,26 @@
 import 'midi.dart';
+import 'song.dart';
+import 'sounds.dart';
+import 'wav.dart';
 
 /// Sunny Meadow: F major, 100 bpm, 4/4, 16 bars. Every stem stays on chord
 /// tones or the F pentatonic so any combination of stems sounds right.
-abstract final class Meadow {
-  static const bpm = 100.0;
-  static const beatsPerBar = 4;
-  static const bars = 16;
-  static const loopBeats = beatsPerBar * bars;
-  static const key = 'F major';
-  static const scale = [65, 67, 69, 72, 74];
+final class Meadow extends BiomeSong {
+  const Meadow();
+
+  @override
+  String get name => 'meadow';
+  @override
+  double get bpm => 100.0;
+  @override
+  int get bars => 16;
+  @override
+  String get key => 'F major';
+  @override
+  List<int> get scale => const [65, 67, 69, 72, 74];
+
+  @override
+  Stereo ambience(int loopFrames) => forestAmbience(loopFrames);
 
   /// Root (MIDI, octave 3) and triad tones per bar.
   static const _chords = [
@@ -23,9 +35,10 @@ abstract final class Meadow {
     'Am': [45, 48, 52],
   };
 
-  static List<int> _chord(int bar) => _tones[_chords[bar]]!;
+  List<int> _chord(int bar) => _tones[_chords[bar]]!;
 
-  static List<Part> bed() {
+  @override
+  List<Part> bed() {
     final pad = Part(channel: 0, program: 89, volume: 92, reverb: 90);
     for (var bar = 0; bar < bars; bar++) {
       final c = _chord(bar);
@@ -43,7 +56,7 @@ abstract final class Meadow {
     return [pad, shaker];
   }
 
-  static Part robin() {
+  Part robin() {
     final p = Part(channel: 1, program: 73, volume: 96, reverb: 70);
     const melody = <(double, double, int)>[
       (0, 1, 84), (1, .5, 81), (1.5, .5, 79), (2, 2, 77),
@@ -69,7 +82,7 @@ abstract final class Meadow {
     return p;
   }
 
-  static Part bluebird() {
+  Part bluebird() {
     final p = Part(channel: 2, program: 46, volume: 92, reverb: 80);
     for (var bar = 0; bar < bars; bar++) {
       final c = _chord(bar);
@@ -82,7 +95,7 @@ abstract final class Meadow {
     return p;
   }
 
-  static Part finch() {
+  Part finch() {
     final p = Part(channel: 3, program: 9, volume: 84, reverb: 85);
     const tops = {
       'F': [93, 96], 'Dm': [98, 93], 'Bb': [98, 89],
@@ -99,7 +112,7 @@ abstract final class Meadow {
     return p;
   }
 
-  static Part parakeet() {
+  Part parakeet() {
     final p = Part(channel: 4, program: 12, volume: 88, reverb: 55);
     const hits = <(double, int, int)>[
       (0, 0, 64), (0.75, 2, 50), (1.5, 3, 56), (2.5, 2, 50), (3, 1, 54), (3.5, 2, 48),
@@ -114,7 +127,7 @@ abstract final class Meadow {
     return p;
   }
 
-  static Part cardinal() {
+  Part cardinal() {
     final p = Part(channel: 5, program: 45, volume: 96, reverb: 60);
     for (var bar = 0; bar < bars; bar++) {
       final c = _chord(bar);
@@ -128,7 +141,7 @@ abstract final class Meadow {
     return p;
   }
 
-  static Part owl() {
+  Part owl() {
     final p = Part(channel: 6, program: 71, volume: 84, reverb: 80);
     const counter = {
       'F': [69, 72], 'Dm': [65, 69], 'Bb': [62, 65],
@@ -145,9 +158,9 @@ abstract final class Meadow {
   }
 
   /// One beat of pickup, then a resolving F major flourish.
-  static const stingOffsetBeats = 1;
 
-  static List<Part> sting() {
+  @override
+  List<Part> sting() {
     final flute = Part(channel: 1, program: 73, volume: 100, reverb: 80)
       ..add(0, 0.45, 84, 80)
       ..add(0.5, 0.45, 86, 84)
@@ -172,7 +185,8 @@ abstract final class Meadow {
     return [flute, harp, glock, pad, pizz];
   }
 
-  static Map<String, Part Function()> get stems => {
+  @override
+  Map<String, Part Function()> get stems => {
         'robin': robin,
         'bluebird': bluebird,
         'finch': finch,
