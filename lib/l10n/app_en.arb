@@ -3,5 +3,59 @@
   "appTitle": "Featherwell",
   "@appTitle": {"description": "App name shown in the task switcher and splash."},
   "tagline": "Bird Sort Puzzle",
-  "@tagline": {"description": "Subtitle under the logo."}
+  "@tagline": {"description": "Subtitle under the logo."},
+
+  "levelSongSemantics": "Level song: {count} of {total} instruments playing",
+  "@levelSongSemantics": {
+    "description": "Screen reader label for the instrument tray.",
+    "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}
+  },
+  "flockTitle": "{species} flock!",
+  "@flockTitle": {
+    "description": "Banner title when a flock completes, e.g. 'Bluebird flock!'.",
+    "placeholders": {"species": {"type": "String"}}
+  },
+  "joinsTheSong": "{instrument} joins the song",
+  "@joinsTheSong": {
+    "description": "Banner sub-pill when a flock's instrument joins the music.",
+    "placeholders": {"instrument": {"type": "String"}}
+  },
+  "levelTitle": "Level {number}",
+  "@levelTitle": {
+    "description": "HUD level pill title.",
+    "placeholders": {"number": {"type": "int"}}
+  },
+
+  "speciesRobin": "Robin",
+  "speciesBluebird": "Bluebird",
+  "speciesFinch": "Finch",
+  "speciesParakeet": "Parakeet",
+  "speciesCardinal": "Cardinal",
+  "speciesOwl": "Owl",
+  "@speciesRobin": {"description": "Bird species name."},
+  "@speciesBluebird": {"description": "Bird species name."},
+  "@speciesFinch": {"description": "Bird species name."},
+  "@speciesParakeet": {"description": "Bird species name."},
+  "@speciesCardinal": {"description": "Bird species name."},
+  "@speciesOwl": {"description": "Bird species name."},
+
+  "instrumentFlute": "Flute",
+  "instrumentHarp": "Harp",
+  "instrumentGlockenspiel": "Glockenspiel",
+  "instrumentMarimba": "Marimba",
+  "instrumentStrings": "Strings",
+  "instrumentClarinet": "Clarinet",
+  "@instrumentFlute": {"description": "Robin's instrument."},
+  "@instrumentHarp": {"description": "Bluebird's instrument."},
+  "@instrumentGlockenspiel": {"description": "Finch's instrument."},
+  "@instrumentMarimba": {"description": "Parakeet's instrument."},
+  "@instrumentStrings": {"description": "Cardinal's instrument (pizzicato strings)."},
+  "@instrumentClarinet": {"description": "Owl's instrument."},
+
+  "biomeMeadow": "Sunny Meadow",
+  "biomeBlossom": "Blossom Grove",
+  "biomeAutumn": "Autumn Woods",
+  "@biomeMeadow": {"description": "Biome name."},
+  "@biomeBlossom": {"description": "Biome name."},
+  "@biomeAutumn": {"description": "Biome name."}
 }

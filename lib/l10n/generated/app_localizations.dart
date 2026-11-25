@@ -105,6 +105,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bird Sort Puzzle'**
   String get tagline;
+
+  /// Screen reader label for the instrument tray.
+  ///
+  /// In en, this message translates to:
+  /// **'Level song: {count} of {total} instruments playing'**
+  String levelSongSemantics(int count, int total);
+
+  /// Banner title when a flock completes, e.g. 'Bluebird flock!'.
+  ///
+  /// In en, this message translates to:
+  /// **'{species} flock!'**
+  String flockTitle(String species);
+
+  /// Banner sub-pill when a flock's instrument joins the music.
+  ///
+  /// In en, this message translates to:
+  /// **'{instrument} joins the song'**
+  String joinsTheSong(String instrument);
+
+  /// HUD level pill title.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {number}'**
+  String levelTitle(int number);
+
+  /// Bird species name.
+  ///
+  /// In en, this message translates to:
+  /// **'Robin'**
+  String get speciesRobin;
+
+  /// Bird species name.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluebird'**
+  String get speciesBluebird;
+
+  /// Bird species name.
+  ///
+  /// In en, this message translates to:
+  /// **'Finch'**
+  String get speciesFinch;
+
+  /// Bird species name.
+  ///
+  /// In en, this message translates to:
+  /// **'Parakeet'**
+  String get speciesParakeet;
+
+  /// Bird species name.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardinal'**
+  String get speciesCardinal;
+
+  /// Bird species name.
+  ///
+  /// In en, this message translates to:
+  /// **'Owl'**
+  String get speciesOwl;
+
+  /// Robin's instrument.
+  ///
+  /// In en, this message translates to:
+  /// **'Flute'**
+  String get instrumentFlute;
+
+  /// Bluebird's instrument.
+  ///
+  /// In en, this message translates to:
+  /// **'Harp'**
+  String get instrumentHarp;
+
+  /// Finch's instrument.
+  ///
+  /// In en, this message translates to:
+  /// **'Glockenspiel'**
+  String get instrumentGlockenspiel;
+
+  /// Parakeet's instrument.
+  ///
+  /// In en, this message translates to:
+  /// **'Marimba'**
+  String get instrumentMarimba;
+
+  /// Cardinal's instrument (pizzicato strings).
+  ///
+  /// In en, this message translates to:
+  /// **'Strings'**
+  String get instrumentStrings;
+
+  /// Owl's instrument.
+  ///
+  /// In en, this message translates to:
+  /// **'Clarinet'**
+  String get instrumentClarinet;
+
+  /// Biome name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunny Meadow'**
+  String get biomeMeadow;
+
+  /// Biome name.
+  ///
+  /// In en, this message translates to:
+  /// **'Blossom Grove'**
+  String get biomeBlossom;
+
+  /// Biome name.
+  ///
+  /// In en, this message translates to:
+  /// **'Autumn Woods'**
+  String get biomeAutumn;
 }
 
 class _AppLocalizationsDelegate
