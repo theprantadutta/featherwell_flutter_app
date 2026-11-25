@@ -1,0 +1,51 @@
+# Featherwell: Bird Sort Puzzle (Flutter app)
+
+Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS from day one. Plan: `docs/architecture.md`. Backend: `../featherwell-dotnet-api` (separate repo). Design package (source of truth for visuals and motion, not committed): `../featherwell-felt-design-package/featherwell/`; the motion spec wins over mockups.
+
+## Non-negotiables
+- Fully playable offline; no network call ever blocks gameplay. Backend is optional enrichment.
+- No paid tools/runtimes. Birds are SVG parts animated in code with transforms only.
+- Every level provably solvable; minimum moves proven by the solver.
+- US English everywhere (code, identifiers, copy, docs). Check: `dart run tool/check_us_english.dart`.
+- Under 40 MB per ABI.
+- Latest stable version of every package; re-check when adding.
+- Riverpod manual providers only. build_runner is allowed only for Drift.
+- Layering (`dart run tool/check_layers.dart`): `engine/` imports only dart:core/dart:math; `ui/` may import `engine/model/` only.
+- `material_ui` app: register `material_ui` localization delegates on MaterialApp.
+- Comments: one line where needed, no comment blocks.
+- Write all code fresh for Featherwell; never copy another app's code into this repo.
+
+## Git
+- Own repo, branch `master`, commit regularly in meaningful units.
+- No Co-Authored-By or similar trailers; never mention Claude, Anthropic or model names in commit messages.
+- Gitignored: `.env`, Firebase config (`firebase.json`, `firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist`), signing keys.
+- `.env` is a bundled asset: public values only. Android keeps it via `ignoreAssetsPattern` in `android/app/build.gradle.kts`.
+
+## Game rules (decided)
+- Tap a branch: the matching run at its tip lifts; tap a target: it moves if the target is empty or its tip matches, limited by space. One move per tap pair.
+- Capacity 4; thin twigs 2 or 3. Four of a species sing and fly away. Clear every bird to win. Undo free and unlimited; restart always; no fail state.
+- v1: max 8 branches, one flock per species (1 species = 1 flock = 1 instrument). Engine supports up to 12 via level data.
+- Sleepy birds (code: `sleeping`): wake when a flock completes on the branch directly above or below on the same side. Fixed rule, never per level; neighbor lists stored in level data, always derived and validated. A sleeper can block birds beneath it.
+- Eggs: tinted with their species; hatch the instant they're exposed at the tip; never at a tip at level start; a chick is a normal bird.
+- Stars: 3★ ≤ min + 20% (≥ +2), 2★ ≤ +60%, else 1★; levels 1–15 use min + 50% for 3★. Any hint or extra branch caps at 2★. Undos never count. Move target shown only on level complete.
+- Hints: 3 free/day (5 with Remove Ads); free in levels 1–15; ad no-fill gives up to 3 extra free/day; reward only when the hint resolves; never costs feathers.
+- Extra branch: stuck screen only, once per attempt, only if the solver proves it helps; a helper twig in a reserved 9th spot; removed on restart. Soft-stuck detection offers "Rewind to your last good move".
+- Feathers: 1 per bird (4 per flock, flying from the burst into the counter), +10 for 3★ on first clear; replays half, no bonus; daily 40; 7-day streak 100 + cosmetic; 100 gift at level 5. Double feathers = rewarded ad once per clear. Cosmetic-only.
+- Biomes: Sunny Meadow 1–30 (twigs from 16), Blossom Grove 31–80 (sleepers from 31), Autumn Woods 81–150 (eggs from 81). Light theme = day, dark = night.
+- Daily Song: device local date = puzzle ID; rotates biome songs; the collected melody is the player's arrangement (completion order + join bars), replayed as a ~20 s music box.
+- First run: straight into level 1 (first flock in 1–2 moves), one coach hand, no prompts. Push permission after level 5 or the first daily; ATT just before the first possible ad.
+
+## Monetization
+- Rewarded (player-initiated): hint, extra branch, double feathers. Interstitials only after level complete, never before level 15, never on restart/resume, capped with a cooldown. No banners.
+- IAP: `remove_ads` $1.99, `pack_knits` / `pack_blooms` / `pack_party` $0.99, `supporter_bundle` $2.99 (all of them). Regional price tiers. Restore covers bundle contents.
+- Cosmetics: 6 shapes × colorways and stitched patterns (about 30 items); owned once, equipped per species; never cover a crest, ear tufts or tail.
+
+## Audio
+- No composer: music is composed as MIDI in `tool/music/`, rendered with FluidSynth + free licensed SoundFonts, encoded with ffmpeg. Contract: `docs/audio-contract.md`.
+- Music, Sound, Haptics are separate toggles. Audio session is ambient / mix-with-others; never pause the player's audio.
+
+## Analytics
+- Firebase Analytics + Crashlytics behind `AnalyticsService`. `level_abandon` on backgrounding; `level_open_no_move` for zero-move exits.
+
+## Devices
+- Galaxy A24 and Galaxy Tab A9 are attached via adb for testing and profiling.
