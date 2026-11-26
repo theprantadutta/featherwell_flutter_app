@@ -1401,6 +1401,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Marimba joins the song'**
   String get howToSongChip;
+
+  /// Wardrobe tab for flower crowns and bows.
+  ///
+  /// In en, this message translates to:
+  /// **'Crowns'**
+  String get wardrobeTabCrowns;
 }
 
 class _AppLocalizationsDelegate

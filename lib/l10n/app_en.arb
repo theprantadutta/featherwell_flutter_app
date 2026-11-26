@@ -1054,5 +1054,9 @@
   "howToSongChip": "Marimba joins the song",
   "@howToSongChip": {
     "description": "Example banner chip on the third How to play slide."
+  },
+  "wardrobeTabCrowns": "Crowns",
+  "@wardrobeTabCrowns": {
+    "description": "Wardrobe tab for flower crowns and bows."
   }
 }

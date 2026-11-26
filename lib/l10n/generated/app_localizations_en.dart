@@ -787,4 +787,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get howToSongChip => 'Marimba joins the song';
+
+  @override
+  String get wardrobeTabCrowns => 'Crowns';
 }
