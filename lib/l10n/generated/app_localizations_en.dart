@@ -686,12 +686,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wardrobeTitle => 'Wardrobe';
 
   @override
-  String get wardrobeTabHats => 'Hats';
-
-  @override
-  String get wardrobeTabScarves => 'Scarves';
-
-  @override
   String get wardrobeWearing => 'Wearing';
 
   @override
@@ -801,8 +795,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get howToSongChip => 'Marimba joins the song';
 
   @override
-  String get wardrobeTabCrowns => 'Crowns';
+  String get soundChipDismiss => 'Dismiss';
 
   @override
-  String get soundChipDismiss => 'Dismiss';
+  String get wardrobeTabHead => 'Head';
+
+  @override
+  String get wardrobeTabNeck => 'Neck';
 }

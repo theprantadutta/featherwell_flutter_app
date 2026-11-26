@@ -64,7 +64,7 @@ final _snapshot = AppSnapshot(
   discovered: Species.values.toSet(),
   ownedItems: const {'beanie-classic', 'scarf-classic', 'sun-hat-classic'},
   equipped: const {
-    Species.robin: {AccessorySlot.hat: 'beanie-classic', AccessorySlot.neck: 'scarf-classic'},
+    Species.robin: {AccessorySlot.head: 'beanie-classic', AccessorySlot.neck: 'scarf-classic'},
   },
   giftsClaimed: const {'intro:twigs', 'intro:sleepy', 'intro:eggs', 'map-biome:meadow'},
 );

@@ -23,17 +23,8 @@ import '../birdbook/species_text.dart';
 import 'accessory_thumbnail.dart';
 import 'item_names.dart';
 
-/// Wardrobe tabs (17-wardrobe): crowns and bows get their own tab.
-enum WardrobeTab {
-  hats({AccessoryShape.beanie, AccessoryShape.partyHat, AccessoryShape.sunHat}),
-  scarves({AccessoryShape.scarf}),
-  crowns({AccessoryShape.flowerCrown, AccessoryShape.bow});
-
-  const WardrobeTab(this.shapes);
-  final Set<AccessoryShape> shapes;
-}
-
-/// Dress the birds: preview, species picker, Hats / Scarves / Crowns, item grid.
+/// Dress the birds: preview, species picker, Head / Neck tabs, item grid.
+/// One item per slot, so a bird wears a head item and a neck item together.
 class WardrobeScreen extends ConsumerStatefulWidget {
   const WardrobeScreen({super.key, this.initialSpecies});
 
@@ -46,7 +37,7 @@ class WardrobeScreen extends ConsumerStatefulWidget {
 
 class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
   late Species _species = widget.initialSpecies ?? Species.robin;
-  WardrobeTab _tab = WardrobeTab.hats;
+  AccessorySlot _tab = AccessorySlot.head;
 
   Map<AccessorySlot, CosmeticItem> _outfit(Wardrobe w) => {
     for (final slot in AccessorySlot.values) slot: ?w.wornBy(_species, slot),
@@ -83,7 +74,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     final wardrobe = ref.watch(wardrobeProvider);
     final reduce = reduceMotionOf(context, ref);
     final items = cosmeticCatalog
-        .where((i) => _tab.shapes.contains(i.shape))
+        .where((i) => i.slot == _tab)
         .toList();
     final width = MediaQuery.sizeOf(context).width;
     return Scaffold(
@@ -229,15 +220,15 @@ class _SpeciesChip extends ConsumerWidget {
 class _Tabs extends StatelessWidget {
   const _Tabs({required this.tab, required this.onChanged});
 
-  final WardrobeTab tab;
-  final ValueChanged<WardrobeTab> onChanged;
+  final AccessorySlot tab;
+  final ValueChanged<AccessorySlot> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final c = FeltColors.of(context);
     final text = FeltTextStyles.of(context);
-    Widget one(WardrobeTab t, String label) {
+    Widget one(AccessorySlot t, String label) {
       final on = t == tab;
       return Expanded(
         child: Semantics(
@@ -281,9 +272,8 @@ class _Tabs extends StatelessWidget {
       ),
       child: Row(
         children: [
-          one(WardrobeTab.hats, l10n.wardrobeTabHats),
-          one(WardrobeTab.scarves, l10n.wardrobeTabScarves),
-          one(WardrobeTab.crowns, l10n.wardrobeTabCrowns),
+          one(AccessorySlot.head, l10n.wardrobeTabHead),
+          one(AccessorySlot.neck, l10n.wardrobeTabNeck),
         ],
       ),
     );

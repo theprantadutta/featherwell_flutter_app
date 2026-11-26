@@ -117,13 +117,38 @@ void main() {
     expect(container.read(walletProvider), 500 - beanie.price!);
     final wardrobe = container.read(wardrobeProvider);
     expect(wardrobe.owns(beanie), isTrue);
-    expect(wardrobe.wornBy(Species.robin, AccessorySlot.hat)?.id, beanie.id);
+    expect(wardrobe.wornBy(Species.robin, AccessorySlot.head)?.id, beanie.id);
     expect(find.text('Wearing'), findsOneWidget);
 
     await tester.tap(find.text('Berry beanie'));
     await settle(tester, seconds: 0.5);
-    expect(container.read(wardrobeProvider).wornBy(Species.robin, AccessorySlot.hat),
+    expect(container.read(wardrobeProvider).wornBy(Species.robin, AccessorySlot.head),
         isNull, reason: 'tapping a worn item takes it off');
+  });
+
+  testWidgets('Head and Neck tabs filter by slot; one of each is worn together',
+      (tester) async {
+    final container = await pumpRoute(
+      tester,
+      Routes.wardrobe,
+      size: phoneSizes.last,
+      snapshot: const AppSnapshot(
+          feathers: 0, ownedItems: {'bow-classic', 'scarf-classic'}),
+    );
+    expect(find.text('Head'), findsOneWidget);
+    expect(find.text('Neck'), findsOneWidget);
+    expect(find.text('Knit scarf'), findsNothing);
+    expect(find.text('Berry beanie'), findsOneWidget);
+    final notifier = container.read(wardrobeProvider.notifier);
+    notifier.equip(Species.robin, cosmeticById('bow-classic')!);
+    await tester.tap(find.text('Neck'));
+    await settle(tester, seconds: 0.5);
+    expect(find.text('Knit scarf'), findsOneWidget);
+    expect(find.text('Berry beanie'), findsNothing);
+    notifier.equip(Species.robin, cosmeticById('scarf-classic')!);
+    final w = container.read(wardrobeProvider);
+    expect(w.wornBy(Species.robin, AccessorySlot.head)?.id, 'bow-classic');
+    expect(w.wornBy(Species.robin, AccessorySlot.neck)?.id, 'scarf-classic');
   });
 
   testWidgets('not enough feathers disables Buy with a friendly line',

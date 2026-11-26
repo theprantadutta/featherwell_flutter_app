@@ -1216,18 +1216,6 @@ abstract class AppLocalizations {
   /// **'Wardrobe'**
   String get wardrobeTitle;
 
-  /// Hats tab.
-  ///
-  /// In en, this message translates to:
-  /// **'Hats'**
-  String get wardrobeTabHats;
-
-  /// Scarves tab.
-  ///
-  /// In en, this message translates to:
-  /// **'Scarves'**
-  String get wardrobeTabScarves;
-
   /// Item worn by this species.
   ///
   /// In en, this message translates to:
@@ -1426,17 +1414,23 @@ abstract class AppLocalizations {
   /// **'Marimba joins the song'**
   String get howToSongChip;
 
-  /// Wardrobe tab for flower crowns and bows.
-  ///
-  /// In en, this message translates to:
-  /// **'Crowns'**
-  String get wardrobeTabCrowns;
-
   /// Accessibility label for closing the Best with sound chip.
   ///
   /// In en, this message translates to:
   /// **'Dismiss'**
   String get soundChipDismiss;
+
+  /// Wardrobe tab for items worn on the head: hats, crowns and bows.
+  ///
+  /// In en, this message translates to:
+  /// **'Head'**
+  String get wardrobeTabHead;
+
+  /// Wardrobe tab for items worn at the neck: scarves.
+  ///
+  /// In en, this message translates to:
+  /// **'Neck'**
+  String get wardrobeTabNeck;
 }
 
 class _AppLocalizationsDelegate

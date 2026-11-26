@@ -63,7 +63,7 @@ void main() {
       ..saveDiscovered(Species.robin)
       ..saveOwnedItem('beanie-night')
       ..saveOwnedPack(OutfitPack.blooms)
-      ..saveEquipped(Species.owl, AccessorySlot.hat, 'beanie-night')
+      ..saveEquipped(Species.owl, AccessorySlot.head, 'beanie-night')
       ..saveHintsUsed('2027-01-02', 2)
       ..saveGift('level5');
     expect(store.snapshot.currentLevel, 17, reason: 'snapshot updates at once');
@@ -82,7 +82,7 @@ void main() {
     expect(s.discovered, {Species.owl, Species.robin});
     expect(s.ownedItems, {'beanie-night'});
     expect(s.ownedPacks, {OutfitPack.blooms});
-    expect(s.equipped[Species.owl]![AccessorySlot.hat], 'beanie-night');
+    expect(s.equipped[Species.owl]![AccessorySlot.head], 'beanie-night');
     expect(s.hintsUsedOn['2027-01-02'], 2);
     expect(s.giftsClaimed, {'level5'});
     await store.close();
@@ -107,14 +107,14 @@ void main() {
   test('unequipping clears the slot', () async {
     var store = await openStore();
     store
-      ..saveEquipped(Species.robin, AccessorySlot.hat, 'bow-classic')
+      ..saveEquipped(Species.robin, AccessorySlot.head, 'bow-classic')
       ..saveEquipped(Species.robin, AccessorySlot.neck, 'scarf-classic')
-      ..saveEquipped(Species.robin, AccessorySlot.hat, null);
-    expect(store.snapshot.equipped[Species.robin]!.containsKey(AccessorySlot.hat),
+      ..saveEquipped(Species.robin, AccessorySlot.head, null);
+    expect(store.snapshot.equipped[Species.robin]!.containsKey(AccessorySlot.head),
         isFalse);
     store = await reopen(store);
     final robin = store.snapshot.equipped[Species.robin]!;
-    expect(robin.containsKey(AccessorySlot.hat), isFalse);
+    expect(robin.containsKey(AccessorySlot.head), isFalse);
     expect(robin[AccessorySlot.neck], 'scarf-classic');
     await store.close();
   });

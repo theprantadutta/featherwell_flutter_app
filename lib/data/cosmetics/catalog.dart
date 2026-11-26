@@ -1,10 +1,10 @@
 /// Accessory shapes from the design package (birds/accessories/*.svg).
 enum AccessoryShape {
-  beanie('beanie', AccessorySlot.hat),
-  flowerCrown('flower-crown', AccessorySlot.hat),
-  partyHat('party-hat', AccessorySlot.hat),
-  sunHat('sun-hat', AccessorySlot.hat),
-  bow('bow', AccessorySlot.hat),
+  beanie('beanie', AccessorySlot.head),
+  flowerCrown('flower-crown', AccessorySlot.head),
+  partyHat('party-hat', AccessorySlot.head),
+  sunHat('sun-hat', AccessorySlot.head),
+  bow('bow', AccessorySlot.head),
   scarf('scarf', AccessorySlot.neck);
 
   const AccessoryShape(this.file, this.slot);
@@ -13,7 +13,7 @@ enum AccessoryShape {
 }
 
 /// A bird wears at most one item per slot.
-enum AccessorySlot { hat, neck }
+enum AccessorySlot { head, neck }
 
 /// Palette swaps: the designed colors, or a biome colorway.
 enum Colorway { classic, meadow, blossom, autumn, night }

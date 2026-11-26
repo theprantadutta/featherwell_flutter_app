@@ -107,7 +107,7 @@ Future<Map<String, double>> _scalesFor(Species species, [AssetBundle? bundle]) a
 AccessoryPlacement placementFor(Rig rig, CosmeticItem item, AccessoryImage image,
     Map<String, double> socketScales) {
   final species = rig.species;
-  final hat = item.slot == AccessorySlot.hat;
+  final hat = item.slot == AccessorySlot.head;
   final socket = rig.sockets[hat ? 'hat' : 'neck']!;
   final adjust = hat
       ? (_hatAdjust[species]?[item.shape] ?? const _Adjust())

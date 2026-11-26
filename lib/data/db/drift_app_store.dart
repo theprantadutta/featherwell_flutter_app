@@ -60,7 +60,7 @@ final class DriftAppStore implements AppStore {
         .getSingle();
     final equipped = <Species, Map<AccessorySlot, String>>{};
     for (final r in await db.select(db.cosmeticsEquipped).get()) {
-      final slot = AccessorySlot.values.asNameMap()[r.slot];
+      final slot = AccessorySlot.values.asNameMap()[r.slot == 'hat' ? 'head' : r.slot];
       if (slot == null || r.species >= Species.values.length) continue;
       (equipped[Species.values[r.species]] ??= {})[slot] = r.itemId;
     }

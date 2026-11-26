@@ -52,7 +52,7 @@ void main() {
     },
     equipped: {
       Species.robin: {
-        AccessorySlot.hat: 'beanie-classic',
+        AccessorySlot.head: 'beanie-classic',
         AccessorySlot.neck: 'scarf-classic',
       },
     },

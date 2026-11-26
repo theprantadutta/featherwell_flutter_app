@@ -918,14 +918,6 @@
   "@wardrobeTitle": {
     "description": "Wardrobe title."
   },
-  "wardrobeTabHats": "Hats",
-  "@wardrobeTabHats": {
-    "description": "Hats tab."
-  },
-  "wardrobeTabScarves": "Scarves",
-  "@wardrobeTabScarves": {
-    "description": "Scarves tab."
-  },
   "wardrobeWearing": "Wearing",
   "@wardrobeWearing": {
     "description": "Item worn by this species."
@@ -1071,12 +1063,16 @@
   "@howToSongChip": {
     "description": "Example banner chip on the third How to play slide."
   },
-  "wardrobeTabCrowns": "Crowns",
-  "@wardrobeTabCrowns": {
-    "description": "Wardrobe tab for flower crowns and bows."
-  },
   "soundChipDismiss": "Dismiss",
   "@soundChipDismiss": {
     "description": "Accessibility label for closing the Best with sound chip."
+  },
+  "wardrobeTabHead": "Head",
+  "@wardrobeTabHead": {
+    "description": "Wardrobe tab for items worn on the head: hats, crowns and bows."
+  },
+  "wardrobeTabNeck": "Neck",
+  "@wardrobeTabNeck": {
+    "description": "Wardrobe tab for items worn at the neck: scarves."
   }
 }
