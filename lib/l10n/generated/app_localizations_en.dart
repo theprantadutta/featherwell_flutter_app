@@ -242,4 +242,209 @@ class AppLocalizationsEn extends AppLocalizations {
   String pausedLevel(int number, String biome) {
     return 'Level $number · $biome';
   }
+
+  @override
+  String homePlayLevel(int number) {
+    return 'Play Level $number';
+  }
+
+  @override
+  String get homeDailySong => 'Daily Song';
+
+  @override
+  String homeStreak(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days-day streak',
+      one: '1-day streak',
+      zero: 'Start a streak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeDailyLocked => 'Unlocks after level 15';
+
+  @override
+  String get homeBirdbook => 'Birdbook';
+
+  @override
+  String homeBirdbookCount(int found, int total) {
+    return '$found / $total';
+  }
+
+  @override
+  String get homeWardrobe => 'Wardrobe';
+
+  @override
+  String get homeStore => 'Store';
+
+  @override
+  String get homeSettings => 'Settings';
+
+  @override
+  String homeFeathers(String count) {
+    return '$count feathers';
+  }
+
+  @override
+  String get homeBack => 'Back';
+
+  @override
+  String get homeLocked => 'Locked level';
+
+  @override
+  String homeNewBiome(String biome) {
+    return 'Welcome to $biome';
+  }
+
+  @override
+  String homeLevelStars(int stars) {
+    String _temp0 = intl.Intl.pluralLogic(
+      stars,
+      locale: localeName,
+      other: '$stars stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSound => 'Sound';
+
+  @override
+  String get settingsLook => 'Look';
+
+  @override
+  String get settingsBoldHint => 'Darker outlines on every bird';
+
+  @override
+  String get settingsReduceHint => 'Fades instead of movement';
+
+  @override
+  String get settingsHelp => 'Help';
+
+  @override
+  String get settingsHowToPlay => 'How to play';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsRestore => 'Restore purchases';
+
+  @override
+  String get settingsPrivacy => 'Privacy policy';
+
+  @override
+  String settingsVersion(String version, String build) {
+    return 'Featherwell $version (build $build)';
+  }
+
+  @override
+  String get settingsComingSoon => 'Coming soon';
+
+  @override
+  String get storeTitle => 'Store';
+
+  @override
+  String get storeOneTime => 'One-time';
+
+  @override
+  String get storeRemoveAds => 'Remove Ads';
+
+  @override
+  String get storeRemoveAdsBody =>
+      'Removes ads between levels. Optional videos for hints stay available.';
+
+  @override
+  String storeRemoveAdsButton(String price) {
+    return 'Remove Ads · $price';
+  }
+
+  @override
+  String get storeBundle => 'Supporter Bundle';
+
+  @override
+  String get storeBundleBody => 'Remove Ads and all three outfit packs.';
+
+  @override
+  String storeBestValue(String amount) {
+    return 'Best value · saves $amount';
+  }
+
+  @override
+  String get storeOutfitPacks => 'Outfit packs';
+
+  @override
+  String get storeKnits => 'Cozy Knits';
+
+  @override
+  String get storeKnitsBody => '5 knit patterns for beanies and scarves';
+
+  @override
+  String get storeBlooms => 'Spring Blooms';
+
+  @override
+  String get storeBloomsBody => '5 patterns for flower crowns and bows';
+
+  @override
+  String get storeParty => 'Party Time';
+
+  @override
+  String get storePartyBody => '5 patterns for party hats and sun hats';
+
+  @override
+  String get storeOwned => 'Owned';
+
+  @override
+  String get storeRestore => 'Restore purchases';
+
+  @override
+  String get storeComingSoon => 'Coming soon';
+
+  @override
+  String get howToTitle => 'How to play';
+
+  @override
+  String howToStep(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get howToSortTitle => 'Sort the birds';
+
+  @override
+  String get howToSortBody =>
+      'Tap a bird, then tap a branch. Birds only sit with their own kind.';
+
+  @override
+  String get howToSingTitle => 'A full branch sings';
+
+  @override
+  String get howToSingBody =>
+      'Four of a kind sing together, then fly away and free up the branch.';
+
+  @override
+  String get howToSongTitle => 'Every flock adds to the song';
+
+  @override
+  String get howToSongBody =>
+      'Each bird plays its own instrument. Finish a level to hear the whole tune.';
+
+  @override
+  String get howToSkip => 'Skip';
+
+  @override
+  String get howToNext => 'Next';
+
+  @override
+  String get howToGotIt => 'Got it';
+
+  @override
+  String get loadingText => 'Gathering the flock…';
 }

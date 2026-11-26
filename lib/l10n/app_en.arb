@@ -326,5 +326,288 @@
         "type": "String"
       }
     }
+  },
+  "homePlayLevel": "Play Level {number}",
+  "@homePlayLevel": {
+    "description": "Home main button.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDailySong": "Daily Song",
+  "@homeDailySong": {
+    "description": "Home card title."
+  },
+  "homeStreak": "{days, plural, =0{Start a streak} =1{1-day streak} other{{days}-day streak}}",
+  "@homeStreak": {
+    "description": "Daily Song card streak line.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDailyLocked": "Unlocks after level 15",
+  "@homeDailyLocked": {
+    "description": "Daily Song card while locked."
+  },
+  "homeBirdbook": "Birdbook",
+  "@homeBirdbook": {
+    "description": "Home card title."
+  },
+  "homeBirdbookCount": "{found} / {total}",
+  "@homeBirdbookCount": {
+    "description": "Birdbook discovered count.",
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWardrobe": "Wardrobe",
+  "@homeWardrobe": {
+    "description": "Home card title."
+  },
+  "homeStore": "Store",
+  "@homeStore": {
+    "description": "Store button label."
+  },
+  "homeSettings": "Settings",
+  "@homeSettings": {
+    "description": "Settings button label."
+  },
+  "homeFeathers": "{count} feathers",
+  "@homeFeathers": {
+    "description": "Feather counter semantics.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBack": "Back",
+  "@homeBack": {
+    "description": "Back button label."
+  },
+  "homeLocked": "Locked level",
+  "@homeLocked": {
+    "description": "Semantics for a locked map node."
+  },
+  "homeNewBiome": "Welcome to {biome}",
+  "@homeNewBiome": {
+    "description": "Banner when the player reaches a new biome.",
+    "placeholders": {
+      "biome": {
+        "type": "String"
+      }
+    }
+  },
+  "homeLevelStars": "{stars, plural, =1{1 star} other{{stars} stars}}",
+  "@homeLevelStars": {
+    "description": "Semantics for a finished map node.",
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Settings screen title."
+  },
+  "settingsSound": "Sound",
+  "@settingsSound": {
+    "description": "Settings section."
+  },
+  "settingsLook": "Look",
+  "@settingsLook": {
+    "description": "Settings section."
+  },
+  "settingsBoldHint": "Darker outlines on every bird",
+  "@settingsBoldHint": {
+    "description": "Bold silhouettes subtitle."
+  },
+  "settingsReduceHint": "Fades instead of movement",
+  "@settingsReduceHint": {
+    "description": "Reduce motion subtitle."
+  },
+  "settingsHelp": "Help",
+  "@settingsHelp": {
+    "description": "Settings section."
+  },
+  "settingsHowToPlay": "How to play",
+  "@settingsHowToPlay": {
+    "description": "Settings row."
+  },
+  "settingsAccount": "Account",
+  "@settingsAccount": {
+    "description": "Settings section."
+  },
+  "settingsRestore": "Restore purchases",
+  "@settingsRestore": {
+    "description": "Settings row."
+  },
+  "settingsPrivacy": "Privacy policy",
+  "@settingsPrivacy": {
+    "description": "Settings row."
+  },
+  "settingsVersion": "Featherwell {version} (build {build})",
+  "@settingsVersion": {
+    "description": "Settings footer.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsComingSoon": "Coming soon",
+  "@settingsComingSoon": {
+    "description": "Shown for features not available yet."
+  },
+  "storeTitle": "Store",
+  "@storeTitle": {
+    "description": "Store screen title."
+  },
+  "storeOneTime": "One-time",
+  "@storeOneTime": {
+    "description": "Overline above Remove Ads."
+  },
+  "storeRemoveAds": "Remove Ads",
+  "@storeRemoveAds": {
+    "description": "Remove Ads title."
+  },
+  "storeRemoveAdsBody": "Removes ads between levels. Optional videos for hints stay available.",
+  "@storeRemoveAdsBody": {
+    "description": "Remove Ads description."
+  },
+  "storeRemoveAdsButton": "Remove Ads · {price}",
+  "@storeRemoveAdsButton": {
+    "description": "Remove Ads purchase button.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "storeBundle": "Supporter Bundle",
+  "@storeBundle": {
+    "description": "Bundle title."
+  },
+  "storeBundleBody": "Remove Ads and all three outfit packs.",
+  "@storeBundleBody": {
+    "description": "Bundle description."
+  },
+  "storeBestValue": "Best value · saves {amount}",
+  "@storeBestValue": {
+    "description": "Bundle badge.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "storeOutfitPacks": "Outfit packs",
+  "@storeOutfitPacks": {
+    "description": "Store section."
+  },
+  "storeKnits": "Cozy Knits",
+  "@storeKnits": {
+    "description": "Outfit pack name."
+  },
+  "storeKnitsBody": "5 knit patterns for beanies and scarves",
+  "@storeKnitsBody": {
+    "description": "Outfit pack contents."
+  },
+  "storeBlooms": "Spring Blooms",
+  "@storeBlooms": {
+    "description": "Outfit pack name."
+  },
+  "storeBloomsBody": "5 patterns for flower crowns and bows",
+  "@storeBloomsBody": {
+    "description": "Outfit pack contents."
+  },
+  "storeParty": "Party Time",
+  "@storeParty": {
+    "description": "Outfit pack name."
+  },
+  "storePartyBody": "5 patterns for party hats and sun hats",
+  "@storePartyBody": {
+    "description": "Outfit pack contents."
+  },
+  "storeOwned": "Owned",
+  "@storeOwned": {
+    "description": "Shown on a purchased product."
+  },
+  "storeRestore": "Restore purchases",
+  "@storeRestore": {
+    "description": "Store link."
+  },
+  "storeComingSoon": "Coming soon",
+  "@storeComingSoon": {
+    "description": "Shown until purchases are available."
+  },
+  "howToTitle": "How to play",
+  "@howToTitle": {
+    "description": "How to play screen title."
+  },
+  "howToStep": "Step {step} of {total}",
+  "@howToStep": {
+    "description": "Onboarding step overline.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "howToSortTitle": "Sort the birds",
+  "@howToSortTitle": {
+    "description": "Onboarding step 1 title."
+  },
+  "howToSortBody": "Tap a bird, then tap a branch. Birds only sit with their own kind.",
+  "@howToSortBody": {
+    "description": "Onboarding step 1 body."
+  },
+  "howToSingTitle": "A full branch sings",
+  "@howToSingTitle": {
+    "description": "Onboarding step 2 title."
+  },
+  "howToSingBody": "Four of a kind sing together, then fly away and free up the branch.",
+  "@howToSingBody": {
+    "description": "Onboarding step 2 body."
+  },
+  "howToSongTitle": "Every flock adds to the song",
+  "@howToSongTitle": {
+    "description": "Onboarding step 3 title."
+  },
+  "howToSongBody": "Each bird plays its own instrument. Finish a level to hear the whole tune.",
+  "@howToSongBody": {
+    "description": "Onboarding step 3 body."
+  },
+  "howToSkip": "Skip",
+  "@howToSkip": {
+    "description": "Skip onboarding."
+  },
+  "howToNext": "Next",
+  "@howToNext": {
+    "description": "Next onboarding step."
+  },
+  "howToGotIt": "Got it",
+  "@howToGotIt": {
+    "description": "Finish onboarding."
+  },
+  "loadingText": "Gathering the flock…",
+  "@loadingText": {
+    "description": "Loading state text."
   }
 }

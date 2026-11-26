@@ -507,6 +507,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Level {number} · {biome}'**
   String pausedLevel(int number, String biome);
+
+  /// Home main button.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Level {number}'**
+  String homePlayLevel(int number);
+
+  /// Home card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Song'**
+  String get homeDailySong;
+
+  /// Daily Song card streak line.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Start a streak} =1{1-day streak} other{{days}-day streak}}'**
+  String homeStreak(int days);
+
+  /// Daily Song card while locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocks after level 15'**
+  String get homeDailyLocked;
+
+  /// Home card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Birdbook'**
+  String get homeBirdbook;
+
+  /// Birdbook discovered count.
+  ///
+  /// In en, this message translates to:
+  /// **'{found} / {total}'**
+  String homeBirdbookCount(int found, int total);
+
+  /// Home card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Wardrobe'**
+  String get homeWardrobe;
+
+  /// Store button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Store'**
+  String get homeStore;
+
+  /// Settings button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get homeSettings;
+
+  /// Feather counter semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} feathers'**
+  String homeFeathers(String count);
+
+  /// Back button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get homeBack;
+
+  /// Semantics for a locked map node.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked level'**
+  String get homeLocked;
+
+  /// Banner when the player reaches a new biome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to {biome}'**
+  String homeNewBiome(String biome);
+
+  /// Semantics for a finished map node.
+  ///
+  /// In en, this message translates to:
+  /// **'{stars, plural, =1{1 star} other{{stars} stars}}'**
+  String homeLevelStars(int stars);
+
+  /// Settings screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Settings section.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get settingsSound;
+
+  /// Settings section.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get settingsLook;
+
+  /// Bold silhouettes subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Darker outlines on every bird'**
+  String get settingsBoldHint;
+
+  /// Reduce motion subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fades instead of movement'**
+  String get settingsReduceHint;
+
+  /// Settings section.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get settingsHelp;
+
+  /// Settings row.
+  ///
+  /// In en, this message translates to:
+  /// **'How to play'**
+  String get settingsHowToPlay;
+
+  /// Settings section.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsAccount;
+
+  /// Settings row.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get settingsRestore;
+
+  /// Settings row.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingsPrivacy;
+
+  /// Settings footer.
+  ///
+  /// In en, this message translates to:
+  /// **'Featherwell {version} (build {build})'**
+  String settingsVersion(String version, String build);
+
+  /// Shown for features not available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get settingsComingSoon;
+
+  /// Store screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Store'**
+  String get storeTitle;
+
+  /// Overline above Remove Ads.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time'**
+  String get storeOneTime;
+
+  /// Remove Ads title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Ads'**
+  String get storeRemoveAds;
+
+  /// Remove Ads description.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes ads between levels. Optional videos for hints stay available.'**
+  String get storeRemoveAdsBody;
+
+  /// Remove Ads purchase button.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Ads · {price}'**
+  String storeRemoveAdsButton(String price);
+
+  /// Bundle title.
+  ///
+  /// In en, this message translates to:
+  /// **'Supporter Bundle'**
+  String get storeBundle;
+
+  /// Bundle description.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Ads and all three outfit packs.'**
+  String get storeBundleBody;
+
+  /// Bundle badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Best value · saves {amount}'**
+  String storeBestValue(String amount);
+
+  /// Store section.
+  ///
+  /// In en, this message translates to:
+  /// **'Outfit packs'**
+  String get storeOutfitPacks;
+
+  /// Outfit pack name.
+  ///
+  /// In en, this message translates to:
+  /// **'Cozy Knits'**
+  String get storeKnits;
+
+  /// Outfit pack contents.
+  ///
+  /// In en, this message translates to:
+  /// **'5 knit patterns for beanies and scarves'**
+  String get storeKnitsBody;
+
+  /// Outfit pack name.
+  ///
+  /// In en, this message translates to:
+  /// **'Spring Blooms'**
+  String get storeBlooms;
+
+  /// Outfit pack contents.
+  ///
+  /// In en, this message translates to:
+  /// **'5 patterns for flower crowns and bows'**
+  String get storeBloomsBody;
+
+  /// Outfit pack name.
+  ///
+  /// In en, this message translates to:
+  /// **'Party Time'**
+  String get storeParty;
+
+  /// Outfit pack contents.
+  ///
+  /// In en, this message translates to:
+  /// **'5 patterns for party hats and sun hats'**
+  String get storePartyBody;
+
+  /// Shown on a purchased product.
+  ///
+  /// In en, this message translates to:
+  /// **'Owned'**
+  String get storeOwned;
+
+  /// Store link.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get storeRestore;
+
+  /// Shown until purchases are available.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get storeComingSoon;
+
+  /// How to play screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'How to play'**
+  String get howToTitle;
+
+  /// Onboarding step overline.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String howToStep(int step, int total);
+
+  /// Onboarding step 1 title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort the birds'**
+  String get howToSortTitle;
+
+  /// Onboarding step 1 body.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a bird, then tap a branch. Birds only sit with their own kind.'**
+  String get howToSortBody;
+
+  /// Onboarding step 2 title.
+  ///
+  /// In en, this message translates to:
+  /// **'A full branch sings'**
+  String get howToSingTitle;
+
+  /// Onboarding step 2 body.
+  ///
+  /// In en, this message translates to:
+  /// **'Four of a kind sing together, then fly away and free up the branch.'**
+  String get howToSingBody;
+
+  /// Onboarding step 3 title.
+  ///
+  /// In en, this message translates to:
+  /// **'Every flock adds to the song'**
+  String get howToSongTitle;
+
+  /// Onboarding step 3 body.
+  ///
+  /// In en, this message translates to:
+  /// **'Each bird plays its own instrument. Finish a level to hear the whole tune.'**
+  String get howToSongBody;
+
+  /// Skip onboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get howToSkip;
+
+  /// Next onboarding step.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get howToNext;
+
+  /// Finish onboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get howToGotIt;
+
+  /// Loading state text.
+  ///
+  /// In en, this message translates to:
+  /// **'Gathering the flock…'**
+  String get loadingText;
 }
 
 class _AppLocalizationsDelegate
