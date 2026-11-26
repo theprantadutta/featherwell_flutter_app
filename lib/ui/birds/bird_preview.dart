@@ -7,11 +7,11 @@ import '../../engine/model/species.dart';
 import '../../state/settings.dart';
 import '../asset_providers.dart';
 import '../motion/bird_animator.dart';
+import 'accessories.dart';
 import 'bird_painter.dart';
 
 /// A single bird for menus (wardrobe, Birdbook, share card), optionally
 /// wearing an [outfit] and idling (breathe, blink, ambient) when [animate].
-/// Accessory drawing is added by the cosmetics layer behind this same API.
 class BirdPreview extends ConsumerStatefulWidget {
   const BirdPreview({
     super.key,
@@ -74,6 +74,17 @@ class _BirdPreviewState extends ConsumerState<BirdPreview>
     }
     _animator?.reduceMotion = reduce;
     final painter = painters?[widget.species];
+    final outfit = painter == null || widget.outfit.isEmpty
+        ? null
+        : ref
+            .watch(outfitProvider((
+              species: widget.species,
+              items: outfitItemsKey(widget.outfit.values),
+              pixelsPerUnit: ppu,
+              bold: bold,
+              rig: painter.atlas.rig,
+            )))
+            .value;
     return SizedBox(
       width: widget.size,
       height: widget.size,
@@ -84,6 +95,7 @@ class _BirdPreviewState extends ConsumerState<BirdPreview>
                 painter: painter,
                 animator: _animator!,
                 facesLeft: widget.facesLeft,
+                outfit: outfit,
                 repaint: _repaint,
               ),
             ),
@@ -96,12 +108,14 @@ class _PreviewPainter extends CustomPainter {
     required this.painter,
     required this.animator,
     required this.facesLeft,
+    required this.outfit,
     required Listenable repaint,
   }) : super(repaint: repaint);
 
   final BirdPainter painter;
   final BirdAnimator animator;
   final bool facesLeft;
+  final BirdOutfit? outfit;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -112,10 +126,11 @@ class _PreviewPainter extends CustomPainter {
       feet: Offset(size.width / 2, size.height - 10 * unit),
       unitScale: unit,
       facesLeft: facesLeft,
+      outfit: outfit,
     );
   }
 
   @override
   bool shouldRepaint(_PreviewPainter old) =>
-      old.painter != painter || old.facesLeft != facesLeft;
+      old.painter != painter || old.facesLeft != facesLeft || old.outfit != outfit;
 }

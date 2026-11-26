@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../../engine/model/species.dart';
+import '../birds/accessories.dart';
 import '../birds/bird_painter.dart';
 import '../birds/egg_painter.dart';
 import '../felt/stitch_border.dart';
@@ -44,6 +45,7 @@ final class BoardPainter extends CustomPainter {
     required this.pillInk,
     this.bold = false,
     this.halo = const Color(0x662E8FE6),
+    this.outfits = const {},
   }) : super(repaint: scene);
 
   final BoardScene scene;
@@ -56,6 +58,9 @@ final class BoardPainter extends CustomPainter {
   final Color pillFill;
   final Color pillInk;
   final bool bold;
+
+  /// Each species' equipped outfit (every robin wears the robin's outfit).
+  final Map<Species, BirdOutfit> outfits;
 
   /// Reduce motion replaces the selection flutter with a lift + this halo.
   final Color halo;
@@ -127,11 +132,12 @@ final class BoardPainter extends CustomPainter {
       unitScale: unit,
       facesLeft: sprite.facesLeft,
       opacity: sprite.fade,
+      outfit: outfits[sprite.species],
     );
   }
 
   void _paintBranch(Canvas canvas, BoardLayout layout, BranchGeometry g) {
-    final twig = g.capacity < Species.flockSize;
+    final twig = g.capacity < Species.flockSize || g.isHelper;
     final piece = g.isLeft
         ? (twig ? TreePiece.twigLeft : TreePiece.branchLeft)
         : (twig ? TreePiece.twigRight : TreePiece.branchRight);
@@ -156,7 +162,24 @@ final class BoardPainter extends CustomPainter {
         layout.toScreen(dst.bottomRight));
     final src = Rect.fromLTWH(
         0, 0, image.width.toDouble(), image.height.toDouble());
-    canvas.drawImageRect(image, src, screen, _imagePaint);
+    canvas.drawImageRect(image, src, screen,
+        g.isHelper ? (Paint()..color = const Color(0xD9000000)) : _imagePaint);
+    if (g.isHelper) {
+      canvas.drawPath(
+        dashPath(
+          Path()
+            ..addRRect(RRect.fromRectAndRadius(
+                screen.deflate(4 * layout.scale), Radius.circular(10 * layout.scale))),
+          dash: 5 * layout.scale,
+          gap: 4 * layout.scale,
+        ),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 1.6 * layout.scale
+          ..color = ghost,
+      );
+    }
     if (rejecting) {
       final tint =
           sampleUiClip(spec, 'branch-reject', 'branch-tint', rejectT, into: _pose);
@@ -316,5 +339,8 @@ final class BoardPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(BoardPainter old) =>
-      old.images != images || old.birds != birds || old.scene != scene;
+      old.images != images ||
+      old.birds != birds ||
+      old.scene != scene ||
+      old.outfits != outfits;
 }

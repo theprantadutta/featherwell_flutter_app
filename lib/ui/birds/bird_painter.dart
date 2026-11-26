@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../motion/bird_animator.dart';
 import '../motion/motion_spec.dart';
+import 'accessories.dart';
+import 'accessory_atlas.dart';
 import 'bird_atlas.dart';
 import 'rig.dart';
 
@@ -45,6 +47,7 @@ final class BirdPainter {
     required double unitScale,
     bool facesLeft = false,
     double opacity = 1,
+    BirdOutfit? outfit,
   }) {
     final root = poses[BirdPart.root.index];
     final rootOpacity = root.hasOpacity ? root.opacity : 1.0;
@@ -56,7 +59,15 @@ final class BirdPainter {
     final sx = facesLeft ? -unitScale : unitScale;
     _setBase(sx, unitScale, feet.dx, feet.dy);
 
+    final pieces = outfit == null || outfit.isEmpty ? null : outfit.pieces;
     for (final (part, node, atlasPart) in _drawOrder) {
+      if (pieces != null) {
+        for (final piece in pieces) {
+          if (piece.$2.beforePart == part.specName) {
+            _drawPiece(canvas, piece, poses, alpha);
+          }
+        }
+      }
       final pose = poses[part.index];
       final partOpacity = pose.hasOpacity ? pose.opacity : node.opacity;
       final a = alpha * partOpacity;
@@ -78,6 +89,32 @@ final class BirdPainter {
           atlas.image, atlasPart.source, atlasPart.destination, _paint);
       canvas.restore();
     }
+    if (pieces != null) {
+      for (final piece in pieces) {
+        if (piece.$2.beforePart == null) _drawPiece(canvas, piece, poses, alpha);
+      }
+    }
+  }
+
+  /// An accessory follows its parent node's transform (head or body-wrap).
+  void _drawPiece(Canvas canvas, (AccessoryImage, AccessoryPlacement) piece,
+      List<PartPose> poses, double alpha) {
+    final (image, placement) = piece;
+    final w = _resolve(placement.parent.index, poses) * 6;
+    _matrix
+      ..[0] = _world[w]
+      ..[1] = _world[w + 1]
+      ..[4] = _world[w + 2]
+      ..[5] = _world[w + 3]
+      ..[12] = _world[w + 4]
+      ..[13] = _world[w + 5]
+      ..[10] = 1
+      ..[15] = 1;
+    _paint.color = Color.fromRGBO(0, 0, 0, alpha.clamp(0, 1));
+    canvas.save();
+    canvas.transform(_matrix);
+    canvas.drawImageRect(image.image, image.source, placement.rect, _paint);
+    canvas.restore();
   }
 
   late double _ba, _bd, _be, _bf;
