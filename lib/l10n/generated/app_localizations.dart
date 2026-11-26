@@ -381,6 +381,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Best with sound'**
   String get bestWithSound;
+
+  /// One-time feathers gift on level 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Starter gift +{feathers}'**
+  String starterGift(int feathers);
+
+  /// Button that returns to the forest map.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// Title of the Daily Song complete card.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Song complete!'**
+  String get dailySongComplete;
+
+  /// Level pill title in Daily Song mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Song'**
+  String get dailySongTitle;
+
+  /// Shown when the daily free hints are used up.
+  ///
+  /// In en, this message translates to:
+  /// **'No hints left today'**
+  String get noFreeHints;
+
+  /// Shown when a hint is given free because no ad loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'No ad right now, this one\'s on us'**
+  String get hintOnUs;
+
+  /// Soft-stuck sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'This board can\'t be finished from here'**
+  String get softStuckTitle;
+
+  /// Soft-stuck sheet action.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewind to your last good move'**
+  String get rewindLastGood;
+
+  /// Stuck sheet action label.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra branch'**
+  String get extraBranch;
+
+  /// Stuck sheet action subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short video'**
+  String get extraBranchSub;
+
+  /// Dismisses the soft-stuck sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep trying'**
+  String get keepTrying;
+
+  /// Mechanic intro card button.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get introGotIt;
+
+  /// Mechanic intro card eyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'New in this biome'**
+  String get introNew;
+
+  /// Intro card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Thin twigs'**
+  String get introTwigsTitle;
+
+  /// Intro card body.
+  ///
+  /// In en, this message translates to:
+  /// **'Twigs only hold 2 or 3 birds, so a flock can never finish on one. Use them to park birds.'**
+  String get introTwigsBody;
+
+  /// Intro card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleepy birds'**
+  String get introSleepyTitle;
+
+  /// Intro card body.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleepy birds can\'t be moved. Finish a flock on the branch just above or below them and the song wakes them up.'**
+  String get introSleepyBody;
+
+  /// Intro card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Surprise eggs'**
+  String get introEggsTitle;
+
+  /// Intro card body.
+  ///
+  /// In en, this message translates to:
+  /// **'Eggs take up a spot on the branch. Move the birds in front of an egg and it hatches into a new bird to sort.'**
+  String get introEggsBody;
+
+  /// Pause sheet link.
+  ///
+  /// In en, this message translates to:
+  /// **'All settings'**
+  String get allSettings;
+
+  /// Pause sheet subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {number} · {biome}'**
+  String pausedLevel(int number, String biome);
 }
 
 class _AppLocalizationsDelegate

@@ -172,4 +172,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bestWithSound => 'Best with sound';
+
+  @override
+  String starterGift(int feathers) {
+    return 'Starter gift +$feathers';
+  }
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get dailySongComplete => 'Daily Song complete!';
+
+  @override
+  String get dailySongTitle => 'Daily Song';
+
+  @override
+  String get noFreeHints => 'No hints left today';
+
+  @override
+  String get hintOnUs => 'No ad right now, this one\'s on us';
+
+  @override
+  String get softStuckTitle => 'This board can\'t be finished from here';
+
+  @override
+  String get rewindLastGood => 'Rewind to your last good move';
+
+  @override
+  String get extraBranch => 'Extra branch';
+
+  @override
+  String get extraBranchSub => 'Watch a short video';
+
+  @override
+  String get keepTrying => 'Keep trying';
+
+  @override
+  String get introGotIt => 'Got it';
+
+  @override
+  String get introNew => 'New in this biome';
+
+  @override
+  String get introTwigsTitle => 'Thin twigs';
+
+  @override
+  String get introTwigsBody =>
+      'Twigs only hold 2 or 3 birds, so a flock can never finish on one. Use them to park birds.';
+
+  @override
+  String get introSleepyTitle => 'Sleepy birds';
+
+  @override
+  String get introSleepyBody =>
+      'Sleepy birds can\'t be moved. Finish a flock on the branch just above or below them and the song wakes them up.';
+
+  @override
+  String get introEggsTitle => 'Surprise eggs';
+
+  @override
+  String get introEggsBody =>
+      'Eggs take up a spot on the branch. Move the birds in front of an egg and it hatches into a new bird to sort.';
+
+  @override
+  String get allSettings => 'All settings';
+
+  @override
+  String pausedLevel(int number, String biome) {
+    return 'Level $number · $biome';
+  }
 }

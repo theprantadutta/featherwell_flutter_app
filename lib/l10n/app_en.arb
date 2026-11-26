@@ -229,5 +229,102 @@
   "bestWithSound": "Best with sound",
   "@bestWithSound": {
     "description": "Chip shown on level 1 when muted."
+  },
+  "starterGift": "Starter gift +{feathers}",
+  "@starterGift": {
+    "description": "One-time feathers gift on level 5.",
+    "placeholders": {
+      "feathers": {
+        "type": "int"
+      }
+    }
+  },
+  "home": "Home",
+  "@home": {
+    "description": "Button that returns to the forest map."
+  },
+  "dailySongComplete": "Daily Song complete!",
+  "@dailySongComplete": {
+    "description": "Title of the Daily Song complete card."
+  },
+  "dailySongTitle": "Daily Song",
+  "@dailySongTitle": {
+    "description": "Level pill title in Daily Song mode."
+  },
+  "noFreeHints": "No hints left today",
+  "@noFreeHints": {
+    "description": "Shown when the daily free hints are used up."
+  },
+  "hintOnUs": "No ad right now, this one's on us",
+  "@hintOnUs": {
+    "description": "Shown when a hint is given free because no ad loaded."
+  },
+  "softStuckTitle": "This board can't be finished from here",
+  "@softStuckTitle": {
+    "description": "Soft-stuck sheet title."
+  },
+  "rewindLastGood": "Rewind to your last good move",
+  "@rewindLastGood": {
+    "description": "Soft-stuck sheet action."
+  },
+  "extraBranch": "Extra branch",
+  "@extraBranch": {
+    "description": "Stuck sheet action label."
+  },
+  "extraBranchSub": "Watch a short video",
+  "@extraBranchSub": {
+    "description": "Stuck sheet action subtitle."
+  },
+  "keepTrying": "Keep trying",
+  "@keepTrying": {
+    "description": "Dismisses the soft-stuck sheet."
+  },
+  "introGotIt": "Got it",
+  "@introGotIt": {
+    "description": "Mechanic intro card button."
+  },
+  "introNew": "New in this biome",
+  "@introNew": {
+    "description": "Mechanic intro card eyebrow."
+  },
+  "introTwigsTitle": "Thin twigs",
+  "@introTwigsTitle": {
+    "description": "Intro card title."
+  },
+  "introTwigsBody": "Twigs only hold 2 or 3 birds, so a flock can never finish on one. Use them to park birds.",
+  "@introTwigsBody": {
+    "description": "Intro card body."
+  },
+  "introSleepyTitle": "Sleepy birds",
+  "@introSleepyTitle": {
+    "description": "Intro card title."
+  },
+  "introSleepyBody": "Sleepy birds can't be moved. Finish a flock on the branch just above or below them and the song wakes them up.",
+  "@introSleepyBody": {
+    "description": "Intro card body."
+  },
+  "introEggsTitle": "Surprise eggs",
+  "@introEggsTitle": {
+    "description": "Intro card title."
+  },
+  "introEggsBody": "Eggs take up a spot on the branch. Move the birds in front of an egg and it hatches into a new bird to sort.",
+  "@introEggsBody": {
+    "description": "Intro card body."
+  },
+  "allSettings": "All settings",
+  "@allSettings": {
+    "description": "Pause sheet link."
+  },
+  "pausedLevel": "Level {number} · {biome}",
+  "@pausedLevel": {
+    "description": "Pause sheet subtitle.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "biome": {
+        "type": "String"
+      }
+    }
   }
 }
