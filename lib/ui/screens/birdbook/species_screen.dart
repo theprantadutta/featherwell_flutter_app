@@ -13,6 +13,8 @@ import '../../../state/services.dart';
 import '../../birds/bird_preview.dart';
 import '../../felt/felt_button.dart';
 import '../../felt/felt_card.dart';
+import '../../felt/felt_pressable.dart';
+import '../../felt/stitch_border.dart';
 import '../../felt/svg_icon.dart';
 import '../../routing/router.dart';
 import '../../share/bird_card.dart';
@@ -66,10 +68,10 @@ class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
     final s = widget.species;
     final wardrobe = ref.watch(wardrobeProvider);
     final outfit = <AccessorySlot, CosmeticItem>{
-      for (final slot in AccessorySlot.values)
-        slot: ?wardrobe.wornBy(s, slot),
+      for (final slot in AccessorySlot.values) slot: ?wardrobe.wornBy(s, slot),
     };
     final owned = cosmeticCatalog.where(wardrobe.owns).toList();
+    final shown = _outfitChoices(wardrobe, outfit);
     final reduce = reduceMotionOf(context, ref);
     final palette = speciesPalettes[s.name]!;
 
@@ -103,16 +105,58 @@ class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
                         shareBirdCard(_cardKey, species: s, l10n: l10n),
                   ),
                 ),
-                Container(
-                  height: 230,
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: palette.light.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(Radii.xl),
-                  ),
-                  child: Center(
-                    child: BirdPreview(
-                        species: s, outfit: outfit, size: 210, animate: !reduce),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: AspectRatio(
+                    aspectRatio: 1.32,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors:
+                              Theme.of(context).brightness == Brightness.dark
+                              ? [
+                                  palette.light.withValues(alpha: 0.32),
+                                  palette.light.withValues(alpha: 0.16),
+                                ]
+                              : [
+                                  Color.lerp(
+                                    palette.light,
+                                    c.surfaceRaised,
+                                    0.25,
+                                  )!,
+                                  Color.lerp(
+                                    palette.light,
+                                    c.surfaceRaised,
+                                    0.6,
+                                  )!,
+                                ],
+                        ),
+                        borderRadius: BorderRadius.circular(Radii.xl),
+                        boxShadow: Elevations.e1.shadows(
+                          c.surfaceEdge,
+                          c.shadow,
+                        ),
+                      ),
+                      child: CustomPaint(
+                        foregroundPainter: StitchBorderPainter(
+                          color: c.stitch,
+                          outerRadius: Radii.xl,
+                          inset: 8,
+                        ),
+                        child: Center(
+                          child: LayoutBuilder(
+                            builder: (context, box) => BirdPreview(
+                              species: s,
+                              outfit: outfit,
+                              size: box.biggest.shortestSide * 0.92,
+                              animate: !reduce,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 Padding(
@@ -126,8 +170,9 @@ class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
                             Text(speciesName(l10n, s), style: text.display),
                             Text(
                               l10n.birdbookPersonalityHome(
-                                  speciesPersonality(l10n, s),
-                                  biomeName(l10n, Biome.meadow)),
+                                speciesPersonality(l10n, s),
+                                biomeName(l10n, Biome.meadow),
+                              ),
                               style: text.body.copyWith(color: c.inkMuted),
                             ),
                           ],
@@ -147,14 +192,26 @@ class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                   child: FeltCard(
-                    stitched: true,
-                    child: Column(
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(l10n.birdbookFactTitle.toUpperCase(),
-                            style: text.overline.copyWith(color: c.primary)),
-                        const SizedBox(height: 6),
-                        Text(speciesFact(l10n, s), style: text.body),
+                        SvgIcon('info', size: 26, color: c.secondary),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.birdbookFactTitle.toUpperCase(),
+                                style: text.overline.copyWith(
+                                  color: c.inkMuted,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(speciesFact(l10n, s), style: text.body),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -163,47 +220,49 @@ class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
                   child: Row(
                     children: [
-                      Expanded(child: Text(l10n.birdbookOutfits, style: text.title)),
-                      Text(l10n.birdbookOutfitCount(owned.length, cosmeticCatalog.length),
-                          style: text.headline.copyWith(color: c.inkMuted)),
+                      Expanded(
+                        child: Text(l10n.birdbookOutfits, style: text.title),
+                      ),
+                      Text(
+                        l10n.birdbookOutfitCount(
+                          owned.length,
+                          cosmeticCatalog.length,
+                        ),
+                        style: text.headline.copyWith(color: c.inkMuted),
+                      ),
                     ],
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: FeltCard(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (outfit.isEmpty)
-                          Text(l10n.birdbookNoOutfit,
-                              style: text.bodyS.copyWith(color: c.inkMuted))
-                        else
-                          for (final item in outfit.values)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4),
-                              child: Row(
-                                children: [
-                                  SvgIcon('check', size: 18, color: c.success),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                      child: Text(itemName(l10n, item),
-                                          style: text.label)),
-                                ],
-                              ),
-                            ),
-                        const SizedBox(height: 10),
-                        FeltButton(
-                          label: l10n.birdbookOpenWardrobe,
-                          icon: 'hanger',
-                          variant: FeltButtonVariant.quiet,
-                          size: FeltButtonSize.small,
-                          reduceMotion: reduce,
-                          onPressed: () => context.push(Routes.wardrobe),
+                  child: GridView.count(
+                    crossAxisCount: 3,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 0.92,
+                    children: [
+                      for (final item in shown)
+                        _OutfitTile(
+                          species: s,
+                          item: item,
+                          owned: wardrobe.owns(item),
+                          wearing: outfit[item.slot]?.id == item.id,
                         ),
-                      ],
-                    ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                  child: FeltButton(
+                    label: l10n.birdbookOpenWardrobe,
+                    icon: 'hanger',
+                    variant: FeltButtonVariant.quiet,
+                    size: FeltButtonSize.small,
+                    expand: true,
+                    reduceMotion: reduce,
+                    onPressed: () => context.push(Routes.wardrobeFor(s)),
                   ),
                 ),
               ],
@@ -214,3 +273,119 @@ class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
     );
   }
 }
+
+/// Worn items first, then owned ones, then a few to unlock (up to six).
+List<CosmeticItem> _outfitChoices(
+  Wardrobe wardrobe,
+  Map<AccessorySlot, CosmeticItem> outfit,
+) {
+  final out = <CosmeticItem>[...outfit.values];
+  for (final item in cosmeticCatalog) {
+    if (out.length >= 6) break;
+    if (wardrobe.owns(item) && !out.contains(item)) out.add(item);
+  }
+  for (final item in cosmeticCatalog) {
+    if (out.length >= 3) break;
+    if (!out.contains(item) && item.colorway == Colorway.classic) out.add(item);
+  }
+  return out;
+}
+
+/// One outfit on this species; tap to wear it (or take it off), or open the
+/// wardrobe when it isn't owned yet.
+class _OutfitTile extends ConsumerWidget {
+  const _OutfitTile({
+    required this.species,
+    required this.item,
+    required this.owned,
+    required this.wearing,
+  });
+
+  final Species species;
+  final CosmeticItem item;
+  final bool owned;
+  final bool wearing;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final c = FeltColors.of(context);
+    final text = FeltTextStyles.of(context);
+    final notifier = ref.read(wardrobeProvider.notifier);
+    final bird = LayoutBuilder(
+      builder: (context, box) => BirdPreview(
+        species: species,
+        outfit: {item.slot: item},
+        size: box.biggest.shortestSide,
+        animate: false,
+      ),
+    );
+    return FeltPressable(
+      semanticLabel: itemName(l10n, item),
+      reduceMotion: reduceMotionOf(context, ref),
+      onPressed: () {
+        if (!owned) {
+          context.push(Routes.wardrobeFor(species));
+        } else if (wearing) {
+          notifier.unequip(species, item.slot);
+        } else {
+          notifier.equip(species, item);
+        }
+      },
+      builder: (context, depth) => CustomPaint(
+        foregroundPainter: wearing
+            ? StitchBorderPainter(
+                color: c.secondary,
+                outerRadius: Radii.lg,
+                inset: 3,
+              )
+            : null,
+        child: FeltCard(
+          padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+          color: owned ? null : c.surfaceSunken,
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  Expanded(
+                    child: owned
+                        ? bird
+                        : Opacity(
+                            opacity: 0.5,
+                            child: ColorFiltered(
+                              colorFilter: const ColorFilter.matrix(_greyscale),
+                              child: bird,
+                            ),
+                          ),
+                  ),
+                  const SizedBox(height: 4),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      itemName(l10n, item),
+                      maxLines: 1,
+                      style: text.label.copyWith(fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+              if (!owned)
+                Positioned(
+                  right: 2,
+                  top: 0,
+                  child: SvgIcon('lock', size: 18, color: c.inkFaint),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+const _greyscale = <double>[
+  0.33, 0.33, 0.33, 0, 0, //
+  0.33, 0.33, 0.33, 0, 0, //
+  0.33, 0.33, 0.33, 0, 0, //
+  0, 0, 0, 1, 0, //
+];
