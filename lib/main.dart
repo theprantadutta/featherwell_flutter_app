@@ -7,6 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'data/db/drift_app_store.dart';
+import 'services/analytics/analytics_service.dart';
+import 'services/analytics/firebase_analytics_service.dart';
+import 'services/crash/crash_reporting.dart';
+import 'state/analytics.dart';
+import 'state/autopilot.dart';
+import 'state/level_catalog.dart';
+import 'state/progress.dart';
+import 'state/purchases_stub.dart';
 import 'firebase_options.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'state/ads.dart';
@@ -14,6 +22,7 @@ import 'state/ads_google.dart';
 import 'state/settings.dart';
 import 'state/store.dart';
 import 'ui/routing/router.dart';
+import 'ui/routing/screen_names.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/theme/licenses.dart';
 
@@ -26,10 +35,15 @@ Future<void> main() async {
   registerFontLicenses();
   await dotenv.load(fileName: '.env', isOptional: true);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await CrashReporting.init();
+  // Autopilot runs are robots: keep them out of the numbers.
+  final AnalyticsService analytics =
+      kAutopilot ? const NoAnalytics() : FirebaseAnalyticsService();
   final store = await _openStore();
   runApp(ProviderScope(
     overrides: [
       appStoreProvider.overrideWithValue(store),
+      analyticsProvider.overrideWithValue(analytics),
       adsProvider.overrideWith(createGoogleAds),
     ],
     child: FeatherwellApp(
@@ -82,6 +96,57 @@ class FeatherwellApp extends ConsumerStatefulWidget {
 
 class _FeatherwellAppState extends ConsumerState<FeatherwellApp> {
   late final _router = buildRouter(initialLocation: widget.initialLocation);
+  String? _screen;
+
+  @override
+  void initState() {
+    super.initState();
+    _router.routerDelegate.addListener(_onRoute);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onRoute());
+    _reportProperties();
+  }
+
+  @override
+  void dispose() {
+    _router.routerDelegate.removeListener(_onRoute);
+    super.dispose();
+  }
+
+  void _onRoute() {
+    final name = screenNameFor(_router.routeInformationProvider.value.uri.path);
+    if (name == _screen) return;
+    _screen = name;
+    unawaited(ref.read(analyticsProvider).screen(name));
+  }
+
+  /// User properties and crash keys that slice every report.
+  void _reportProperties() {
+    final analytics = ref.read(analyticsProvider);
+    void progress(Progress p) {
+      unawaited(analytics.userProperty('highest_level', p.highestCompleted));
+      CrashReporting.key('current_level', p.current);
+    }
+
+    void settings(Settings s) {
+      unawaited(analytics.userProperty('bold_silhouettes', s.boldSilhouettes));
+      unawaited(analytics.userProperty('reduce_motion', s.reduceMotion));
+    }
+
+    progress(ref.read(progressProvider));
+    settings(ref.read(settingsProvider));
+    unawaited(analytics.userProperty('has_remove_ads', ref.read(removeAdsProvider)));
+    ref.listenManual(progressProvider, (_, p) => progress(p));
+    ref.listenManual(settingsProvider, (_, s) => settings(s));
+    ref.listenManual(removeAdsProvider,
+        (_, v) => unawaited(analytics.userProperty('has_remove_ads', v)));
+    ref.listenManual(levelCatalogProvider, (_, c) {
+      final catalog = c.value;
+      if (catalog == null) return;
+      CrashReporting.key('level_set_version', catalog.levelSetVersion);
+      final level = catalog.level(ref.read(progressProvider).current);
+      unawaited(analytics.userProperty('biome', level.biome.name));
+    }, fireImmediately: true);
+  }
 
   @override
   Widget build(BuildContext context) {
