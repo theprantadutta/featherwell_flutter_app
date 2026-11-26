@@ -609,5 +609,434 @@
   "loadingText": "Gathering the flock…",
   "@loadingText": {
     "description": "Loading state text."
+  },
+  "birdbookBack": "Back",
+  "@birdbookBack": {
+    "description": "Header back button."
+  },
+  "birdbookFeathers": "{count, plural, =1{1 feather} other{{count} feathers}}",
+  "@birdbookFeathers": {
+    "description": "Feather balance semantics.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "birdbookTitle": "Birdbook",
+  "@birdbookTitle": {
+    "description": "Birdbook screen title."
+  },
+  "birdbookDiscovered": "{found} of {total} discovered",
+  "@birdbookDiscovered": {
+    "description": "Birdbook progress.",
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "birdbookUnknown": "???",
+  "@birdbookUnknown": {
+    "description": "Undiscovered launch species."
+  },
+  "birdbookComingSoon": "Coming soon",
+  "@birdbookComingSoon": {
+    "description": "Future species placeholder."
+  },
+  "birdbookPersonalityHome": "{personality} · {biome}",
+  "@birdbookPersonalityHome": {
+    "description": "Species subtitle.",
+    "placeholders": {
+      "personality": {
+        "type": "String"
+      },
+      "biome": {
+        "type": "String"
+      }
+    }
+  },
+  "birdbookPersonalityCurious": "Curious",
+  "@birdbookPersonalityCurious": {
+    "description": "Species personality."
+  },
+  "birdbookPersonalityCalm": "Calm",
+  "@birdbookPersonalityCalm": {
+    "description": "Species personality."
+  },
+  "birdbookPersonalityEnergetic": "Energetic",
+  "@birdbookPersonalityEnergetic": {
+    "description": "Species personality."
+  },
+  "birdbookPersonalityPlayful": "Playful",
+  "@birdbookPersonalityPlayful": {
+    "description": "Species personality."
+  },
+  "birdbookPersonalityConfident": "Confident",
+  "@birdbookPersonalityConfident": {
+    "description": "Species personality."
+  },
+  "birdbookPersonalitySleepy": "Sleepy",
+  "@birdbookPersonalitySleepy": {
+    "description": "Species personality."
+  },
+  "birdbookFactTitle": "Real bird fact",
+  "@birdbookFactTitle": {
+    "description": "Fact card eyebrow."
+  },
+  "birdbookFactRobin": "American robins are often among the first birds to start singing at dawn.",
+  "@birdbookFactRobin": {
+    "description": "Real bird fact; needs sign-off before launch."
+  },
+  "birdbookFactBluebird": "A bluebird's blue isn't a pigment. Tiny structures in its feathers scatter light, the same way the sky looks blue.",
+  "@birdbookFactBluebird": {
+    "description": "Real bird fact; needs sign-off before launch."
+  },
+  "birdbookFactFinch": "Goldfinches eat almost nothing but seeds, which is unusual even among songbirds.",
+  "@birdbookFactFinch": {
+    "description": "Real bird fact; needs sign-off before launch."
+  },
+  "birdbookFactParakeet": "Wild budgerigars live in big flocks across Australia and are naturally green and yellow.",
+  "@birdbookFactParakeet": {
+    "description": "Real bird fact; needs sign-off before launch."
+  },
+  "birdbookFactCardinal": "Both male and female northern cardinals sing, which is rare among North American songbirds.",
+  "@birdbookFactCardinal": {
+    "description": "Real bird fact; needs sign-off before launch."
+  },
+  "birdbookFactOwl": "An owl can't move its eyes in their sockets, so it turns its head instead, up to about 270 degrees.",
+  "@birdbookFactOwl": {
+    "description": "Real bird fact; needs sign-off before launch."
+  },
+  "birdbookOutfits": "Outfits",
+  "@birdbookOutfits": {
+    "description": "Outfits section title."
+  },
+  "birdbookOutfitCount": "{owned} of {total}",
+  "@birdbookOutfitCount": {
+    "description": "Owned outfits count.",
+    "placeholders": {
+      "owned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "birdbookNoOutfit": "Not wearing anything yet.",
+  "@birdbookNoOutfit": {
+    "description": "No outfit equipped."
+  },
+  "birdbookOpenWardrobe": "Open wardrobe",
+  "@birdbookOpenWardrobe": {
+    "description": "Button to the wardrobe."
+  },
+  "shareButton": "Share",
+  "@shareButton": {
+    "description": "Share button semantics."
+  },
+  "shareCardFooter": "Featherwell · Bird Sort Puzzle",
+  "@shareCardFooter": {
+    "description": "Footer on the shared bird card."
+  },
+  "shareBirdText": "Meet my {species} in Featherwell! {link}",
+  "@shareBirdText": {
+    "description": "Share sheet text.",
+    "placeholders": {
+      "species": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyTitle": "Daily Song",
+  "@dailyTitle": {
+    "description": "Daily screen title."
+  },
+  "dailyUnavailable": "Today's song is getting ready. Check back soon.",
+  "@dailyUnavailable": {
+    "description": "Daily pool missing."
+  },
+  "dailyPlayToday": "Play today's song",
+  "@dailyPlayToday": {
+    "description": "Daily play button."
+  },
+  "dailyCollectedToday": "Today's melody is collected",
+  "@dailyCollectedToday": {
+    "description": "Daily already played."
+  },
+  "dailyReplayBoard": "Replay board",
+  "@dailyReplayBoard": {
+    "description": "Replay today's board."
+  },
+  "dailyFlockCount": "{count, plural, =1{1 flock} other{{count} flocks}}",
+  "@dailyFlockCount": {
+    "description": "Flocks in today's song.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailySongName": "{word} {instrument} Song",
+  "@dailySongName": {
+    "description": "Daily song name, e.g. Morning Harp Song.",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "instrument": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyWordMorning": "Morning",
+  "@dailyWordMorning": {
+    "description": "Word used in Daily Song names."
+  },
+  "dailyWordMoonlit": "Moonlit",
+  "@dailyWordMoonlit": {
+    "description": "Word used in Daily Song names."
+  },
+  "dailyWordSunny": "Sunny",
+  "@dailyWordSunny": {
+    "description": "Word used in Daily Song names."
+  },
+  "dailyWordRainy": "Rainy",
+  "@dailyWordRainy": {
+    "description": "Word used in Daily Song names."
+  },
+  "dailyWordGentle": "Gentle",
+  "@dailyWordGentle": {
+    "description": "Word used in Daily Song names."
+  },
+  "dailyWordDewy": "Dewy",
+  "@dailyWordDewy": {
+    "description": "Word used in Daily Song names."
+  },
+  "dailyWordBreezy": "Breezy",
+  "@dailyWordBreezy": {
+    "description": "Word used in Daily Song names."
+  },
+  "dailyWordStarlit": "Starlit",
+  "@dailyWordStarlit": {
+    "description": "Word used in Daily Song names."
+  },
+  "dailyWordCozy": "Cozy",
+  "@dailyWordCozy": {
+    "description": "Word used in Daily Song names."
+  },
+  "dailyWordGolden": "Golden",
+  "@dailyWordGolden": {
+    "description": "Word used in Daily Song names."
+  },
+  "dailyWordMisty": "Misty",
+  "@dailyWordMisty": {
+    "description": "Word used in Daily Song names."
+  },
+  "dailyWordTwilight": "Twilight",
+  "@dailyWordTwilight": {
+    "description": "Word used in Daily Song names."
+  },
+  "dailyLockedTitle": "Daily Song",
+  "@dailyLockedTitle": {
+    "description": "Locked daily card title."
+  },
+  "dailyLockedBody": "Unlocks after level 15.",
+  "@dailyLockedBody": {
+    "description": "Locked daily explanation."
+  },
+  "dailyStreak": "Streak",
+  "@dailyStreak": {
+    "description": "Streak card title."
+  },
+  "dailyStreakDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@dailyStreakDays": {
+    "description": "Streak length.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyStreakToGo": "{count, plural, =1{Play 1 more day to unlock the Night Owl scarf.} other{Play {count} more days to unlock the Night Owl scarf.}}",
+  "@dailyStreakToGo": {
+    "description": "Days left to the streak reward.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyStreakUnlocked": "Seven days in a row! The Night Owl scarf is yours.",
+  "@dailyStreakUnlocked": {
+    "description": "Streak reward reached."
+  },
+  "dailyCollectedTitle": "Collected melodies",
+  "@dailyCollectedTitle": {
+    "description": "Collected melodies title."
+  },
+  "dailyPlayMelody": "Play melody",
+  "@dailyPlayMelody": {
+    "description": "Music box play semantics."
+  },
+  "dailyStopMelody": "Stop melody",
+  "@dailyStopMelody": {
+    "description": "Music box stop semantics."
+  },
+  "dailyEmptyTitle": "No melodies yet",
+  "@dailyEmptyTitle": {
+    "description": "Empty collected melodies."
+  },
+  "dailyEmptyBody": "Play today's Daily Song and its melody lands here, ready to replay any time.",
+  "@dailyEmptyBody": {
+    "description": "Empty collected melodies body."
+  },
+  "wardrobeTitle": "Wardrobe",
+  "@wardrobeTitle": {
+    "description": "Wardrobe title."
+  },
+  "wardrobeTabHats": "Hats",
+  "@wardrobeTabHats": {
+    "description": "Hats tab."
+  },
+  "wardrobeTabScarves": "Scarves",
+  "@wardrobeTabScarves": {
+    "description": "Scarves tab."
+  },
+  "wardrobeWearing": "Wearing",
+  "@wardrobeWearing": {
+    "description": "Item worn by this species."
+  },
+  "wardrobeOwned": "Owned",
+  "@wardrobeOwned": {
+    "description": "Item owned."
+  },
+  "wardrobeBuy": "Buy",
+  "@wardrobeBuy": {
+    "description": "Buy button."
+  },
+  "wardrobeCancel": "Not now",
+  "@wardrobeCancel": {
+    "description": "Cancel buying."
+  },
+  "wardrobeNeedMore": "{count, plural, =1{You need 1 more feather. Play a few levels to earn it!} other{You need {count} more feathers. Play a few levels to earn them!}}",
+  "@wardrobeNeedMore": {
+    "description": "Not enough feathers.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wardrobeItemName": "{variant} {shape}",
+  "@wardrobeItemName": {
+    "description": "Item name, e.g. Night beanie.",
+    "placeholders": {
+      "variant": {
+        "type": "String"
+      },
+      "shape": {
+        "type": "String"
+      }
+    }
+  },
+  "wardrobeShapeBeanie": "beanie",
+  "@wardrobeShapeBeanie": {
+    "description": "Accessory noun used after a variant."
+  },
+  "wardrobeShapeFlowerCrown": "flower crown",
+  "@wardrobeShapeFlowerCrown": {
+    "description": "Accessory noun used after a variant."
+  },
+  "wardrobeShapePartyHat": "party hat",
+  "@wardrobeShapePartyHat": {
+    "description": "Accessory noun used after a variant."
+  },
+  "wardrobeShapeSunHat": "sun hat",
+  "@wardrobeShapeSunHat": {
+    "description": "Accessory noun used after a variant."
+  },
+  "wardrobeShapeBow": "bow",
+  "@wardrobeShapeBow": {
+    "description": "Accessory noun used after a variant."
+  },
+  "wardrobeShapeScarf": "scarf",
+  "@wardrobeShapeScarf": {
+    "description": "Accessory noun used after a variant."
+  },
+  "wardrobeClassicBeanie": "Berry beanie",
+  "@wardrobeClassicBeanie": {
+    "description": "Designed accessory name."
+  },
+  "wardrobeClassicFlowerCrown": "Flower crown",
+  "@wardrobeClassicFlowerCrown": {
+    "description": "Designed accessory name."
+  },
+  "wardrobeClassicPartyHat": "Party hat",
+  "@wardrobeClassicPartyHat": {
+    "description": "Designed accessory name."
+  },
+  "wardrobeClassicSunHat": "Sun hat",
+  "@wardrobeClassicSunHat": {
+    "description": "Designed accessory name."
+  },
+  "wardrobeClassicBow": "Ribbon bow",
+  "@wardrobeClassicBow": {
+    "description": "Designed accessory name."
+  },
+  "wardrobeClassicScarf": "Knit scarf",
+  "@wardrobeClassicScarf": {
+    "description": "Designed accessory name."
+  },
+  "wardrobeColorwayMeadow": "Meadow",
+  "@wardrobeColorwayMeadow": {
+    "description": "Colorway variant word."
+  },
+  "wardrobeColorwayBlossom": "Blossom",
+  "@wardrobeColorwayBlossom": {
+    "description": "Colorway variant word."
+  },
+  "wardrobeColorwayAutumn": "Autumn",
+  "@wardrobeColorwayAutumn": {
+    "description": "Colorway variant word."
+  },
+  "wardrobeColorwayNight": "Night",
+  "@wardrobeColorwayNight": {
+    "description": "Colorway variant word."
+  },
+  "wardrobePatternDots": "Polka-dot",
+  "@wardrobePatternDots": {
+    "description": "Pattern variant word."
+  },
+  "wardrobePatternStripes": "Striped",
+  "@wardrobePatternStripes": {
+    "description": "Pattern variant word."
+  },
+  "wardrobePatternPatchwork": "Patchwork",
+  "@wardrobePatternPatchwork": {
+    "description": "Pattern variant word."
+  },
+  "wardrobePatternPlaid": "Plaid",
+  "@wardrobePatternPlaid": {
+    "description": "Pattern variant word."
+  },
+  "wardrobePackKnits": "Cozy Knits",
+  "@wardrobePackKnits": {
+    "description": "Outfit pack name."
+  },
+  "wardrobePackBlooms": "Spring Blooms",
+  "@wardrobePackBlooms": {
+    "description": "Outfit pack name."
+  },
+  "wardrobePackParty": "Party Time",
+  "@wardrobePackParty": {
+    "description": "Outfit pack name."
   }
 }

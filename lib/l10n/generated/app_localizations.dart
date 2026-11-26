@@ -843,6 +843,540 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gathering the flock…'**
   String get loadingText;
+
+  /// Header back button.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get birdbookBack;
+
+  /// Feather balance semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 feather} other{{count} feathers}}'**
+  String birdbookFeathers(int count);
+
+  /// Birdbook screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Birdbook'**
+  String get birdbookTitle;
+
+  /// Birdbook progress.
+  ///
+  /// In en, this message translates to:
+  /// **'{found} of {total} discovered'**
+  String birdbookDiscovered(int found, int total);
+
+  /// Undiscovered launch species.
+  ///
+  /// In en, this message translates to:
+  /// **'???'**
+  String get birdbookUnknown;
+
+  /// Future species placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get birdbookComingSoon;
+
+  /// Species subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{personality} · {biome}'**
+  String birdbookPersonalityHome(String personality, String biome);
+
+  /// Species personality.
+  ///
+  /// In en, this message translates to:
+  /// **'Curious'**
+  String get birdbookPersonalityCurious;
+
+  /// Species personality.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get birdbookPersonalityCalm;
+
+  /// Species personality.
+  ///
+  /// In en, this message translates to:
+  /// **'Energetic'**
+  String get birdbookPersonalityEnergetic;
+
+  /// Species personality.
+  ///
+  /// In en, this message translates to:
+  /// **'Playful'**
+  String get birdbookPersonalityPlayful;
+
+  /// Species personality.
+  ///
+  /// In en, this message translates to:
+  /// **'Confident'**
+  String get birdbookPersonalityConfident;
+
+  /// Species personality.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleepy'**
+  String get birdbookPersonalitySleepy;
+
+  /// Fact card eyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Real bird fact'**
+  String get birdbookFactTitle;
+
+  /// Real bird fact; needs sign-off before launch.
+  ///
+  /// In en, this message translates to:
+  /// **'American robins are often among the first birds to start singing at dawn.'**
+  String get birdbookFactRobin;
+
+  /// Real bird fact; needs sign-off before launch.
+  ///
+  /// In en, this message translates to:
+  /// **'A bluebird\'s blue isn\'t a pigment. Tiny structures in its feathers scatter light, the same way the sky looks blue.'**
+  String get birdbookFactBluebird;
+
+  /// Real bird fact; needs sign-off before launch.
+  ///
+  /// In en, this message translates to:
+  /// **'Goldfinches eat almost nothing but seeds, which is unusual even among songbirds.'**
+  String get birdbookFactFinch;
+
+  /// Real bird fact; needs sign-off before launch.
+  ///
+  /// In en, this message translates to:
+  /// **'Wild budgerigars live in big flocks across Australia and are naturally green and yellow.'**
+  String get birdbookFactParakeet;
+
+  /// Real bird fact; needs sign-off before launch.
+  ///
+  /// In en, this message translates to:
+  /// **'Both male and female northern cardinals sing, which is rare among North American songbirds.'**
+  String get birdbookFactCardinal;
+
+  /// Real bird fact; needs sign-off before launch.
+  ///
+  /// In en, this message translates to:
+  /// **'An owl can\'t move its eyes in their sockets, so it turns its head instead, up to about 270 degrees.'**
+  String get birdbookFactOwl;
+
+  /// Outfits section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Outfits'**
+  String get birdbookOutfits;
+
+  /// Owned outfits count.
+  ///
+  /// In en, this message translates to:
+  /// **'{owned} of {total}'**
+  String birdbookOutfitCount(int owned, int total);
+
+  /// No outfit equipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Not wearing anything yet.'**
+  String get birdbookNoOutfit;
+
+  /// Button to the wardrobe.
+  ///
+  /// In en, this message translates to:
+  /// **'Open wardrobe'**
+  String get birdbookOpenWardrobe;
+
+  /// Share button semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareButton;
+
+  /// Footer on the shared bird card.
+  ///
+  /// In en, this message translates to:
+  /// **'Featherwell · Bird Sort Puzzle'**
+  String get shareCardFooter;
+
+  /// Share sheet text.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet my {species} in Featherwell! {link}'**
+  String shareBirdText(String species, String link);
+
+  /// Daily screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Song'**
+  String get dailyTitle;
+
+  /// Daily pool missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s song is getting ready. Check back soon.'**
+  String get dailyUnavailable;
+
+  /// Daily play button.
+  ///
+  /// In en, this message translates to:
+  /// **'Play today\'s song'**
+  String get dailyPlayToday;
+
+  /// Daily already played.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s melody is collected'**
+  String get dailyCollectedToday;
+
+  /// Replay today's board.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay board'**
+  String get dailyReplayBoard;
+
+  /// Flocks in today's song.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 flock} other{{count} flocks}}'**
+  String dailyFlockCount(int count);
+
+  /// Daily song name, e.g. Morning Harp Song.
+  ///
+  /// In en, this message translates to:
+  /// **'{word} {instrument} Song'**
+  String dailySongName(String word, String instrument);
+
+  /// Word used in Daily Song names.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get dailyWordMorning;
+
+  /// Word used in Daily Song names.
+  ///
+  /// In en, this message translates to:
+  /// **'Moonlit'**
+  String get dailyWordMoonlit;
+
+  /// Word used in Daily Song names.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunny'**
+  String get dailyWordSunny;
+
+  /// Word used in Daily Song names.
+  ///
+  /// In en, this message translates to:
+  /// **'Rainy'**
+  String get dailyWordRainy;
+
+  /// Word used in Daily Song names.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle'**
+  String get dailyWordGentle;
+
+  /// Word used in Daily Song names.
+  ///
+  /// In en, this message translates to:
+  /// **'Dewy'**
+  String get dailyWordDewy;
+
+  /// Word used in Daily Song names.
+  ///
+  /// In en, this message translates to:
+  /// **'Breezy'**
+  String get dailyWordBreezy;
+
+  /// Word used in Daily Song names.
+  ///
+  /// In en, this message translates to:
+  /// **'Starlit'**
+  String get dailyWordStarlit;
+
+  /// Word used in Daily Song names.
+  ///
+  /// In en, this message translates to:
+  /// **'Cozy'**
+  String get dailyWordCozy;
+
+  /// Word used in Daily Song names.
+  ///
+  /// In en, this message translates to:
+  /// **'Golden'**
+  String get dailyWordGolden;
+
+  /// Word used in Daily Song names.
+  ///
+  /// In en, this message translates to:
+  /// **'Misty'**
+  String get dailyWordMisty;
+
+  /// Word used in Daily Song names.
+  ///
+  /// In en, this message translates to:
+  /// **'Twilight'**
+  String get dailyWordTwilight;
+
+  /// Locked daily card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Song'**
+  String get dailyLockedTitle;
+
+  /// Locked daily explanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocks after level 15.'**
+  String get dailyLockedBody;
+
+  /// Streak card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak'**
+  String get dailyStreak;
+
+  /// Streak length.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String dailyStreakDays(int count);
+
+  /// Days left to the streak reward.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Play 1 more day to unlock the Night Owl scarf.} other{Play {count} more days to unlock the Night Owl scarf.}}'**
+  String dailyStreakToGo(int count);
+
+  /// Streak reward reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Seven days in a row! The Night Owl scarf is yours.'**
+  String get dailyStreakUnlocked;
+
+  /// Collected melodies title.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected melodies'**
+  String get dailyCollectedTitle;
+
+  /// Music box play semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Play melody'**
+  String get dailyPlayMelody;
+
+  /// Music box stop semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop melody'**
+  String get dailyStopMelody;
+
+  /// Empty collected melodies.
+  ///
+  /// In en, this message translates to:
+  /// **'No melodies yet'**
+  String get dailyEmptyTitle;
+
+  /// Empty collected melodies body.
+  ///
+  /// In en, this message translates to:
+  /// **'Play today\'s Daily Song and its melody lands here, ready to replay any time.'**
+  String get dailyEmptyBody;
+
+  /// Wardrobe title.
+  ///
+  /// In en, this message translates to:
+  /// **'Wardrobe'**
+  String get wardrobeTitle;
+
+  /// Hats tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Hats'**
+  String get wardrobeTabHats;
+
+  /// Scarves tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Scarves'**
+  String get wardrobeTabScarves;
+
+  /// Item worn by this species.
+  ///
+  /// In en, this message translates to:
+  /// **'Wearing'**
+  String get wardrobeWearing;
+
+  /// Item owned.
+  ///
+  /// In en, this message translates to:
+  /// **'Owned'**
+  String get wardrobeOwned;
+
+  /// Buy button.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get wardrobeBuy;
+
+  /// Cancel buying.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get wardrobeCancel;
+
+  /// Not enough feathers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You need 1 more feather. Play a few levels to earn it!} other{You need {count} more feathers. Play a few levels to earn them!}}'**
+  String wardrobeNeedMore(int count);
+
+  /// Item name, e.g. Night beanie.
+  ///
+  /// In en, this message translates to:
+  /// **'{variant} {shape}'**
+  String wardrobeItemName(String variant, String shape);
+
+  /// Accessory noun used after a variant.
+  ///
+  /// In en, this message translates to:
+  /// **'beanie'**
+  String get wardrobeShapeBeanie;
+
+  /// Accessory noun used after a variant.
+  ///
+  /// In en, this message translates to:
+  /// **'flower crown'**
+  String get wardrobeShapeFlowerCrown;
+
+  /// Accessory noun used after a variant.
+  ///
+  /// In en, this message translates to:
+  /// **'party hat'**
+  String get wardrobeShapePartyHat;
+
+  /// Accessory noun used after a variant.
+  ///
+  /// In en, this message translates to:
+  /// **'sun hat'**
+  String get wardrobeShapeSunHat;
+
+  /// Accessory noun used after a variant.
+  ///
+  /// In en, this message translates to:
+  /// **'bow'**
+  String get wardrobeShapeBow;
+
+  /// Accessory noun used after a variant.
+  ///
+  /// In en, this message translates to:
+  /// **'scarf'**
+  String get wardrobeShapeScarf;
+
+  /// Designed accessory name.
+  ///
+  /// In en, this message translates to:
+  /// **'Berry beanie'**
+  String get wardrobeClassicBeanie;
+
+  /// Designed accessory name.
+  ///
+  /// In en, this message translates to:
+  /// **'Flower crown'**
+  String get wardrobeClassicFlowerCrown;
+
+  /// Designed accessory name.
+  ///
+  /// In en, this message translates to:
+  /// **'Party hat'**
+  String get wardrobeClassicPartyHat;
+
+  /// Designed accessory name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun hat'**
+  String get wardrobeClassicSunHat;
+
+  /// Designed accessory name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ribbon bow'**
+  String get wardrobeClassicBow;
+
+  /// Designed accessory name.
+  ///
+  /// In en, this message translates to:
+  /// **'Knit scarf'**
+  String get wardrobeClassicScarf;
+
+  /// Colorway variant word.
+  ///
+  /// In en, this message translates to:
+  /// **'Meadow'**
+  String get wardrobeColorwayMeadow;
+
+  /// Colorway variant word.
+  ///
+  /// In en, this message translates to:
+  /// **'Blossom'**
+  String get wardrobeColorwayBlossom;
+
+  /// Colorway variant word.
+  ///
+  /// In en, this message translates to:
+  /// **'Autumn'**
+  String get wardrobeColorwayAutumn;
+
+  /// Colorway variant word.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get wardrobeColorwayNight;
+
+  /// Pattern variant word.
+  ///
+  /// In en, this message translates to:
+  /// **'Polka-dot'**
+  String get wardrobePatternDots;
+
+  /// Pattern variant word.
+  ///
+  /// In en, this message translates to:
+  /// **'Striped'**
+  String get wardrobePatternStripes;
+
+  /// Pattern variant word.
+  ///
+  /// In en, this message translates to:
+  /// **'Patchwork'**
+  String get wardrobePatternPatchwork;
+
+  /// Pattern variant word.
+  ///
+  /// In en, this message translates to:
+  /// **'Plaid'**
+  String get wardrobePatternPlaid;
+
+  /// Outfit pack name.
+  ///
+  /// In en, this message translates to:
+  /// **'Cozy Knits'**
+  String get wardrobePackKnits;
+
+  /// Outfit pack name.
+  ///
+  /// In en, this message translates to:
+  /// **'Spring Blooms'**
+  String get wardrobePackBlooms;
+
+  /// Outfit pack name.
+  ///
+  /// In en, this message translates to:
+  /// **'Party Time'**
+  String get wardrobePackParty;
 }
 
 class _AppLocalizationsDelegate

@@ -447,4 +447,332 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadingText => 'Gathering the flock…';
+
+  @override
+  String get birdbookBack => 'Back';
+
+  @override
+  String birdbookFeathers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count feathers',
+      one: '1 feather',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get birdbookTitle => 'Birdbook';
+
+  @override
+  String birdbookDiscovered(int found, int total) {
+    return '$found of $total discovered';
+  }
+
+  @override
+  String get birdbookUnknown => '???';
+
+  @override
+  String get birdbookComingSoon => 'Coming soon';
+
+  @override
+  String birdbookPersonalityHome(String personality, String biome) {
+    return '$personality · $biome';
+  }
+
+  @override
+  String get birdbookPersonalityCurious => 'Curious';
+
+  @override
+  String get birdbookPersonalityCalm => 'Calm';
+
+  @override
+  String get birdbookPersonalityEnergetic => 'Energetic';
+
+  @override
+  String get birdbookPersonalityPlayful => 'Playful';
+
+  @override
+  String get birdbookPersonalityConfident => 'Confident';
+
+  @override
+  String get birdbookPersonalitySleepy => 'Sleepy';
+
+  @override
+  String get birdbookFactTitle => 'Real bird fact';
+
+  @override
+  String get birdbookFactRobin =>
+      'American robins are often among the first birds to start singing at dawn.';
+
+  @override
+  String get birdbookFactBluebird =>
+      'A bluebird\'s blue isn\'t a pigment. Tiny structures in its feathers scatter light, the same way the sky looks blue.';
+
+  @override
+  String get birdbookFactFinch =>
+      'Goldfinches eat almost nothing but seeds, which is unusual even among songbirds.';
+
+  @override
+  String get birdbookFactParakeet =>
+      'Wild budgerigars live in big flocks across Australia and are naturally green and yellow.';
+
+  @override
+  String get birdbookFactCardinal =>
+      'Both male and female northern cardinals sing, which is rare among North American songbirds.';
+
+  @override
+  String get birdbookFactOwl =>
+      'An owl can\'t move its eyes in their sockets, so it turns its head instead, up to about 270 degrees.';
+
+  @override
+  String get birdbookOutfits => 'Outfits';
+
+  @override
+  String birdbookOutfitCount(int owned, int total) {
+    return '$owned of $total';
+  }
+
+  @override
+  String get birdbookNoOutfit => 'Not wearing anything yet.';
+
+  @override
+  String get birdbookOpenWardrobe => 'Open wardrobe';
+
+  @override
+  String get shareButton => 'Share';
+
+  @override
+  String get shareCardFooter => 'Featherwell · Bird Sort Puzzle';
+
+  @override
+  String shareBirdText(String species, String link) {
+    return 'Meet my $species in Featherwell! $link';
+  }
+
+  @override
+  String get dailyTitle => 'Daily Song';
+
+  @override
+  String get dailyUnavailable =>
+      'Today\'s song is getting ready. Check back soon.';
+
+  @override
+  String get dailyPlayToday => 'Play today\'s song';
+
+  @override
+  String get dailyCollectedToday => 'Today\'s melody is collected';
+
+  @override
+  String get dailyReplayBoard => 'Replay board';
+
+  @override
+  String dailyFlockCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count flocks',
+      one: '1 flock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailySongName(String word, String instrument) {
+    return '$word $instrument Song';
+  }
+
+  @override
+  String get dailyWordMorning => 'Morning';
+
+  @override
+  String get dailyWordMoonlit => 'Moonlit';
+
+  @override
+  String get dailyWordSunny => 'Sunny';
+
+  @override
+  String get dailyWordRainy => 'Rainy';
+
+  @override
+  String get dailyWordGentle => 'Gentle';
+
+  @override
+  String get dailyWordDewy => 'Dewy';
+
+  @override
+  String get dailyWordBreezy => 'Breezy';
+
+  @override
+  String get dailyWordStarlit => 'Starlit';
+
+  @override
+  String get dailyWordCozy => 'Cozy';
+
+  @override
+  String get dailyWordGolden => 'Golden';
+
+  @override
+  String get dailyWordMisty => 'Misty';
+
+  @override
+  String get dailyWordTwilight => 'Twilight';
+
+  @override
+  String get dailyLockedTitle => 'Daily Song';
+
+  @override
+  String get dailyLockedBody => 'Unlocks after level 15.';
+
+  @override
+  String get dailyStreak => 'Streak';
+
+  @override
+  String dailyStreakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyStreakToGo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Play $count more days to unlock the Night Owl scarf.',
+      one: 'Play 1 more day to unlock the Night Owl scarf.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyStreakUnlocked =>
+      'Seven days in a row! The Night Owl scarf is yours.';
+
+  @override
+  String get dailyCollectedTitle => 'Collected melodies';
+
+  @override
+  String get dailyPlayMelody => 'Play melody';
+
+  @override
+  String get dailyStopMelody => 'Stop melody';
+
+  @override
+  String get dailyEmptyTitle => 'No melodies yet';
+
+  @override
+  String get dailyEmptyBody =>
+      'Play today\'s Daily Song and its melody lands here, ready to replay any time.';
+
+  @override
+  String get wardrobeTitle => 'Wardrobe';
+
+  @override
+  String get wardrobeTabHats => 'Hats';
+
+  @override
+  String get wardrobeTabScarves => 'Scarves';
+
+  @override
+  String get wardrobeWearing => 'Wearing';
+
+  @override
+  String get wardrobeOwned => 'Owned';
+
+  @override
+  String get wardrobeBuy => 'Buy';
+
+  @override
+  String get wardrobeCancel => 'Not now';
+
+  @override
+  String wardrobeNeedMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You need $count more feathers. Play a few levels to earn them!',
+      one: 'You need 1 more feather. Play a few levels to earn it!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wardrobeItemName(String variant, String shape) {
+    return '$variant $shape';
+  }
+
+  @override
+  String get wardrobeShapeBeanie => 'beanie';
+
+  @override
+  String get wardrobeShapeFlowerCrown => 'flower crown';
+
+  @override
+  String get wardrobeShapePartyHat => 'party hat';
+
+  @override
+  String get wardrobeShapeSunHat => 'sun hat';
+
+  @override
+  String get wardrobeShapeBow => 'bow';
+
+  @override
+  String get wardrobeShapeScarf => 'scarf';
+
+  @override
+  String get wardrobeClassicBeanie => 'Berry beanie';
+
+  @override
+  String get wardrobeClassicFlowerCrown => 'Flower crown';
+
+  @override
+  String get wardrobeClassicPartyHat => 'Party hat';
+
+  @override
+  String get wardrobeClassicSunHat => 'Sun hat';
+
+  @override
+  String get wardrobeClassicBow => 'Ribbon bow';
+
+  @override
+  String get wardrobeClassicScarf => 'Knit scarf';
+
+  @override
+  String get wardrobeColorwayMeadow => 'Meadow';
+
+  @override
+  String get wardrobeColorwayBlossom => 'Blossom';
+
+  @override
+  String get wardrobeColorwayAutumn => 'Autumn';
+
+  @override
+  String get wardrobeColorwayNight => 'Night';
+
+  @override
+  String get wardrobePatternDots => 'Polka-dot';
+
+  @override
+  String get wardrobePatternStripes => 'Striped';
+
+  @override
+  String get wardrobePatternPatchwork => 'Patchwork';
+
+  @override
+  String get wardrobePatternPlaid => 'Plaid';
+
+  @override
+  String get wardrobePackKnits => 'Cozy Knits';
+
+  @override
+  String get wardrobePackBlooms => 'Spring Blooms';
+
+  @override
+  String get wardrobePackParty => 'Party Time';
 }
