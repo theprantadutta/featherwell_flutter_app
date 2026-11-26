@@ -790,4 +790,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wardrobeTabCrowns => 'Crowns';
+
+  @override
+  String get soundChipDismiss => 'Dismiss';
 }

@@ -1058,5 +1058,9 @@
   "wardrobeTabCrowns": "Crowns",
   "@wardrobeTabCrowns": {
     "description": "Wardrobe tab for flower crowns and bows."
+  },
+  "soundChipDismiss": "Dismiss",
+  "@soundChipDismiss": {
+    "description": "Accessibility label for closing the Best with sound chip."
   }
 }

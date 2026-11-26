@@ -1407,6 +1407,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Crowns'**
   String get wardrobeTabCrowns;
+
+  /// Accessibility label for closing the Best with sound chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get soundChipDismiss;
 }
 
 class _AppLocalizationsDelegate

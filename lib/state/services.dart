@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/audio/audio_service.dart';
+import '../services/audio/volume_source.dart';
 import '../services/haptics/haptics_service.dart';
 import 'settings.dart';
 
@@ -28,3 +29,6 @@ final hapticsProvider = Provider<HapticsService>((ref) {
   ref.listen(settingsProvider, (_, next) => haptics.enabled = next.haptics);
   return haptics;
 });
+
+/// The device media volume, for the "Best with sound" chip.
+final volumeSourceProvider = Provider<VolumeSource>((ref) => DeviceVolumeSource());
