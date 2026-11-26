@@ -45,17 +45,24 @@ class _JoinsTheSongBannerState extends State<JoinsTheSongBanner>
       ? JoinsTheSongBanner.reducedTotalMs
       : JoinsTheSongBanner.totalMs;
   late final AnimationController _c = AnimationController(
-      vsync: this, duration: Duration(milliseconds: _total.round()))
-    ..forward().whenComplete(() => widget.onFinished?.call());
+    vsync: this,
+    duration: Duration(milliseconds: _total.round()),
+  )..forward().whenComplete(() => widget.onFinished?.call());
 
-  static const _inY = Track1([Key1(0, -28, MotionCurves.plushBounce), Key1(520, 0)]);
+  static const _inY = Track1([
+    Key1(0, -28, MotionCurves.plushBounce),
+    Key1(520, 0),
+  ]);
   static const _inScale = Track1([
     Key1(0, 0.6, MotionCurves.plushBounce),
     Key1(320, 1.08, MotionCurves.feltOut),
     Key1(520, 1),
   ]);
-  static const _inOpacity =
-      Track1([Key1(0, 0, MotionCurves.feltOut), Key1(160, 1), Key1(520, 1)]);
+  static const _inOpacity = Track1([
+    Key1(0, 0, MotionCurves.feltOut),
+    Key1(160, 1),
+    Key1(520, 1),
+  ]);
   static const _chip = Track1([
     Key1(0, 0),
     Key1(200, 0, MotionCurves.sine),
@@ -64,8 +71,14 @@ class _JoinsTheSongBannerState extends State<JoinsTheSongBanner>
     Key1(680, -4, MotionCurves.plushSettle),
     Key1(820, 0),
   ]);
-  static const _outY = Track1([Key1(0, 0, MotionCurves.feltIn), Key1(280, -14)]);
-  static const _outOpacity = Track1([Key1(0, 1, MotionCurves.feltIn), Key1(280, 0)]);
+  static const _outY = Track1([
+    Key1(0, 0, MotionCurves.feltIn),
+    Key1(280, -14),
+  ]);
+  static const _outOpacity = Track1([
+    Key1(0, 1, MotionCurves.feltIn),
+    Key1(280, 0),
+  ]);
 
   @override
   void dispose() {
@@ -85,8 +98,8 @@ class _JoinsTheSongBannerState extends State<JoinsTheSongBanner>
           opacity = ms < f
               ? ms / f
               : ms > _total - f
-                  ? (_total - ms) / f
-                  : 1;
+              ? (_total - ms) / f
+              : 1;
         } else {
           final outStart = JoinsTheSongBanner.inMs + JoinsTheSongBanner.holdMs;
           chip = _chip.at(ms);
@@ -103,7 +116,10 @@ class _JoinsTheSongBannerState extends State<JoinsTheSongBanner>
           opacity: opacity.clamp(0.0, 1.0),
           child: Transform.translate(
             offset: Offset(0, y),
-            child: Transform.scale(scale: scale, child: _content(context, chip)),
+            child: Transform.scale(
+              scale: scale,
+              child: _content(context, chip),
+            ),
           ),
         );
       },
@@ -118,55 +134,95 @@ class _JoinsTheSongBannerState extends State<JoinsTheSongBanner>
       liveRegion: true,
       label: '${widget.title}. ${widget.subtitle}',
       child: ExcludeSemantics(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: c.primary,
-              borderRadius: BorderRadius.circular(ribbonRadius),
-              boxShadow: Elevations.e2.shadows(c.primaryEdge, c.shadow),
-            ),
-            child: CustomPaint(
-              foregroundPainter: StitchBorderPainter(
-                color: c.stitchOnColor.withValues(alpha: StitchSpec.onColorOpacity),
-                outerRadius: ribbonRadius,
-                inset: 5,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 12, 24, 14),
-                child: Text(
-                  widget.title,
-                  style: TypeTokens.title.style(c.onPrimary).copyWith(
-                      fontWeight: FontWeight.w700, fontSize: 30, height: 1),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width - 32,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: c.primary,
+                  borderRadius: BorderRadius.circular(ribbonRadius),
+                  boxShadow: Elevations.e2.shadows(c.primaryEdge, c.shadow),
+                ),
+                child: CustomPaint(
+                  foregroundPainter: StitchBorderPainter(
+                    color: c.stitchOnColor.withValues(
+                      alpha: StitchSpec.onColorOpacity,
+                    ),
+                    outerRadius: ribbonRadius,
+                    inset: 5,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 14),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        widget.title,
+                        maxLines: 1,
+                        style: TypeTokens.title
+                            .style(c.onPrimary)
+                            .copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 30,
+                              height: 1,
+                            ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.fromLTRB(5, 5, 16, 5),
-            decoration: BoxDecoration(
-              color: c.surfaceRaised,
-              borderRadius: BorderRadius.circular(Radii.pill),
-              boxShadow: Elevations.e1.shadows(c.surfaceEdge, c.shadow),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Transform.rotate(
-                angle: chipDeg * 3.141592653589793 / 180,
-                child: Container(
-                  width: 30,
-                  height: 30,
-                  decoration:
-                      BoxDecoration(color: widget.chipColor, shape: BoxShape.circle),
-                  child: Center(
-                      child: SvgIcon(widget.chipIcon, size: 18, color: Colors.white)),
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.fromLTRB(5, 5, 16, 5),
+                decoration: BoxDecoration(
+                  color: c.surfaceRaised,
+                  borderRadius: BorderRadius.circular(Radii.pill),
+                  boxShadow: Elevations.e1.shadows(c.surfaceEdge, c.shadow),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Transform.rotate(
+                      angle: chipDeg * 3.141592653589793 / 180,
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: widget.chipColor,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: SvgIcon(
+                            widget.chipIcon,
+                            size: 18,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          widget.subtitle,
+                          maxLines: 1,
+                          style: text.body.copyWith(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Text(widget.subtitle,
-                  style: text.body.copyWith(fontWeight: FontWeight.w900, fontSize: 16)),
-            ]),
+            ],
           ),
-        ]),
+        ),
       ),
     );
   }
