@@ -197,6 +197,13 @@ final class BoardPainter extends CustomPainter {
     canvas.drawRRect(rect.shift(Offset(0, 2 * s)),
         Paint()..color = pillInk.withValues(alpha: 0.25));
     canvas.drawRRect(rect, Paint()..color = pillFill);
+    canvas.drawRRect(
+      rect.deflate(2.2 * s),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2 * s
+        ..color = pillInk.withValues(alpha: 0.45),
+    );
     final key = (g.capacity, (s * 100).round());
     final text = _pillText.putIfAbsent(key, () => TextPainter(
           text: TextSpan(

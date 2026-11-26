@@ -28,6 +28,7 @@ import '../../felt/instrument_tray.dart';
 import '../../felt/joins_the_song_banner.dart';
 import '../../felt/pills.dart';
 import '../../motion/motion_spec.dart';
+import '../../motion/ui_clip.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import 'frame_stats.dart';
@@ -337,7 +338,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
     final stars = _session.stars;
     ref.read(progressProvider.notifier).complete(_level.id, stars);
     final spec = ref.read(motionSpecProvider).value!;
-    await showFeltModal<void>(
+    final choice = await showFeltModal<String>(
       context,
       reduceMotion: _reduceMotion,
       builder: (sheetContext) => LevelCompleteSheet(
@@ -352,16 +353,19 @@ class _GameScreenState extends ConsumerState<GameScreen>
         autoNextAfter: kAutopilot && kAutopilotChain
             ? const Duration(milliseconds: 3200)
             : null,
-        onNext: () {
-          Navigator.of(sheetContext).pop();
-          _loadLevel(ref.read(progressProvider).currentLevel);
-        },
-        onReplay: () {
-          Navigator.of(sheetContext).pop();
-          _restart();
-        },
+        onNext: () => Navigator.of(sheetContext).pop('next'),
+        onReplay: () => Navigator.of(sheetContext).pop('replay'),
       ),
     );
+    // Swap the board only after the card's modal-out finishes, never under it.
+    final outMs = _reduceMotion ? 160 : uiClipDurationMs(spec, 'modal-out');
+    await Future<void>.delayed(Duration(milliseconds: outMs.round() + 20));
+    if (!mounted) return;
+    if (choice == 'next') {
+      _loadLevel(ref.read(progressProvider).currentLevel);
+    } else if (choice == 'replay') {
+      _restart();
+    }
   }
 
   Future<void> _pause() async {
