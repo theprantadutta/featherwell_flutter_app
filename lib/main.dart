@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +17,7 @@ import 'ui/theme/licenses.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   registerFontLicenses();
   await dotenv.load(fileName: '.env', isOptional: true);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -26,6 +30,20 @@ Future<void> main() async {
           store.snapshot.levels.isEmpty ? Routes.play : Routes.home,
     ),
   ));
+}
+
+/// Transparent edge-to-edge bars whose icons follow the theme.
+SystemUiOverlayStyle systemBarsFor(Brightness theme) {
+  final icons = theme == Brightness.dark ? Brightness.light : Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    systemNavigationBarColor: const Color(0x00000000),
+    systemNavigationBarDividerColor: const Color(0x00000000),
+    systemNavigationBarContrastEnforced: false,
+    statusBarIconBrightness: icons,
+    statusBarBrightness: theme,
+    systemNavigationBarIconBrightness: icons,
+  );
 }
 
 /// Saved progress on device; an in-memory store keeps the game playable if
@@ -72,6 +90,10 @@ class _FeatherwellAppState extends ConsumerState<FeatherwellApp> {
         ThemeChoice.system => ThemeMode.system,
       },
       routerConfig: _router,
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: systemBarsFor(Theme.of(context).brightness),
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }
