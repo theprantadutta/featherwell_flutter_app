@@ -1,0 +1,25 @@
+# flutter_launcher_icons (verified against v0.14.4). Run:  dart run flutter_launcher_icons -f flutter_launcher_icons.yaml
+flutter_launcher_icons:
+  android: true                     # replaces the default ic_launcher
+  ios: true
+  image_path: "assets/icon/app_icon.png"          # 1024, opaque, cream background
+  min_sdk_android: 21
+
+  # Android 8+ adaptive icon. The foreground is already padded to the 66 dp safe zone,
+  # so the default 16% inset is turned off.
+  adaptive_icon_background: "#FFF2D6"
+  adaptive_icon_foreground: "assets/icon/adaptive_foreground.png"
+  adaptive_icon_foreground_inset: 0
+  adaptive_icon_monochrome: "assets/icon/adaptive_monochrome.png"   # Android 13 themed icons
+
+  # iOS
+  remove_alpha_ios: true
+  background_color_ios: "#FFF2D6"
+  image_path_ios_dark_transparent: "assets/icon/ios_dark.png"       # iOS 18 dark appearance
+  image_path_ios_tinted_grayscale: "assets/icon/ios_tinted.png"     # iOS 18 tinted appearance
+
+  web:
+    generate: true
+    image_path: "assets/icon/web_icon.png"
+    background_color: "#FFF2D6"
+    theme_color: "#2E8FE6"
