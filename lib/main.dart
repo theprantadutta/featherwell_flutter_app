@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,9 +26,11 @@ import 'ui/routing/router.dart';
 import 'ui/routing/screen_names.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/theme/licenses.dart';
+import 'ui/splash/featherwell_splash.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  // The native splash stays up through startup; FeatherwellSplash takes over on the first frame.
+  FlutterNativeSplash.preserve(widgetsBinding: WidgetsFlutterBinding.ensureInitialized());
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   // Portrait only: the tree and the map are tall layouts (iPad multitasking may still rotate).
   unawaited(SystemChrome.setPreferredOrientations(
@@ -51,6 +54,7 @@ Future<void> main() async {
       adsProvider.overrideWith(createGoogleAds),
     ],
     child: FeatherwellApp(
+      splash: true,
       // First run goes straight into level 1; returning players land on Home.
       initialLocation:
           store.snapshot.levels.isEmpty ? Routes.play : Routes.home,
@@ -90,9 +94,12 @@ const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
 ];
 
 class FeatherwellApp extends ConsumerStatefulWidget {
-  const FeatherwellApp({super.key, this.initialLocation = Routes.play});
+  const FeatherwellApp({super.key, this.initialLocation = Routes.play, this.splash = false});
 
   final String initialLocation;
+
+  /// Shows the brand splash over the first screen (only from main()).
+  final bool splash;
 
   @override
   ConsumerState<FeatherwellApp> createState() => _FeatherwellAppState();
@@ -101,6 +108,7 @@ class FeatherwellApp extends ConsumerStatefulWidget {
 class _FeatherwellAppState extends ConsumerState<FeatherwellApp> {
   late final _router = buildRouter(initialLocation: widget.initialLocation);
   String? _screen;
+  late bool _splash = widget.splash;
 
   @override
   void initState() {
@@ -170,7 +178,20 @@ class _FeatherwellAppState extends ConsumerState<FeatherwellApp> {
       routerConfig: _router,
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: systemBarsFor(Theme.of(context).brightness),
-        child: child ?? const SizedBox.shrink(),
+        child: Stack(
+          children: [
+            Positioned.fill(child: child ?? const SizedBox.shrink()),
+            if (_splash)
+              Positioned.fill(
+                child: FeatherwellSplash(
+                  // The first screen builds underneath while the level data loads.
+                  ready: ref.read(levelCatalogProvider.future),
+                  reduceMotion: ref.read(settingsProvider).reduceMotion,
+                  onDone: () => setState(() => _splash = false),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
