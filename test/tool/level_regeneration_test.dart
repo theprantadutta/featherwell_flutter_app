@@ -20,10 +20,21 @@ void main() {
       () async {
     final committed =
         decodeLevelSet(File('assets/levels/campaign.bin').readAsBytesSync());
-    final regenerated = await generateCampaign(lastId: 17, workers: 2);
+    final regenerated =
+        await generateCampaign(lastId: 17, workers: 2, useCache: false);
     expect(regenerated.levels.length, 17);
     expect(encodeLevelSet(regenerated), encodeLevelSet(_prefix(committed, 17)));
     expect(committed.seed, defaultCampaignSeed);
     expect(committed.levelSetVersion, levelSetVersion);
+  }, timeout: const Timeout(Duration(minutes: 10)));
+
+  test('the committed daily pool regenerates byte-for-byte (first 4)',
+      () async {
+    final committed =
+        decodeLevelSet(File('assets/levels/daily.bin').readAsBytesSync());
+    final regenerated = await generateDaily(count: 4, workers: 4, useCache: false);
+    expect(encodeLevelSet(regenerated), encodeLevelSet(_prefix(committed, 4)));
+    expect(committed.seed, defaultDailySeed);
+    expect(committed.levels.length, defaultDailyCount);
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

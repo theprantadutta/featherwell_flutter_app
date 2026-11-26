@@ -58,3 +58,9 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 - Profile builds hide Flutter's debug errors: check overflow and assertions with a debug run (`flutter run --debug`) or the e2e widget tests in `test/ui/screens/`, which hook `FlutterError.onError`.
 - Widget tests render text in the wide test font, so they over-report overflow; fix by making text scale down (FittedBox/Flexible), which also protects long translations.
 - Build from a clean worktree when other work is in progress, and copy in the gitignored Firebase files and `.env`.
+
+## Levels
+- Campaign (150) and Daily Song pool (400) are bundled in `assets/levels/*.bin` (level set v1). Levels 1–15 are hand-tuned in `lib/data/levels/onboarding_levels.dart`; 16–150 and the dailies are generated.
+- Regenerate: `dart run tool/generate_levels.dart [--only campaign|daily] [--workers 3]` (resumable via `tool/.cache/levels`; bump `generatorRevision` when generation logic changes). Verify from scratch: `--verify`. Validate: `dart run tool/validate_levels.dart`. Curve: `dart run tool/curve_report.dart` → `docs/curve.md`.
+- Keep workers low (3–4): each worker holds solver searches; the machine is shared with other sessions. After a killed run, stop orphaned `generate_levels.dart` processes.
+- Changing the schedule, scoring or seeds changes levels: bump `levelSetVersion` once the game has shipped.
