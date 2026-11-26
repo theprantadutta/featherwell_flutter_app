@@ -38,4 +38,22 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(done, isTrue);
   });
+
+  testWidgets('a typed ready future that fails still lets the splash leave', (tester) async {
+    var done = false;
+    final failing = Future<int>.delayed(
+        const Duration(milliseconds: 100), () => throw StateError('no levels'));
+    await _pump(tester, failing, () => done = true);
+    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(done, isTrue);
+  });
+
+  testWidgets('a typed ready future that hangs times out after 4 s', (tester) async {
+    var done = false;
+    await _pump(tester, Completer<int>().future, () => done = true);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(done, isTrue);
+  });
 }

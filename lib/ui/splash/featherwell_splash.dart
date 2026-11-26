@@ -94,8 +94,17 @@ class _FeatherwellSplashState extends State<FeatherwellSplash>
   }
 
   Future<void> _run() async {
+    // A real Future<void>: [ready] may be a typed future, and the splash must
+    // leave even if it fails or never completes.
+    final ready = () async {
+      try {
+        await widget.ready;
+      } on Object {
+        // The first screen shows its own error or fallback.
+      }
+    }();
     await Future.wait<void>([
-      widget.ready.timeout(const Duration(seconds: 4), onTimeout: () {}),
+      ready.timeout(const Duration(seconds: 4), onTimeout: () {}),
       Future<void>.delayed(const Duration(milliseconds: 900)),
     ]);
     if (!mounted) return;
