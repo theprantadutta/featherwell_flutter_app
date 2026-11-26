@@ -53,6 +53,8 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 
 ## Analytics
 - Firebase Analytics + Crashlytics behind `AnalyticsService`. `level_abandon` on backgrounding; `level_open_no_move` for zero-move exits.
+- Every event and the GA4 custom definitions: `docs/analytics.md`. Check new names with `EventNames.problem` (Firebase silently reserves some, e.g. `app_update`, `error`). Autopilot builds send nothing.
+- Crashlytics collects in profile/release only. Release builds use `--obfuscate --split-debug-info=build/symbols`, then `firebase crashlytics:symbols:upload` (see docs/analytics.md).
 
 ## Devices
 - Galaxy A24 and Galaxy Tab A9 are attached via adb for testing and profiling.
