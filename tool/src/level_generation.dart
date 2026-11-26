@@ -21,8 +21,8 @@ const defaultDailyCount = 400;
 /// Fixed, so each level's choice depends only on earlier levels.
 const campaignPeak = 42.0;
 
-/// Daily Songs sit a little below the campaign peak.
-const dailyTarget = 36.0;
+/// Daily Songs aim for a mean of about 30 (the owner's 28-32 band).
+const dailyTarget = 30.0;
 
 const campaignCandidates = 10;
 const dailyCandidates = 6;
@@ -51,7 +51,7 @@ Future<List<R>> runPool<J, R>(
 }
 
 /// Bump whenever generation logic changes, so stale cached pools are ignored.
-const generatorRevision = 1;
+const generatorRevision = 2;
 
 /// Finished slot pools are cached (gitignored) so an interrupted run resumes
 /// where it stopped. Pools keep exact scores, so cached and fresh runs pick

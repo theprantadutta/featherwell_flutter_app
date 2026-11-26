@@ -117,4 +117,25 @@ void main() {
     expect(problems, contains(contains('not below the campaign peak')));
     expect(problems, contains(contains('expected >= 400')));
   });
+
+  test('sleepers or eggs in a daily are caught', () {
+    final campaign = LevelSet(
+      levelSetVersion: 1,
+      kind: LevelSetKind.campaign,
+      seed: 1,
+      levels: [_level(1, _ok, difficulty: 40)],
+    );
+    final daily = LevelSet(
+      levelSetVersion: 1,
+      kind: LevelSetKind.daily,
+      seed: 2,
+      levels: [
+        _level(0, ['4:r r R', '4:b b b r', '4:b'], biome: Biome.meadow),
+        _level(1, ['4:r r', '4:b b b r', '4:b er'], biome: Biome.meadow),
+      ],
+    );
+    final problems = validateDaily(daily, campaign, resolve: false);
+    expect(problems, contains(contains('daily 0: dailies use core rules')));
+    expect(problems, contains(contains('daily 1: dailies use core rules')));
+  });
 }

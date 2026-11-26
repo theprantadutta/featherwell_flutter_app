@@ -100,40 +100,24 @@ SlotSpec campaignSlot(int id) {
   );
 }
 
-/// Daily Song slots: a rotating mix of every biome and mechanic, a little below
-/// the campaign peak. Independent of the campaign (its own seed and ids).
+/// Daily Song slots: core rules + thin twigs only (sleepers and eggs would spoil
+/// the campaign's reveals for early players). Difficulty comes from spare space
+/// and scatter. Biomes rotate for look and music. Independent of the campaign.
 List<SlotSpec> dailySlots(int count) => [
       for (var i = 0; i < count; i++) dailySlot(i),
     ];
 
-SlotSpec dailySlot(int index) {
-  final biome = Biome.values[index % 3];
-  return switch (biome) {
-    Biome.meadow => SlotSpec(
-        id: index,
-        biome: biome,
-        species: _all,
-        capacities: index.isEven
-            ? const [4, 4, 4, 4, 4, 4, 4, 3]
-            : const [4, 4, 4, 4, 4, 4, 3, 2],
-        maxTrapRate: 0.25,
-      ),
-    Biome.blossom => SlotSpec(
-        id: index,
-        biome: biome,
-        species: _all,
-        capacities: const [4, 4, 4, 4, 4, 4, 4, 3],
-        sleepers: 2,
-        maxTrapRate: 0.25,
-      ),
-    Biome.autumn => SlotSpec(
-        id: index,
-        biome: biome,
-        species: _all,
-        capacities: const [4, 4, 4, 4, 4, 4, 4, 3],
-        eggs: 2,
-        sleepers: index % 6 == 2 ? 1 : 0,
-        maxTrapRate: 0.25,
-      ),
-  };
-}
+const _dailyShapes = <List<int>>[
+  [4, 4, 4, 4, 4, 4, 4, 3],
+  [4, 4, 4, 4, 4, 4, 3, 2],
+  [4, 4, 4, 4, 4, 4, 4, 2],
+  [4, 4, 4, 4, 4, 4, 3, 3],
+];
+
+SlotSpec dailySlot(int index) => SlotSpec(
+      id: index,
+      biome: Biome.values[index % 3],
+      species: _all,
+      capacities: _dailyShapes[(index ~/ 3) % _dailyShapes.length],
+      maxTrapRate: 0.25,
+    );

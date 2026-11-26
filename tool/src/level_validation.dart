@@ -10,6 +10,8 @@ import 'package:featherwell_flutter_app/engine/solver/state_key.dart';
 const maxBranchesV1 = 8;
 const campaignLength = 150;
 const dailyMinimum = 400;
+const dailyMeanMin = 28.0;
+const dailyMeanMax = 32.0;
 
 Biome expectedBiome(int id) =>
     id <= 30 ? Biome.meadow : (id <= 80 ? Biome.blossom : Biome.autumn);
@@ -100,6 +102,9 @@ List<String> validateDaily(LevelSet daily, LevelSet campaign, {bool resolve = tr
       if (l.id > campaign.levels.length - 30) l.difficulty,
   ]);
   for (final l in daily.levels) {
+    if (l.board.hasSleepers || l.board.pieces.any((x) => x is Egg)) {
+      p.add('daily ${l.id}: dailies use core rules and twigs only');
+    }
     if (campaignKeys.contains(canonicalKey(l.board))) {
       p.add('daily ${l.id}: same board as a campaign level');
     }
@@ -111,8 +116,9 @@ List<String> validateDaily(LevelSet daily, LevelSet campaign, {bool resolve = tr
   if (mean >= peak) {
     p.add('daily mean ${mean.toStringAsFixed(1)} is not below the campaign peak ${peak.toStringAsFixed(1)}');
   }
-  if (mean < peak * 0.6) {
-    p.add('daily mean ${mean.toStringAsFixed(1)} is far below the campaign peak ${peak.toStringAsFixed(1)}');
+  if (daily.levels.length >= dailyMinimum &&
+      (mean < dailyMeanMin || mean > dailyMeanMax)) {
+    p.add('daily mean ${mean.toStringAsFixed(1)} is outside $dailyMeanMin-$dailyMeanMax');
   }
   return p;
 }
