@@ -37,6 +37,13 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 - Daily Song: device local date = puzzle ID; rotates biome songs; the collected melody is the player's arrangement (completion order + join bars), replayed as a ~20 s music box.
 - First run: straight into level 1 (first flock in 1–2 moves), one coach hand, no prompts. Push permission after level 5 or the first daily; ATT just before the first possible ad.
 
+## Made for kids
+- The game is directed at children (COPPA, Google Play Families, Apple Kids Category). No personal data, no custom usernames, no social features, no ad identifiers.
+- A parental gate (`lib/ui/common/parental_gate.dart`) guards every outside link, email, purchase, Restore and Delete my data.
+- Ads (later): AdMob child-directed treatment, non-personalized only, families-certified networks only.
+- Legal pages: https://legal.pranta.dev/featherwell/privacy, /terms, /refund (source: `G:\Personal\MyProjects\privacy-project`, Projects/featherwell; written for Featherwell, never copied from another app). Contact: prantadutta1997@gmail.com.
+- Data deletion: Settings → Delete my data (local erase + `DELETE /api/v1/users/me` once the backend exists), a Google Form on the Play listing, or email.
+
 ## Monetization
 - Rewarded (player-initiated): hint, extra branch, double feathers. Interstitials only after level complete, never before level 15, never on restart/resume, capped with a cooldown. No banners.
 - IAP: `remove_ads` $1.99, `pack_knits` / `pack_blooms` / `pack_party` $0.99, `supporter_bundle` $2.99 (all of them). Regional price tiers. Restore covers bundle contents.
