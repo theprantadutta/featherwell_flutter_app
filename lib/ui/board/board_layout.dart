@@ -15,7 +15,10 @@ abstract final class TreeMetrics {
   static const slotGap = 40.0;
   static const branchLength = 177.0;
   static const canopy = 110.0;
-  static const trunkBase = 90.0;
+  static const trunkBase = 110.0;
+
+  /// The reserved spot for the extra-branch helper twig (left, below row 3).
+  static const helperRow = 4;
   static const perchLineInPiece = 30.0;
   static const birdUnitScale = 0.4;
   static const slotHitWidth = 40.0;
@@ -47,7 +50,8 @@ final class BranchGeometry {
   final List<Offset> slots;
   final Rect hitRect;
 
-  bool get isLeft => side == BranchSide.left;
+  bool get isLeft => side != BranchSide.right;
+  bool get isHelper => side == BranchSide.helper;
 
   /// Birds face the trunk.
   bool get birdsFaceLeft => !isLeft;
@@ -63,7 +67,7 @@ final class BoardLayout {
   factory BoardLayout.of(Board board, Size area) {
     var maxRow = 3;
     for (final b in board.branches) {
-      if (b.row > maxRow) maxRow = b.row;
+      if (b.side != BranchSide.helper && b.row > maxRow) maxRow = b.row;
     }
     final lastPerch = TreeMetrics.rightOffset + maxRow * TreeMetrics.rowGap;
     final height = TreeMetrics.canopy + lastPerch + TreeMetrics.trunkBase;
@@ -81,12 +85,14 @@ final class BoardLayout {
   }
 
   static BranchGeometry _branch(int index, Branch branch) {
+    final helper = branch.side == BranchSide.helper;
     final left = branch.side != BranchSide.right;
+    final row = helper ? TreeMetrics.helperRow : branch.row;
     final y = TreeMetrics.canopy +
-        branch.row * TreeMetrics.rowGap +
+        row * TreeMetrics.rowGap +
         (left ? 0 : TreeMetrics.rightOffset);
     final dir = left ? -1.0 : 1.0;
-    final length = branch.isTwig
+    final length = branch.isTwig || helper
         ? TreeMetrics.twigLength(branch.capacity)
         : TreeMetrics.branchLength;
     final slots = [

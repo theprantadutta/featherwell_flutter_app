@@ -16,6 +16,7 @@ import '../theme/tokens.dart';
 abstract final class Routes {
   static const home = '/';
   static const play = '/play';
+  static String playLevel(int id) => '/play?level=$id';
   static const daily = '/daily';
   static const dailyPlay = '/daily/play';
   static const birdbook = '/birdbook';
@@ -37,7 +38,10 @@ GoRouter buildRouter({required String initialLocation}) => GoRouter(
         ),
         GoRoute(
           path: Routes.play,
-          pageBuilder: (c, s) => feltPage(s, const GameScreen()),
+          pageBuilder: (c, s) => feltPage(
+            s,
+            GameScreen(levelId: int.tryParse(s.uri.queryParameters['level'] ?? '')),
+          ),
         ),
         GoRoute(
           path: Routes.daily,

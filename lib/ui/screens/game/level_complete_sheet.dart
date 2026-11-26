@@ -6,6 +6,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../felt/felt_button.dart';
 import '../../felt/felt_modal.dart';
 import '../../felt/felt_star.dart';
+import '../../felt/svg_icon.dart';
 import '../../motion/motion_spec.dart';
 import '../../motion/ui_clip.dart';
 import '../../theme/app_theme.dart';
@@ -25,7 +26,21 @@ class LevelCompleteSheet extends StatefulWidget {
     this.onStarThree,
     this.reduceMotion = false,
     this.autoNextAfter,
+    this.feathers = 0,
+    this.giftFeathers = 0,
+    this.title,
+    this.onHome,
   });
+
+  /// Feathers earned this clear, counted up during the sequence.
+  final int feathers;
+
+  /// A one-time gift shown on its own line (the level-5 starter gift).
+  final int giftFeathers;
+
+  /// Overrides "Level N complete!" (e.g. for the Daily Song).
+  final String? title;
+  final VoidCallback? onHome;
 
   final MotionSpec spec;
   final int levelNumber;
@@ -120,8 +135,18 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text(l10n.levelComplete(widget.levelNumber),
+                Text(widget.title ?? l10n.levelComplete(widget.levelNumber),
                     style: text.title, textAlign: TextAlign.center),
+                if (widget.feathers > 0) ...[
+                  const SizedBox(height: 8),
+                  _featherLine(context, t, widget.feathers),
+                ],
+                if (widget.giftFeathers > 0 && t >= 2100)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(l10n.starterGift(widget.giftFeathers),
+                        style: text.bodyS.copyWith(color: colors.feather)),
+                  ),
                 const SizedBox(height: 6),
                 Text(l10n.movesUsed(widget.moves), style: text.bodyS),
                 Text(l10n.threeStarTarget(widget.threeStarMoves),
@@ -129,6 +154,15 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
                 const SizedBox(height: 18),
                 Row(
                   children: [
+                    if (widget.onHome != null) ...[
+                      FeltIconButton(
+                        icon: 'home',
+                        semanticLabel: l10n.home,
+                        onPressed: nextEnabled ? widget.onHome : null,
+                        reduceMotion: widget.reduceMotion,
+                      ),
+                      const SizedBox(width: 12),
+                    ],
                     Expanded(
                       child: FeltButton(
                         label: l10n.replay,
@@ -158,6 +192,22 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
           },
         ),
       ),
+    );
+  }
+
+  /// Spec counter-tick: counts up from 1250 ms, a step every 40 ms, max 900 ms.
+  Widget _featherLine(BuildContext context, double t, int total) {
+    final colors = FeltColors.of(context);
+    final text = FeltTextStyles.of(context);
+    final k = widget.reduceMotion ? 1.0 : ((t - 1250) / 900).clamp(0.0, 1.0);
+    final shown = (total * k).round();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SvgIcon('feather', size: 24, color: colors.feather),
+        const SizedBox(width: 6),
+        Text('+$shown', style: text.number.copyWith(color: colors.ink)),
+      ],
     );
   }
 

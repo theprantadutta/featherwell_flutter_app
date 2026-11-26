@@ -2,22 +2,33 @@ import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../engine/model/level.dart';
+import '../../../engine/model/piece.dart';
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../services/audio/audio_service.dart';
 import '../../../state/autopilot.dart';
 import '../../../state/debug_levels.dart';
 import '../../../state/game/game_session.dart';
+import '../../../data/levels/level_repository.dart';
+import '../../../state/daily.dart';
+import '../../../state/economy.dart';
 import '../../../state/game/hints.dart';
+import '../../../state/rules/feathers.dart';
+import '../../../state/rules/hints.dart';
+import '../../../state/store.dart';
 import '../../../state/level_catalog.dart';
 import '../../../state/progress.dart';
 import '../../../state/rules/stars.dart';
 import '../../../state/services.dart';
 import '../../../state/settings.dart';
+import '../../../data/cosmetics/catalog.dart';
 import '../../asset_providers.dart';
+import '../../birds/accessories.dart';
+import '../../birds/bird_painter.dart';
 import '../../board/ambient_particles.dart';
 import '../../board/board_layout.dart';
 import '../../board/board_painter.dart';
@@ -28,6 +39,9 @@ import '../../felt/felt_modal.dart';
 import '../../felt/instrument_tray.dart';
 import '../../felt/joins_the_song_banner.dart';
 import '../../felt/pills.dart';
+import '../../felt/stitch_border.dart';
+import '../../felt/svg_icon.dart';
+import '../../routing/router.dart';
 import '../../motion/motion_spec.dart';
 import '../../motion/ui_clip.dart';
 import '../../theme/app_theme.dart';
@@ -41,7 +55,10 @@ const gameHudHeight = 76.0;
 const gameBottomHeight = 92.0;
 
 class GameScreen extends ConsumerStatefulWidget {
-  const GameScreen({super.key, this.daily = false});
+  const GameScreen({super.key, this.daily = false, this.levelId});
+
+  /// Replays a specific campaign level (from the map) instead of the current one.
+  final int? levelId;
 
   /// Plays today's Daily Song instead of the campaign level.
   final bool daily;
@@ -164,8 +181,111 @@ class _GameScreenState extends ConsumerState<GameScreen>
     _audio?.sfx.play('invalid');
   }
 
+  final List<(Species, int)> _arrangement = [];
+  final _clock = Stopwatch();
+
+  /// Birdbook discovery: a species counts once it appears on a board.
+  void _onLevelShown() {
+    _arrangement.clear();
+    _clock
+      ..reset()
+      ..start();
+    ref
+        .read(birdbookProvider.notifier)
+        .discover(_level.board.pieces.map((p) => p.species));
+    _coachBranch = null;
+    _coachTimer?.cancel();
+    final progress = ref.read(progressProvider);
+    if (!widget.daily && _level.id == 1 && !progress.completed(1) && !kAutopilot) {
+      unawaited(_coachFirstMove());
+    }
+    if (!widget.daily && !kAutopilot) unawaited(_maybeIntro());
+  }
+
+  int? _coachBranch;
+  Timer? _coachTimer;
+
+  /// First run: a pulsing ring on the bird to tap, then (after 5 s of
+  /// hesitation) on the branch to drop it on. Never text over the board.
+  Future<void> _coachFirstMove() async {
+    final hint = await findHint(_session.board);
+    if (!mounted || hint is! HintResolved || _session.moves > 0) return;
+    setState(() => _coachBranch = hint.move.from);
+  }
+
+  void _coachAfterTap() {
+    _coachTimer?.cancel();
+    if (_level.id != 1 || ref.read(progressProvider).completed(1)) return;
+    if (_session.moves > 0 && _session.selected == null) {
+      setState(() => _coachBranch = null);
+      return;
+    }
+    final selected = _session.selected;
+    setState(() => _coachBranch = null);
+    if (selected == null) return;
+    _coachTimer = Timer(const Duration(seconds: 5), () async {
+      final hint = await findHint(_session.board);
+      if (!mounted || hint is! HintResolved || _session.selected != selected) return;
+      setState(() => _coachBranch = hint.move.to);
+    });
+  }
+
+  /// First time a mechanic appears: a short intro card (12a-c), once ever.
+  Future<void> _maybeIntro() async {
+    final board = _level.board;
+    final (key, title, body, icon) = board.branches.any((b) => b.isTwig) &&
+            !board.hasSleepers &&
+            !board.pieces.any((p) => p is Egg)
+        ? ('intro:twigs', 'twigs', 'twigs', 'twig')
+        : board.pieces.any((p) => p is Egg)
+            ? ('intro:eggs', 'eggs', 'eggs', 'egg')
+            : board.hasSleepers
+                ? ('intro:sleepy', 'sleepy', 'sleepy', 'sleep')
+                : ('', '', '', '');
+    if (key.isEmpty || ref.read(giftsProvider).contains(key)) return;
+    ref.read(giftsProvider.notifier).claim(key, 0);
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final (t, b) = switch (title) {
+      'twigs' => (l10n.introTwigsTitle, l10n.introTwigsBody),
+      'eggs' => (l10n.introEggsTitle, l10n.introEggsBody),
+      _ => (l10n.introSleepyTitle, l10n.introSleepyBody),
+    };
+    await showFeltModal<void>(
+      context,
+      reduceMotion: _reduceMotion,
+      builder: (c) {
+        final text = FeltTextStyles.of(c);
+        final colors = FeltColors.of(c);
+        return FeltModalSheet(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.introNew.toUpperCase(),
+                  style: text.overline.copyWith(color: colors.inkMuted)),
+              const SizedBox(height: 10),
+              SvgIcon(icon, size: 56, color: colors.secondary),
+              const SizedBox(height: 10),
+              Text(t, style: text.title, textAlign: TextAlign.center),
+              const SizedBox(height: 8),
+              Text(b, style: text.body, textAlign: TextAlign.center),
+              const SizedBox(height: 18),
+              FeltButton(
+                label: l10n.introGotIt,
+                expand: true,
+                onPressed: () => Navigator.of(c).pop(),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   void onFlockTakeoff(Species species, int branch) {
+    _arrangement.add((species, _audio?.clock.bar ?? _arrangement.length));
     ref.read(hapticsProvider).flock();
     _audio?.sfx.play('flyoff_whoosh');
     _audio?.music.join(species.name);
@@ -231,14 +351,17 @@ class _GameScreenState extends ConsumerState<GameScreen>
           :final woke, :final hatched):
         scene.move(from, to, count,
             completed: completed, woke: woke, hatched: hatched);
-        if (_session.isStuck) _showStuck();
+        _afterMove();
       case Ignored():
         break;
     }
+    if (_coachBranch != null || _coachTimer != null) _coachAfterTap();
   }
 
   void _undo() {
     if (!_session.undo()) return;
+    _checkSerial++;
+    _solvableAt.removeWhere((k, _) => k > _session.moves);
     _scene?.resync(_session.board);
     _resyncSong();
     setState(() {});
@@ -257,6 +380,12 @@ class _GameScreenState extends ConsumerState<GameScreen>
   }
 
   void _restart() {
+    _checkSerial++;
+    _solvableAt.clear();
+    _arrangement.clear();
+    _clock
+      ..reset()
+      ..start();
     _session = GameSession(_level);
     _scene?.resync(_session.board);
     _completing = false;
@@ -268,6 +397,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
   void _loadLevel(LevelDef level) {
     final biomeChanged = level.biome != _levelOrNull?.biome;
     _levelOrNull = level;
+    _onLevelShown();
     final audio = _audio;
     if (biomeChanged && audio != null) {
       unawaited(audio.music.start(level.biome.name).then((_) {
@@ -285,55 +415,190 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   Future<void> _hint() async {
     if (_hintBusy || _completing) return;
+    final l10n = AppLocalizations.of(context);
+    final today = dailyPuzzleId(DateTime.now());
+    final allowance = ref.read(hintAllowanceProvider.notifier);
+    final used = allowance.usedOn(today);
+    final onboarding = !widget.daily && _level.id <= HintRules.freeThroughLevel;
+    final free = onboarding || freeHintsLeft(usedToday: used, removeAds: false) > 0;
+    // Past the free allowance a hint costs a rewarded ad (Phase 8); with no ad
+    // available, the no-fill rule gives up to 3 more a day on the house.
+    final onUs = !free && used < HintRules.freePerDay + HintRules.noFillExtraPerDay;
+    if (!free && !onUs) {
+      _toast(l10n.noFreeHints);
+      return;
+    }
     _hintBusy = true;
     final outcome = await findHint(_session.board);
     _hintBusy = false;
-    if (!mounted) return;
-    if (outcome is HintResolved) {
-      if (_level.id > 15) _session.recordHint();
-      _scene
-        ?..hintFrom = outcome.move.from
-        ..hintTo = outcome.move.to
-        ..ghostBranches = {outcome.move.to};
-      setState(() {});
-    }
+    if (!mounted || outcome is! HintResolved) return;
+    if (!onboarding) allowance.use(today);
+    if (onUs) _toast(l10n.hintOnUs);
+    if (!onboarding) _session.recordHint();
+    _scene
+      ?..hintFrom = outcome.move.from
+      ..hintTo = outcome.move.to
+      ..ghostBranches = {outcome.move.to};
+    setState(() {});
   }
 
-  Future<void> _showStuck() async {
+  void _toast(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ));
+  }
+
+  /// Solvability by move count along the current line (cleared on undo).
+  final Map<int, bool> _solvableAt = {};
+  int _checkSerial = 0;
+  bool _softSheetOpen = false;
+
+  /// After each move: a hard stuck sheet, or a background check for boards
+  /// that still have moves but can no longer be finished.
+  Future<void> _afterMove() async {
+    if (_session.isComplete) return;
+    if (_session.isStuck) {
+      await _showStuck();
+      return;
+    }
+    final serial = ++_checkSerial;
+    final atMove = _session.moves;
+    final board = _session.board;
+    final ok = await checkSolvable(board);
+    if (!mounted || serial != _checkSerial || ok == null) return;
+    _solvableAt[atMove] = ok;
+    if (!ok && !_completing && !_softSheetOpen) await _showSoftStuck();
+  }
+
+  /// Undoes back to the last state the solver confirmed (or the start).
+  void _rewindToLastGood() {
+    while (_session.canUndo && _solvableAt[_session.moves] != true) {
+      _session.undo();
+    }
+    _solvableAt.removeWhere((k, _) => k > _session.moves);
+    _scene?.resync(_session.board);
+    _resyncSong();
+    setState(() {});
+  }
+
+  /// Offered only if the solver proves the board is finishable with it.
+  Future<bool> _extraBranchHelps() async {
+    if (_session.hasHelperBranch) return false;
+    final ok = await checkSolvable(GameSession.withHelperBranch(_session.board));
+    return ok == true;
+  }
+
+  void _addExtraBranch() {
+    _session.addHelperBranch();
+    _scene?.syncBranchCount(_session.board.length);
+    // Rewarded ad in Phase 8; with no ad available it's on the house.
+    _toast(AppLocalizations.of(context).hintOnUs);
+    setState(() {});
+  }
+
+  Future<void> _showSoftStuck() async {
+    _softSheetOpen = true;
+    final helps = await _extraBranchHelps();
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context);
-    await showFeltModal<void>(
+    final choice = await showFeltModal<String>(
       context,
       reduceMotion: _reduceMotion,
-      builder: (context) => FeltModalSheet(
+      barrierDismissible: true,
+      builder: (c) => FeltModalSheet(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l10n.noMovesLeft, style: FeltTextStyles.of(context).title),
-            const SizedBox(height: 6),
-            Text(l10n.stuckBody, style: FeltTextStyles.of(context).body),
+            Text(l10n.softStuckTitle,
+                style: FeltTextStyles.of(c).title, textAlign: TextAlign.center),
             const SizedBox(height: 16),
+            FeltButton(
+              label: l10n.rewindLastGood,
+              expand: true,
+              onPressed: () => Navigator.of(c).pop('rewind'),
+            ),
+            if (helps) ...[
+              const SizedBox(height: 10),
+              FeltButton(
+                label: l10n.extraBranch,
+                variant: FeltButtonVariant.secondary,
+                icon: 'branch-plus',
+                expand: true,
+                onPressed: () => Navigator.of(c).pop('branch'),
+              ),
+            ],
+            const SizedBox(height: 10),
+            FeltButton(
+              label: l10n.keepTrying,
+              variant: FeltButtonVariant.quiet,
+              expand: true,
+              onPressed: () => Navigator.of(c).pop(),
+            ),
+          ],
+        ),
+      ),
+    );
+    _softSheetOpen = false;
+    if (!mounted) return;
+    if (choice == 'rewind') _rewindToLastGood();
+    if (choice == 'branch') _addExtraBranch();
+  }
+
+  Future<void> _showStuck() async {
+    final helps = await _extraBranchHelps();
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final choice = await showFeltModal<String>(
+      context,
+      reduceMotion: _reduceMotion,
+      builder: (c) => FeltModalSheet(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.noMovesLeft, style: FeltTextStyles.of(c).title),
+            const SizedBox(height: 6),
+            Text(l10n.stuckBody, style: FeltTextStyles.of(c).body),
+            const SizedBox(height: 16),
+            if (helps) ...[
+              FeltButton(
+                label: l10n.extraBranch,
+                variant: FeltButtonVariant.secondary,
+                icon: 'branch-plus',
+                expand: true,
+                onPressed: () => Navigator.of(c).pop('branch'),
+              ),
+              const SizedBox(height: 10),
+            ],
             FeltButton(
               label: l10n.undoLastMove,
               expand: true,
-              onPressed: () {
-                Navigator.of(context).pop();
-                _undo();
-              },
+              onPressed: () => Navigator.of(c).pop('undo'),
             ),
             const SizedBox(height: 10),
             FeltButton(
               label: l10n.restartLevel,
               variant: FeltButtonVariant.quiet,
               expand: true,
-              onPressed: () {
-                Navigator.of(context).pop();
-                _restart();
-              },
+              onPressed: () => Navigator.of(c).pop('restart'),
             ),
           ],
         ),
       ),
     );
+    if (!mounted) return;
+    switch (choice) {
+      case 'branch':
+        _addExtraBranch();
+      case 'undo':
+        _undo();
+      case 'restart':
+        _restart();
+    }
   }
 
   Future<void> _complete() async {
@@ -342,10 +607,45 @@ class _GameScreenState extends ConsumerState<GameScreen>
     audio?.music.playFullArrangement();
     audio?.music.playSting();
     final stars = _session.stars;
-    ref
-        .read(progressProvider.notifier)
-        .complete(_level.id, stars, nextId: _catalog!.next(_level.id));
+    var feathers = 0;
+    var gift = 0;
+    if (widget.daily) {
+      feathers = ref.read(dailyProvider.notifier).complete(
+            DailyRecord(
+              puzzleId: dailyPuzzleId(DateTime.now()),
+              moves: _session.moves,
+              durationMs: _clock.elapsedMilliseconds,
+              arrangement: List.of(_arrangement),
+              completedAt: DateTime.now(),
+            ),
+            DateTime.now(),
+          );
+    } else if (!kAutopilot) {
+      final progress = ref.read(progressProvider);
+      feathers = featherPayout(
+        birds: _level.board.pieces.length,
+        stars: stars,
+        firstClear: !progress.completed(_level.id),
+      );
+      ref
+          .read(walletProvider.notifier)
+          .earn(feathers, reason: 'level', source: '${_level.id}');
+      if (_level.id == FeatherRules.starterGiftLevel &&
+          ref.read(giftsProvider.notifier).claim('level5', FeatherRules.starterGift)) {
+        gift = FeatherRules.starterGift;
+      }
+    }
+    if (!widget.daily) {
+      ref.read(progressProvider.notifier).complete(
+            _level.id,
+            stars,
+            nextId: _catalog!.next(_level.id),
+            moves: _session.moves,
+            levelSetVersion: _catalog!.levelSetVersion,
+          );
+    }
     final spec = ref.read(motionSpecProvider).value!;
+    final l10n = AppLocalizations.of(context);
     final choice = await showFeltModal<String>(
       context,
       reduceMotion: _reduceMotion,
@@ -357,19 +657,25 @@ class _GameScreenState extends ConsumerState<GameScreen>
         threeStarMoves:
             threeStarMoves(minMoves: _level.minMoves, levelId: _level.id),
         reduceMotion: _reduceMotion,
+        feathers: feathers,
+        giftFeathers: gift,
+        title: widget.daily ? l10n.dailySongComplete : null,
         onStarThree: () => ref.read(hapticsProvider).levelComplete(),
         autoNextAfter: kAutopilot && kAutopilotChain
             ? const Duration(milliseconds: 3200)
             : null,
         onNext: () => Navigator.of(sheetContext).pop('next'),
         onReplay: () => Navigator.of(sheetContext).pop('replay'),
+        onHome: kAutopilot ? null : () => Navigator.of(sheetContext).pop('home'),
       ),
     );
     // Swap the board only after the card's modal-out finishes, never under it.
     final outMs = _reduceMotion ? 160 : uiClipDurationMs(spec, 'modal-out');
     await Future<void>.delayed(Duration(milliseconds: outMs.round() + 20));
     if (!mounted) return;
-    if (choice == 'next') {
+    if (choice == 'home' || (choice == 'next' && widget.daily)) {
+      context.go(widget.daily ? Routes.daily : Routes.home);
+    } else if (choice == 'next') {
       _loadLevel(_catalog!.level(ref.read(progressProvider).current));
     } else if (choice == 'replay') {
       _restart();
@@ -381,8 +687,11 @@ class _GameScreenState extends ConsumerState<GameScreen>
       context,
       reduceMotion: _reduceMotion,
       barrierDismissible: true,
-      builder: (context) => PauseSheet(
-        levelNumber: _level.id,
+      builder: (c) => PauseSheet(
+        subtitle: widget.daily
+            ? AppLocalizations.of(c).dailySongTitle
+            : AppLocalizations.of(c).pausedLevel(
+                _level.id, _biomeName(AppLocalizations.of(c), _level.biome)),
         showStats: _showStats,
       ),
     );
@@ -390,6 +699,10 @@ class _GameScreenState extends ConsumerState<GameScreen>
     switch (result) {
       case PauseAction.restart:
         _restart();
+      case PauseAction.home:
+        context.go(Routes.home);
+      case PauseAction.settings:
+        unawaited(context.push(Routes.settings));
       case PauseAction.toggleStats:
         setState(() => _showStats = !_showStats);
         _showStats ? _stats.start() : _stats.stop();
@@ -406,6 +719,49 @@ class _GameScreenState extends ConsumerState<GameScreen>
   }
 
   // Building.
+
+  Widget _coachRing(BoardScene scene, bool reduceMotion) {
+    final b = _coachBranch!;
+    final g = scene.layout.branches[b];
+    final occupied = scene.spritesOn(b).length;
+    final slot = _session.selected == null
+        ? g.slots[(occupied - 1).clamp(0, g.slots.length - 1)]
+        : g.slots[occupied.clamp(0, g.slots.length - 1)];
+    final center = scene.layout.toScreen(slot - const Offset(0, 22));
+    final r = 30 * scene.layout.scale;
+    return Positioned(
+      left: center.dx - r,
+      top: center.dy - r,
+      width: r * 2,
+      height: r * 2,
+      child: IgnorePointer(child: _CoachRing(reduceMotion: reduceMotion)),
+    );
+  }
+
+  /// Every bird of a species wears that species' outfit from the wardrobe.
+  Map<Species, BirdOutfit> _outfits(
+      Map<Species, BirdPainter>? painters, double ppu, bool bold) {
+    if (painters == null) return const {};
+    final wardrobe = ref.watch(wardrobeProvider);
+    final out = <Species, BirdOutfit>{};
+    for (final species in Species.values) {
+      final items = [
+        for (final slot in AccessorySlot.values) ?wardrobe.wornBy(species, slot),
+      ];
+      if (items.isEmpty) continue;
+      final outfit = ref
+          .watch(outfitProvider((
+            species: species,
+            items: outfitItemsKey(items),
+            pixelsPerUnit: ppu,
+            bold: bold,
+            rig: painters[species]!.atlas.rig,
+          )))
+          .value;
+      if (outfit != null) out[species] = outfit;
+    }
+    return out;
+  }
 
   void _ensureImages(SceneArt art, Size size, BoardLayout layout, double dpr) {
     final key = (art, size, dpr, layout.scale);
@@ -435,7 +791,13 @@ class _GameScreenState extends ConsumerState<GameScreen>
     }
     if (_catalog == null) {
       _catalog = catalog;
-      _levelOrNull = catalog.level(ref.read(progressProvider).current);
+      final repo = catalog.repository;
+      _levelOrNull = widget.daily && repo != null
+          ? repo.dailyFor(DateTime.now())
+          : catalog.level(widget.levelId ?? ref.read(progressProvider).current);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onLevelShown();
+      });
     }
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider);
@@ -460,16 +822,17 @@ class _GameScreenState extends ConsumerState<GameScreen>
         final area = Size(size.width, size.height - top - bottom);
         final layout =
             BoardLayout.of(_session.board, area).shift(Offset(0, top));
+        final birdPpu = quantizePixelsPerUnit(0.4 * layout.scale * dpr * 1.35);
         final painters = spec == null
             ? null
             : ref
                 .watch(birdPaintersProvider((
-                  pixelsPerUnit: quantizePixelsPerUnit(
-                      0.4 * layout.scale * dpr * 1.35),
+                  pixelsPerUnit: birdPpu,
                   bold: settings.boldSilhouettes,
                 )))
                 .value;
         if (art != null) _ensureImages(art, size, layout, dpr);
+        final outfits = _outfits(painters, birdPpu, settings.boldSilhouettes);
 
         if (spec != null) {
           final ambient = _ambient ??= AmbientParticles(
@@ -525,6 +888,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
                             pillFill: colors.surfaceRaised,
                             pillInk: colors.ink,
                             bold: settings.boldSilhouettes,
+                            outfits: outfits,
                           ),
                         ),
                       ),
@@ -547,7 +911,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
                   Expanded(
                     child: Center(
                       child: LevelPill(
-                        title: l10n.levelTitle(_level.id),
+                        title: widget.daily
+                            ? l10n.dailySongTitle
+                            : l10n.levelTitle(_level.id),
                         subtitle: _biomeName(l10n, _level.biome).toUpperCase(),
                       ),
                     ),
@@ -615,6 +981,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
                   ),
                 ),
               ),
+            if (_coachBranch != null && scene != null)
+              _coachRing(scene, reduceMotion),
             if (_showStats)
               Positioned(
                 left: 8,
@@ -652,3 +1020,77 @@ String _instrumentName(AppLocalizations l10n, Species s) => switch (s) {
       Species.owl => l10n.instrumentClarinet,
     };
 
+
+/// A soft pulsing stitched ring that shows the first tap (no text).
+class _CoachRing extends StatefulWidget {
+  const _CoachRing({required this.reduceMotion});
+  final bool reduceMotion;
+
+  @override
+  State<_CoachRing> createState() => _CoachRingState();
+}
+
+class _CoachRingState extends State<_CoachRing>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.reduceMotion) _c.repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = FeltColors.of(context).secondary;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final t = Curves.easeOut.transform(_c.value);
+        return CustomPaint(
+          painter: _RingPainter(
+            color: color,
+            scale: widget.reduceMotion ? 1 : 0.75 + 0.25 * t,
+            opacity: widget.reduceMotion ? 1 : 1 - 0.6 * t,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter({required this.color, required this.scale, required this.opacity});
+  final Color color;
+  final double scale;
+  final double opacity;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.width / 2 * scale;
+    final c = size.center(Offset.zero);
+    canvas.drawCircle(c, r, Paint()..color = color.withValues(alpha: 0.18 * opacity));
+    canvas.drawPath(
+      dashPath(Path()..addOval(Rect.fromCircle(center: c, radius: r - 2)),
+          dash: 6, gap: 5),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 3
+        ..color = color.withValues(alpha: opacity),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) =>
+      old.scale != scale || old.opacity != opacity || old.color != color;
+}

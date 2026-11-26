@@ -7,6 +7,7 @@ import 'package:featherwell_flutter_app/main.dart';
 import 'package:featherwell_flutter_app/state/progress.dart';
 import 'package:featherwell_flutter_app/state/services.dart';
 import 'package:featherwell_flutter_app/state/settings.dart';
+import 'package:featherwell_flutter_app/state/store.dart';
 import 'package:featherwell_flutter_app/ui/board/board_layout.dart';
 import 'package:featherwell_flutter_app/ui/board/board_painter.dart';
 import 'package:featherwell_flutter_app/ui/screens/game/game_screen.dart';
@@ -78,6 +79,14 @@ Future<void> pumpGame(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        // Intro cards have their own test; here they'd block the taps.
+        appStoreProvider.overrideWithValue(
+          MemoryAppStore(
+            const AppSnapshot(
+              giftsClaimed: {'intro:twigs', 'intro:sleepy', 'intro:eggs'},
+            ),
+          ),
+        ),
         audioProvider.overrideWith((ref) async => null),
         progressProvider.overrideWith(() => _StartAt(levelId)),
         settingsProvider.overrideWith(() => _FixedSettings(settings)),

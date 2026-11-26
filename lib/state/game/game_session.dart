@@ -1,4 +1,5 @@
 import '../../engine/model/board.dart';
+import '../../engine/model/branch.dart';
 import '../../engine/model/level.dart';
 import '../../engine/model/move.dart';
 import '../../engine/model/species.dart';
@@ -121,7 +122,7 @@ final class GameSession {
   bool undo() {
     if (_history.isEmpty) return false;
     final (board, songLength) = _history.removeLast();
-    _board = board;
+    _board = _extraBranchUsed && !_hasHelper(board) ? _withHelper(board) : board;
     _songOrder.removeRange(songLength, _songOrder.length);
     _selected = null;
     _moves--;
@@ -136,6 +137,30 @@ final class GameSession {
       };
 
   void recordHint() => _hints++;
+
+  int get historyLength => _history.length;
+  bool get hasHelperBranch => _hasHelper(_board);
+
+  /// The extra branch: an empty helper twig for the rest of this attempt.
+  /// It has no neighbors (wakes nobody) and caps the level at 2 stars.
+  void addHelperBranch() {
+    if (hasHelperBranch) return;
+    _board = _withHelper(_board);
+    _extraBranchUsed = true;
+    _selected = null;
+  }
+
+  /// Whether [board] plus a helper branch would be finishable is for the
+  /// caller to check with the solver before offering it.
+  static Board withHelperBranch(Board board) => _withHelper(board);
+
+  static bool _hasHelper(Board b) =>
+      b.branches.any((x) => x.side == BranchSide.helper);
+
+  static Board _withHelper(Board b) => Board([
+        ...b.branches,
+        Branch(capacity: 4, side: BranchSide.helper, row: 0),
+      ]);
 
   void markExtraBranchUsed() => _extraBranchUsed = true;
 

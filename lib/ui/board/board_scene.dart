@@ -167,8 +167,17 @@ final class BoardScene extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Adds empty branches when the board grows (the extra-branch helper).
+  void syncBranchCount(int count) {
+    while (_slots.length < count) {
+      _slots.add([]);
+      branchFx.add(BranchFx());
+    }
+  }
+
   void relayout(BoardLayout next) {
     layout = next;
+    syncBranchCount(next.branches.length);
     for (var b = 0; b < _slots.length; b++) {
       for (var s = 0; s < _slots[b].length; s++) {
         final sprite = _slots[b][s];

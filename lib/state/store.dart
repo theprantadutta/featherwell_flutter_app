@@ -63,8 +63,35 @@ final class AppSnapshot {
   /// Free hints used per local date 'yyyy-MM-dd'.
   final Map<String, int> hintsUsedOn;
 
-  /// One-time gifts already given (e.g. 'level5').
+  /// One-time gifts and flags already given (e.g. 'level5', 'intro:twigs').
   final Set<String> giftsClaimed;
+
+  AppSnapshot copyWith({
+    Settings? settings,
+    int? currentLevel,
+    Map<int, LevelRecord>? levels,
+    int? feathers,
+    Set<Species>? discovered,
+    Set<String>? ownedItems,
+    Set<OutfitPack>? ownedPacks,
+    Map<Species, Map<AccessorySlot, String>>? equipped,
+    Map<String, DailyRecord>? dailies,
+    Map<String, int>? hintsUsedOn,
+    Set<String>? giftsClaimed,
+  }) =>
+      AppSnapshot(
+        settings: settings ?? this.settings,
+        currentLevel: currentLevel ?? this.currentLevel,
+        levels: levels ?? this.levels,
+        feathers: feathers ?? this.feathers,
+        discovered: discovered ?? this.discovered,
+        ownedItems: ownedItems ?? this.ownedItems,
+        ownedPacks: ownedPacks ?? this.ownedPacks,
+        equipped: equipped ?? this.equipped,
+        dailies: dailies ?? this.dailies,
+        hintsUsedOn: hintsUsedOn ?? this.hintsUsedOn,
+        giftsClaimed: giftsClaimed ?? this.giftsClaimed,
+      );
 }
 
 /// Write-through persistence behind every notifier. Implementations must never
@@ -84,7 +111,7 @@ abstract interface class AppStore {
   void saveGift(String key);
 }
 
-/// Keeps everything in memory (tests, and until the Drift store loads).
+/// In-memory store that keeps its snapshot current (tests and the DB fallback).
 final class MemoryAppStore implements AppStore {
   MemoryAppStore([this.snapshot = const AppSnapshot()]);
 
@@ -92,29 +119,49 @@ final class MemoryAppStore implements AppStore {
   AppSnapshot snapshot;
   final List<(int, String, String?)> ledger = [];
 
+  void _set(AppSnapshot Function(AppSnapshot s) change) => snapshot = change(snapshot);
+
   @override
-  void saveSettings(Settings settings) {}
+  void saveSettings(Settings settings) => _set((s) => s.copyWith(settings: settings));
   @override
-  void saveCurrentLevel(int id) {}
+  void saveCurrentLevel(int id) => _set((s) => s.copyWith(currentLevel: id));
   @override
-  void saveLevel(int id, LevelRecord record) {}
+  void saveLevel(int id, LevelRecord record) =>
+      _set((s) => s.copyWith(levels: {...s.levels, id: record}));
   @override
-  void addFeathers(int delta, {required String reason, String? ref}) =>
-      ledger.add((delta, reason, ref));
+  void addFeathers(int delta, {required String reason, String? ref}) {
+    ledger.add((delta, reason, ref));
+    _set((s) => s.copyWith(feathers: s.feathers + delta));
+  }
   @override
-  void saveDiscovered(Species species) {}
+  void saveDiscovered(Species species) =>
+      _set((s) => s.copyWith(discovered: {...s.discovered, species}));
   @override
-  void saveOwnedItem(String itemId) {}
+  void saveOwnedItem(String itemId) =>
+      _set((s) => s.copyWith(ownedItems: {...s.ownedItems, itemId}));
   @override
-  void saveOwnedPack(OutfitPack pack) {}
+  void saveOwnedPack(OutfitPack pack) =>
+      _set((s) => s.copyWith(ownedPacks: {...s.ownedPacks, pack}));
   @override
-  void saveEquipped(Species species, AccessorySlot slot, String? itemId) {}
+  void saveEquipped(Species species, AccessorySlot slot, String? itemId) =>
+      _set((s) {
+        final per = {...?s.equipped[species]};
+        if (itemId == null) {
+          per.remove(slot);
+        } else {
+          per[slot] = itemId;
+        }
+        return s.copyWith(equipped: {...s.equipped, species: per});
+      });
   @override
-  void saveDaily(DailyRecord record) {}
+  void saveDaily(DailyRecord record) =>
+      _set((s) => s.copyWith(dailies: {...s.dailies, record.puzzleId: record}));
   @override
-  void saveHintsUsed(String date, int count) {}
+  void saveHintsUsed(String date, int count) =>
+      _set((s) => s.copyWith(hintsUsedOn: {...s.hintsUsedOn, date: count}));
   @override
-  void saveGift(String key) {}
+  void saveGift(String key) =>
+      _set((s) => s.copyWith(giftsClaimed: {...s.giftsClaimed, key}));
 }
 
 /// Overridden in main() with the loaded Drift store.

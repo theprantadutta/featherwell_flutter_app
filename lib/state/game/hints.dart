@@ -27,3 +27,14 @@ Future<HintOutcome> findHint(Board board) async {
     _ => const HintUnavailable(),
   };
 }
+
+/// Whether [board] can still be finished: true, false, or null when the search
+/// budget ran out (treat as unknown, never as stuck).
+Future<bool?> checkSolvable(Board board) async {
+  final result = await Isolate.run(() => solve(board, nodeBudget: 300000, weight: 1.5));
+  return switch (result) {
+    Solved() => true,
+    Unsolvable() => false,
+    BudgetExceeded() => null,
+  };
+}

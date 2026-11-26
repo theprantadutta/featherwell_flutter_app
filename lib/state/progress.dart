@@ -42,11 +42,13 @@ class ProgressNotifier extends Notifier<Progress> {
           : old.bestMoves,
       levelSetVersion: levelSetVersion,
     );
-    state = Progress(current: nextId, levels: {...state.levels, levelId: record});
+    // Replaying an earlier level never moves the player backward.
+    final current = levelId >= state.current || levelId >= 900 ? nextId : state.current;
+    state = Progress(current: current, levels: {...state.levels, levelId: record});
     if (kAutopilot) return;
     final store = ref.read(appStoreProvider);
     store.saveLevel(levelId, record);
-    store.saveCurrentLevel(nextId);
+    store.saveCurrentLevel(current);
   }
 
   void goTo(int levelId) {

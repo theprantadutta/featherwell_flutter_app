@@ -30,16 +30,6 @@ import 'home_map.dart';
 /// Launch species plus the coming-soon Birdbook slots.
 const birdbookTotal = 12;
 
-/// The biome the player last saw on the map, for the biome travel moment.
-class _LastSeenBiome extends Notifier<Biome?> {
-  @override
-  Biome? build() => null;
-  void see(Biome b) => state = b;
-}
-
-final _lastSeenBiomeProvider =
-    NotifierProvider<_LastSeenBiome, Biome?>(_LastSeenBiome.new);
-
 /// Home (03): the forest map with the level path, cards and Play.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -79,9 +69,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _maybeTravel(Biome current, HomeMapGeometry geometry, double viewport) {
-    final last = ref.read(_lastSeenBiomeProvider);
-    ref.read(_lastSeenBiomeProvider.notifier).see(current);
-    if (last == null || last == current) return;
+    // Persisted once per biome, so it survives restarts.
+    final first = ref.read(giftsProvider.notifier).claim('map-biome:${current.name}', 0);
+    if (!first || current == Biome.meadow) return;
     setState(() => _travelTo = current);
     final from = geometry.bandStart(current) - viewport * 0.9;
     _scrollTo(from);
@@ -344,12 +334,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       width: size,
       height: size + (done ? 16 : 0),
       child: Semantics(
-        button: isCurrent,
+        button: isCurrent || done,
         label: isCurrent || done
             ? '${l10n.levelTitle(id)}${done ? ', ${l10n.homeLevelStars(stars)}' : ''}'
             : l10n.homeLocked,
         child: GestureDetector(
-          onTap: isCurrent ? _play : null,
+          onTap: isCurrent
+              ? _play
+              : done
+                  ? () => context.push(Routes.playLevel(id))
+                  : null,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
