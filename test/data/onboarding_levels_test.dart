@@ -36,4 +36,48 @@ void main() {
     final first = (solve(board) as Solved).moves.first;
     expect(applyMove(board, first).flocks, isNotEmpty);
   });
+
+  test('exactly 15 levels with ids 1..15', () {
+    expect([for (final l in onboardingLevels) l.id],
+        [for (var i = 1; i <= 15; i++) i]);
+  });
+
+  test('level 1 is unchanged', () {
+    expect(onboardingLevels.first.branches, ['4:r r r', '4:b b b r', '4:b']);
+  });
+
+  test('smooth curve: no jump above 5.0 between consecutive levels', () {
+    for (var i = 1; i < onboardingLevels.length; i++) {
+      final jump =
+          onboardingLevels[i].difficulty - onboardingLevels[i - 1].difficulty;
+      expect(jump, lessThanOrEqualTo(5.0),
+          reason: 'level ${onboardingLevels[i].id}');
+    }
+    final last = onboardingLevels.last.difficulty;
+    expect(last, inInclusiveRange(22, 28));
+  });
+
+  test('one new species per level after the first two, all six by level 8', () {
+    final seen = <Species>{};
+    for (final level in onboardingLevels) {
+      final here = {for (final p in level.board.pieces) p.species};
+      expect(here.difference(seen).length,
+          lessThanOrEqualTo(level.id == 1 ? 2 : 1),
+          reason: 'level ${level.id}');
+      seen.addAll(here);
+      if (level.id == 8) expect(seen.length, Species.values.length);
+    }
+  });
+
+  test('no mechanics, capacity 4, at least one spare branch', () {
+    for (final level in onboardingLevels) {
+      final board = level.board;
+      expect(board.branches.every((b) => b.capacity == 4), isTrue);
+      expect(board.pieces.every((p) => p is Bird && !p.asleep), isTrue);
+      final spare = board.branches.fold(0, (n, b) => n + b.freeSpace);
+      expect(spare, greaterThanOrEqualTo(Species.flockSize),
+          reason: 'level ${level.id}');
+      expect(level.minMoves, lessThanOrEqualTo(22));
+    }
+  });
 }
