@@ -56,8 +56,7 @@ class StoreScreen extends ConsumerWidget {
                 children: [
                   FeltCard(
                     stitched: true,
-                    color: Color.alphaBlend(
-                        c.star.withValues(alpha: 0.18), c.surface),
+                    color: _heroColor(context),
                     padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,11 +98,11 @@ class StoreScreen extends ConsumerWidget {
                   ),
                   for (final (pack, title, body, tint, species) in [
                     (OutfitPack.knits, l10n.storeKnits, l10n.storeKnitsBody,
-                        c.primary, const [Species.robin, Species.owl]),
+                        _pastel(Species.robin), const [Species.robin, Species.owl]),
                     (OutfitPack.blooms, l10n.storeBlooms, l10n.storeBloomsBody,
-                        c.star, const [Species.cardinal, Species.finch]),
+                        _pastel(Species.cardinal), const [Species.cardinal, Species.finch]),
                     (OutfitPack.party, l10n.storeParty, l10n.storePartyBody,
-                        c.secondary, const [Species.parakeet, Species.bluebird]),
+                        _pastel(Species.bluebird), const [Species.parakeet, Species.bluebird]),
                   ])
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
@@ -135,6 +134,20 @@ class StoreScreen extends ConsumerWidget {
     );
   }
 }
+
+/// Day: a warm star tint; night: the owl's purple, as in 19-store-dark.
+Color _heroColor(BuildContext context) {
+  final c = FeltColors.of(context);
+  final night = Theme.of(context).brightness == Brightness.dark;
+  final tint = night
+      ? speciesPalettes['owl']!.main.withValues(alpha: 0.28)
+      : c.star.withValues(alpha: 0.18);
+  return Color.alphaBlend(tint, c.surface);
+}
+
+/// Pack pictures stay light pastels in both themes (the mockup's felt swatches).
+Color _pastel(Species s) => Color.alphaBlend(
+    speciesPalettes[s.name]!.light.withValues(alpha: 0.42), const Color(0xFFFFFBF5));
 
 class _BundleCard extends StatelessWidget {
   const _BundleCard({required this.onBuy});
@@ -210,7 +223,7 @@ class _PackCard extends StatelessWidget {
             width: 132,
             height: 76,
             decoration: BoxDecoration(
-              color: tint.withValues(alpha: 0.15),
+              color: tint,
               borderRadius: BorderRadius.circular(Radii.md),
             ),
             child: Row(
