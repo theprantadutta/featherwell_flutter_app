@@ -33,7 +33,9 @@ void main() {
     await _pump(tester, Future<void>.value(), () => done = true);
     await tester.pump(const Duration(milliseconds: 600));
     expect(done, isFalse);
-    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(done, isFalse, reason: 'the fade starts at 900 ms');
+    await tester.pump(const Duration(milliseconds: 400));
     expect(done, isTrue);
   });
 }
