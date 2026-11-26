@@ -43,7 +43,11 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 - Data deletion: Settings → Delete my data (local erase + `DELETE /api/v1/users/me` once the backend exists), a Google Form on the Play listing, or email.
 
 ## Monetization
-- Rewarded (player-initiated): hint, extra branch, double feathers. Interstitials only after level complete, never before level 15, never on restart/resume, capped with a cooldown. No banners.
+- Two formats only (owner, until there are users): rewarded and rewarded interstitial. No banners, plain interstitials, app open or mediation adapters; the other unit ids sit unused in `lib/services/ads/ad_config.dart`. Release builds use Featherwell's units, debug/profile Google's test units.
+- Rewarded (player-chosen, `AdPlacement`): hint past the free allowance, extra branch, double feathers, free feathers on Home (+20, 30 min), outfit trial (2 videos → 24 h), Daily Song streak saver, skip a level after 3 restarts. No fill: the hint (up to 3/day) and extra branch stay on the house.
+- Rewarded interstitial after a level or Daily Song, behind our own 5 s intro card (+10 feathers): from level 10, every 2nd completion, 90 s apart, never after a restart or a trip to the background, never in the first session's first 5 levels. Remove Ads turns off only this.
+- Tap guards: level-complete buttons 900 ms, intro card 500 ms, 0.7 s curtain before the video. UMP fails closed and runs only between levels (Home, level complete). Events: `rewarded_offer`, `level_end_ad`, `ad_load_stats`, `ad_revenue`.
+- Device checks: `--dart-define=ADS_FORCE_LEVEL_END=true` (debug/profile only) skips the after-level caps when an ad is loaded.
 - IAP: `remove_ads` $1.99, `pack_knits` / `pack_blooms` / `pack_party` $0.99, `supporter_bundle` $2.99 (all of them). Regional price tiers. Restore covers bundle contents.
 - Cosmetics: 6 shapes × colorways and stitched patterns (about 30 items); owned once, equipped per species; never cover a crest, ear tufts or tail.
 

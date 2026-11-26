@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/cosmetics/catalog.dart';
@@ -9,6 +10,10 @@ import '../services/ads/level_end_ad_gate.dart';
 import 'analytics.dart';
 import 'economy.dart';
 import 'progress.dart';
+
+/// Device checks only (`--dart-define=ADS_FORCE_LEVEL_END=true`): the
+/// after-level ad ignores its caps when one is loaded. Never in release.
+const kAdsForceLevelEnd = bool.fromEnvironment('ADS_FORCE_LEVEL_END') && !kReleaseMode;
 
 /// Overridden in main.dart with [GoogleAdService]; no ads in tests.
 final adsProvider = Provider<AdService>((ref) => NoAdService());
@@ -95,6 +100,9 @@ final class AdActions {
       afterRestartOrResume: afterRestartOrResume,
       loaded: _ads.rewardedInterstitialReady,
     );
+    if (kAdsForceLevelEnd && skip != null && _ads.rewardedInterstitialReady) {
+      return null;
+    }
     if (skip != null) {
       session.completionsSinceAd += 1;
       logLevelEnd(skip, daily: daily, levelId: levelId);
