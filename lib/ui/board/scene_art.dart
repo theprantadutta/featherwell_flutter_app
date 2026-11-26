@@ -46,18 +46,20 @@ final class SceneArt {
     );
   }
 
-  /// Sky layers scaled to cover [size] (bottom anchored) with the trunk on top.
+  /// Biome layers scaled to cover [size], with the trunk on top.
   Future<ui.Image> renderBackdrop(Size size, double dpr, BoardLayout layout) {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder)..scale(dpr);
     final cover = math.max(size.width / 390, size.height / 844);
-    canvas.save();
-    canvas.translate((size.width - 390 * cover) / 2, size.height - 844 * cover);
-    canvas.scale(cover);
-    for (final layer in _layers) {
-      canvas.drawPicture(layer.picture);
+    final left = (size.width - 390 * cover) / 2;
+    for (var i = 0; i < _layers.length; i++) {
+      // Sky top-anchored (keeps the sun/moon on wide screens), ground bottom-anchored.
+      canvas.save();
+      canvas.translate(left, i == 0 ? 0 : size.height - 844 * cover);
+      canvas.scale(cover);
+      canvas.drawPicture(_layers[i].picture);
+      canvas.restore();
     }
-    canvas.restore();
 
     canvas.save();
     final top = layout.toScreen(Offset(TreeMetrics.trunkX - 70,

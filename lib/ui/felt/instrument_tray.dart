@@ -93,18 +93,38 @@ class InstrumentTrayState extends State<InstrumentTray>
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: AnimatedBuilder(
               animation: Listenable.merge(controllers),
-              builder: (context, _) => Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  for (var i = 0; i < Species.values.length; i++)
-                    _TraySlot(
-                      species: Species.values[i],
-                      lit: widget.lit.contains(Species.values[i]),
-                      ms: controllers[i].value * 900,
-                      neighborDip: _neighborDip(controllers, i),
-                      reduceMotion: widget.reduceMotion,
+              builder: (context, _) => LayoutBuilder(
+                builder: (context, box) {
+                  final slots = [
+                    for (var i = 0; i < Species.values.length; i++)
+                      _TraySlot(
+                        species: Species.values[i],
+                        lit: widget.lit.contains(Species.values[i]),
+                        ms: controllers[i].value * 900,
+                        neighborDip: _neighborDip(controllers, i),
+                        reduceMotion: widget.reduceMotion,
+                      ),
+                  ];
+                  // Narrow phones scale the six slots down instead of overflowing.
+                  if (box.maxWidth >= Species.values.length * 34) {
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: slots,
+                    );
+                  }
+                  return FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < slots.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 2),
+                          slots[i],
+                        ],
+                      ],
                     ),
-                ],
+                  );
+                },
               ),
             ),
           ),
