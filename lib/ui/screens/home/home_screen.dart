@@ -97,6 +97,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _play() => context.push(Routes.play);
 
+  /// Toasts float above the card row and the Play button.
+  static const _cardsTop = 16.0 + 64 + 12 + 104 + 12;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -156,7 +159,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       for (final b in Biome.values)
                         Positioned(
                           right: 16,
-                          top: geometry.yTop(geometry.bandStart(b)) - 64,
+                          top: b == Biome.autumn
+                              ? geometry.topPad - 20
+                              : geometry.yTop(geometry.bandEnd(b)) + 18,
                           child: _BiomeLabel(name: biomeName(l10n, b)),
                         ),
                       for (var id = 1; id <= length; id++)
@@ -219,7 +224,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             locked: !progress.dailyUnlocked,
                             onTap: () => progress.dailyUnlocked
                                 ? context.push(Routes.daily)
-                                : showFeltSnack(context, l10n.homeDailyLocked),
+                                : showFeltSnack(context, l10n.homeDailyLocked,
+                                    bottom: _cardsTop),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -239,6 +245,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           child: _HomeCard(
                             icon: 'hanger',
                             iconTint: c.primary,
+                            vertical: true,
                             title: l10n.homeWardrobe,
                             onTap: () => context.push(Routes.wardrobe),
                           ),
@@ -411,6 +418,7 @@ class _HomeCard extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.locked = false,
+    this.vertical = false,
   });
 
   final String icon;
@@ -418,53 +426,75 @@ class _HomeCard extends StatelessWidget {
   final String title;
   final String? subtitle;
   final bool locked;
+
+  /// Icon above the title (narrow cards); otherwise icon left of the text.
+  final bool vertical;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = FeltColors.of(context);
     final text = FeltTextStyles.of(context);
+    final iconBox = Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: locked ? c.surfaceSunken : iconTint.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(Radii.sm),
+      ),
+      alignment: Alignment.center,
+      child: SvgIcon(icon, size: 24, color: locked ? c.inkFaint : iconTint),
+    );
+    Widget words(bool stacked) => Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment:
+              stacked ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(title,
+                  maxLines: 1,
+                  style: text.headline.copyWith(
+                      fontSize: 15, color: locked ? c.inkMuted : c.ink)),
+            ),
+            if (subtitle != null)
+              Text(subtitle!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: stacked ? TextAlign.center : TextAlign.start,
+                  style: text.caption.copyWith(color: c.inkMuted, height: 1.2)),
+          ],
+        );
     return Semantics(
       button: true,
       label: [title, ?subtitle].join(', '),
       child: GestureDetector(
         onTap: onTap,
-        child: Opacity(
-          opacity: locked ? 0.75 : 1,
-          child: FeltCard(
-            padding: const EdgeInsets.all(10),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: iconTint.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(Radii.sm),
-                  ),
-                  alignment: Alignment.center,
-                  child: SvgIcon(icon, size: 22, color: locked ? c.inkFaint : iconTint),
-                ),
-                const SizedBox(height: 6),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(title, maxLines: 1, style: text.headline.copyWith(fontSize: 15)),
-                  ),
-                ),
-                if (subtitle != null)
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(subtitle!,
-                          maxLines: 1,
-                          style: text.caption.copyWith(color: c.inkMuted)),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+        child: FeltCard(
+          color: locked ? c.surfaceRaised : c.surface,
+          stitched: locked,
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+          // Icon left of the text when there's room (as in 03-home), stacked otherwise.
+          child: LayoutBuilder(builder: (context, box) {
+            final stacked = vertical || box.maxWidth < 132;
+            return stacked
+                ? Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      iconBox,
+                      const SizedBox(height: 6),
+                      Flexible(child: words(true)),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      iconBox,
+                      const SizedBox(width: 8),
+                      Expanded(child: words(false)),
+                    ],
+                  );
+          }),
         ),
       ),
     );
