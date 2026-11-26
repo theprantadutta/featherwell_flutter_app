@@ -119,6 +119,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   @override
   void dispose() {
+    _volumeSub?.cancel();
     _ticker.dispose();
     _beats?.cancel();
     _fallbackBeats?.cancel();
@@ -200,10 +201,39 @@ class _GameScreenState extends ConsumerState<GameScreen>
       unawaited(_coachFirstMove());
     }
     if (!widget.daily && !kAutopilot) unawaited(_maybeIntro());
+    if (_level.id == 1) {
+      unawaited(_checkVolume());
+    } else {
+      _hideSoundChip();
+    }
   }
 
   int? _coachBranch;
   Timer? _coachTimer;
+
+  /// Level 1 only: shown while the media volume is 0, hidden once it's raised.
+  bool _soundChip = false;
+  bool _soundChipDismissed = false;
+  StreamSubscription<double>? _volumeSub;
+
+  Future<void> _checkVolume() async {
+    if (_soundChipDismissed || widget.daily || _level.id != 1) return;
+    final source = ref.read(volumeSourceProvider);
+    final volume = await source.current();
+    if (!mounted || volume == null || volume > 0) return;
+    setState(() => _soundChip = true);
+    _volumeSub?.cancel();
+    _volumeSub = source.changes().listen((v) {
+      if (v > 0) _hideSoundChip();
+    });
+  }
+
+  void _hideSoundChip({bool dismissed = false}) {
+    _volumeSub?.cancel();
+    _volumeSub = null;
+    if (dismissed) _soundChipDismissed = true;
+    if (mounted && _soundChip) setState(() => _soundChip = false);
+  }
 
   /// First run: a pulsing ring on the bird to tap, then (after 5 s of
   /// hesitation) on the branch to drop it on. Never text over the board.
@@ -983,6 +1013,19 @@ class _GameScreenState extends ConsumerState<GameScreen>
               ),
             if (_coachBranch != null && scene != null)
               _coachRing(scene, reduceMotion),
+            if (_soundChip)
+              Positioned(
+                top: media.padding.top + gameHudHeight + 4,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: _SoundChip(
+                    label: l10n.bestWithSound,
+                    dismissLabel: l10n.soundChipDismiss,
+                    onDismiss: () => _hideSoundChip(dismissed: true),
+                  ),
+                ),
+              ),
             if (_showStats)
               Positioned(
                 left: 8,
@@ -1093,4 +1136,48 @@ class _RingPainter extends CustomPainter {
   @override
   bool shouldRepaint(_RingPainter old) =>
       old.scale != scale || old.opacity != opacity || old.color != color;
+}
+
+/// "Best with sound": a small felt pill with a close button.
+class _SoundChip extends StatelessWidget {
+  const _SoundChip({
+    required this.label,
+    required this.dismissLabel,
+    required this.onDismiss,
+  });
+
+  final String label;
+  final String dismissLabel;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = FeltColors.of(context);
+    final text = FeltTextStyles.of(context);
+    return Semantics(
+      liveRegion: true,
+      label: label,
+      child: Container(
+        padding: const EdgeInsets.only(left: 14),
+        decoration: BoxDecoration(
+          color: c.surfaceRaised,
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: [BoxShadow(color: c.surfaceEdge, offset: const Offset(0, 3))],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SvgIcon('sound', size: 20, color: c.secondary),
+            const SizedBox(width: 8),
+            Text(label, style: text.label.copyWith(color: c.ink)),
+            IconButton(
+              tooltip: dismissLabel,
+              onPressed: onDismiss,
+              icon: SvgIcon('close', size: 18, color: c.inkMuted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
