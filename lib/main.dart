@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'data/db/drift_app_store.dart';
 import 'firebase_options.dart';
 import 'l10n/generated/app_localizations.dart';
+import 'state/ads.dart';
+import 'state/ads_google.dart';
 import 'state/settings.dart';
 import 'state/store.dart';
 import 'ui/routing/router.dart';
@@ -26,7 +28,10 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   final store = await _openStore();
   runApp(ProviderScope(
-    overrides: [appStoreProvider.overrideWithValue(store)],
+    overrides: [
+      appStoreProvider.overrideWithValue(store),
+      adsProvider.overrideWith(createGoogleAds),
+    ],
     child: FeatherwellApp(
       // First run goes straight into level 1; returning players land on Home.
       initialLocation:

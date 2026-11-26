@@ -36,3 +36,6 @@ abstract final class DisplayPrices {
 
 final purchaseActionsProvider =
     Provider<PurchaseActions>((ref) => const UnavailablePurchases());
+
+/// Remove Ads entitlement; real purchases replace this in Phase 8.
+final removeAdsProvider = Provider<bool>((ref) => false);
