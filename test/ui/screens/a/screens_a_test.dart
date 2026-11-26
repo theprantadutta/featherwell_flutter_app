@@ -250,10 +250,11 @@ void main() {
     expect(s.feathers, 0);
     expect(s.levels, isEmpty);
     expect(s.currentLevel, 1);
-    expect(s.giftsClaimed, isEmpty);
+    expect(s.giftsClaimed.where((f) => !f.startsWith('install:')), isEmpty,
+        reason: 'only the fresh install day, recorded by the new level 1');
     expect(container.read(walletProvider), 0);
     expect(container.read(progressProvider).current, 1);
-    expect(container.read(giftsProvider), isEmpty);
+    expect(container.read(giftsProvider).where((f) => !f.startsWith('install:')), isEmpty);
     expect(find.byType(GameScreen), findsOneWidget);
   });
 
