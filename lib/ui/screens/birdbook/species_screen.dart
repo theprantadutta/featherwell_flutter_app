@@ -24,6 +24,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../wardrobe/item_names.dart';
 import 'screen_header.dart';
+import 'fact_rotation.dart';
 import 'species_text.dart';
 
 /// One species: big animated bird in its outfit, personality, instrument
@@ -39,6 +40,7 @@ class SpeciesScreen extends ConsumerStatefulWidget {
 
 class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
   final _cardKey = GlobalKey();
+  late final int _factIndex = FactRotation.take(widget.species, 10);
   Timer? _sampleTimer;
   bool _sampling = false;
 
@@ -210,7 +212,7 @@ class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              Text(speciesFact(l10n, s), style: text.body),
+                              Text(speciesFacts(l10n, s)[_factIndex], style: text.body),
                             ],
                           ),
                         ),

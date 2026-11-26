@@ -1431,6 +1431,420 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Neck'**
   String get wardrobeTabNeck;
+
+  /// Real bird fact 2 of 10 about the robin, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'A robin tilts its head while it hunts so one eye can spot worms moving in the grass.'**
+  String get birdbookFactRobin2;
+
+  /// Real bird fact 3 of 10 about the robin, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Robin eggs are such a pretty sky blue that the color is called robin\'s egg blue.'**
+  String get birdbookFactRobin3;
+
+  /// Real bird fact 4 of 10 about the robin, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'In fall and winter, robins eat lots of berries and fruit instead of worms.'**
+  String get birdbookFactRobin4;
+
+  /// Real bird fact 5 of 10 about the robin, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'The American robin is the biggest thrush in North America.'**
+  String get birdbookFactRobin5;
+
+  /// Real bird fact 6 of 10 about the robin, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'A robin\'s song is often said to sound like \"cheerily, cheer up, cheer up.\"'**
+  String get birdbookFactRobin6;
+
+  /// Real bird fact 7 of 10 about the robin, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'The mother robin builds the nest, shaping mud and grass into a cup with her chest.'**
+  String get birdbookFactRobin7;
+
+  /// Real bird fact 8 of 10 about the robin, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Baby robins are ready to leave the nest about two weeks after they hatch.'**
+  String get birdbookFactRobin8;
+
+  /// Real bird fact 9 of 10 about the robin, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'A robin family can raise up to three sets of babies in one year.'**
+  String get birdbookFactRobin9;
+
+  /// Real bird fact 10 of 10 about the robin, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'In winter, robins often sleep together in big groups, sometimes thousands of birds.'**
+  String get birdbookFactRobin10;
+
+  /// Real bird fact 2 of 10 about the bluebird, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'A bluebird can spot a tiny insect in the grass from about 60 feet away.'**
+  String get birdbookFactBluebird2;
+
+  /// Real bird fact 3 of 10 about the bluebird, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluebirds like to sit on a low perch, then drop to the ground to catch bugs.'**
+  String get birdbookFactBluebird3;
+
+  /// Real bird fact 4 of 10 about the bluebird, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Eastern bluebirds nest in tree holes, and they happily move into nest boxes too.'**
+  String get birdbookFactBluebird4;
+
+  /// Real bird fact 5 of 10 about the bluebird, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Most bluebird eggs are pale blue, but a few bluebirds lay white eggs.'**
+  String get birdbookFactBluebird5;
+
+  /// Real bird fact 6 of 10 about the bluebird, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Young bluebirds sometimes help their parents feed the next set of babies.'**
+  String get birdbookFactBluebird6;
+
+  /// Real bird fact 7 of 10 about the bluebird, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'In winter, bluebirds eat berries like holly, dogwood and juniper.'**
+  String get birdbookFactBluebird7;
+
+  /// Real bird fact 8 of 10 about the bluebird, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Female bluebirds are softer gray-blue, with brighter blue wings and tail.'**
+  String get birdbookFactBluebird8;
+
+  /// Real bird fact 9 of 10 about the bluebird, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluebird nest boxes put up by people helped bluebirds become common again.'**
+  String get birdbookFactBluebird9;
+
+  /// Real bird fact 10 of 10 about the bluebird, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'A bluebird\'s song is a soft, gentle warble that\'s easy to miss.'**
+  String get birdbookFactBluebird10;
+
+  /// Real bird fact 2 of 10 about the finch, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Male goldfinches turn bright yellow in spring and a soft olive brown in winter.'**
+  String get birdbookFactFinch2;
+
+  /// Real bird fact 3 of 10 about the finch, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Goldfinches change their body feathers twice a year, in spring and in fall.'**
+  String get birdbookFactFinch3;
+
+  /// Real bird fact 4 of 10 about the finch, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Goldfinches wait until midsummer to nest, when thistles and flowers are full of seeds.'**
+  String get birdbookFactFinch4;
+
+  /// Real bird fact 5 of 10 about the finch, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'A goldfinch nest is woven so tightly that it can hold water.'**
+  String get birdbookFactFinch5;
+
+  /// Real bird fact 6 of 10 about the finch, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Goldfinches fly in a bouncy up-and-down path, like a little roller coaster.'**
+  String get birdbookFactFinch6;
+
+  /// Real bird fact 7 of 10 about the finch, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'In flight, a goldfinch\'s call sounds a bit like \"po-ta-to-chip.\"'**
+  String get birdbookFactFinch7;
+
+  /// Real bird fact 8 of 10 about the finch, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Goldfinches are acrobats that can hang upside down to reach seeds.'**
+  String get birdbookFactFinch8;
+
+  /// Real bird fact 9 of 10 about the finch, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'The goldfinch is the state bird of Iowa, New Jersey and Washington.'**
+  String get birdbookFactFinch9;
+
+  /// Real bird fact 10 of 10 about the finch, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Goldfinches pull soft thistle fluff into their nests to make a cozy lining.'**
+  String get birdbookFactFinch10;
+
+  /// Real bird fact 2 of 10 about the parakeet, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgies are a kind of small parrot from Australia.'**
+  String get birdbookFactParakeet2;
+
+  /// Real bird fact 3 of 10 about the parakeet, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Wild budgies travel long distances across dry land to find water and seeds.'**
+  String get birdbookFactParakeet3;
+
+  /// Real bird fact 4 of 10 about the parakeet, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of a budgie\'s head feathers glow under ultraviolet light, which budgies can see and people can\'t.'**
+  String get birdbookFactParakeet4;
+
+  /// Real bird fact 5 of 10 about the parakeet, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'The bare patch above a budgie\'s beak is often blue on grown-up males and brown on females.'**
+  String get birdbookFactParakeet5;
+
+  /// Real bird fact 6 of 10 about the parakeet, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'A budgie named Puck learned more than 1,700 words.'**
+  String get birdbookFactParakeet6;
+
+  /// Real bird fact 7 of 10 about the parakeet, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgies have two toes pointing forward and two pointing back, perfect for gripping branches.'**
+  String get birdbookFactParakeet7;
+
+  /// Real bird fact 8 of 10 about the parakeet, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgies use their beak like an extra foot when they climb.'**
+  String get birdbookFactParakeet8;
+
+  /// Real bird fact 9 of 10 about the parakeet, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Wild budgies usually nest inside holes in trees.'**
+  String get birdbookFactParakeet9;
+
+  /// Real bird fact 10 of 10 about the parakeet, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue, white and other budgie colors came from pet budgies; wild ones are green and yellow.'**
+  String get birdbookFactParakeet10;
+
+  /// Real bird fact 2 of 10 about the cardinal, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardinals don\'t fly south for winter. They stay near home all year.'**
+  String get birdbookFactCardinal2;
+
+  /// Real bird fact 3 of 10 about the cardinal, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'A cardinal\'s red comes from colorful pigments in the berries and seeds it eats.'**
+  String get birdbookFactCardinal3;
+
+  /// Real bird fact 4 of 10 about the cardinal, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'A male cardinal often feeds a seed to the female, beak to beak.'**
+  String get birdbookFactCardinal4;
+
+  /// Real bird fact 5 of 10 about the cardinal, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'The cardinal is the state bird of seven states, more than any other bird.'**
+  String get birdbookFactCardinal5;
+
+  /// Real bird fact 6 of 10 about the cardinal, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Female cardinals are warm tan, with red on their wings, tail and crest.'**
+  String get birdbookFactCardinal6;
+
+  /// Real bird fact 7 of 10 about the cardinal, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardinals sometimes peck at windows because they think their reflection is another bird.'**
+  String get birdbookFactCardinal7;
+
+  /// Real bird fact 8 of 10 about the cardinal, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Young cardinals have dark beaks that turn orange-red as they grow up.'**
+  String get birdbookFactCardinal8;
+
+  /// Real bird fact 9 of 10 about the cardinal, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'A cardinal\'s thick beak is great for cracking open sunflower seeds.'**
+  String get birdbookFactCardinal9;
+
+  /// Real bird fact 10 of 10 about the cardinal, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardinals can raise up to three sets of babies in one year.'**
+  String get birdbookFactCardinal10;
+
+  /// Real bird fact 2 of 10 about the owl, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft, fringed edges on an owl\'s feathers let it fly almost silently.'**
+  String get birdbookFactOwl2;
+
+  /// Real bird fact 3 of 10 about the owl, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'A barn owl can find a mouse in total darkness just by listening.'**
+  String get birdbookFactOwl3;
+
+  /// Real bird fact 4 of 10 about the owl, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Some owls have one ear higher than the other, which helps them tell exactly where a sound comes from.'**
+  String get birdbookFactOwl4;
+
+  /// Real bird fact 5 of 10 about the owl, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'The \"ears\" on top of some owls\' heads are just feathers. Their real ears are hidden on the sides.'**
+  String get birdbookFactOwl5;
+
+  /// Real bird fact 6 of 10 about the owl, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Owls swallow small food whole, then cough up the fur and bones as a little pellet.'**
+  String get birdbookFactOwl6;
+
+  /// Real bird fact 7 of 10 about the owl, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'A group of owls is called a parliament.'**
+  String get birdbookFactOwl7;
+
+  /// Real bird fact 8 of 10 about the owl, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'An owl\'s eyes aren\'t round balls. They\'re shaped more like tubes.'**
+  String get birdbookFactOwl8;
+
+  /// Real bird fact 9 of 10 about the owl, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'The elf owl is one of the smallest owls, only about 5 inches tall.'**
+  String get birdbookFactOwl9;
+
+  /// Real bird fact 10 of 10 about the owl, shown on its Birdbook page.
+  ///
+  /// In en, this message translates to:
+  /// **'Owls live on every continent except Antarctica.'**
+  String get birdbookFactOwl10;
+
+  /// Parental gate title.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a grown-up'**
+  String get parentalGateTitle;
+
+  /// Parental gate explanation.
+  ///
+  /// In en, this message translates to:
+  /// **'This part is for grown-ups. Answer to continue.'**
+  String get parentalGateBody;
+
+  /// Parental gate multiplication question.
+  ///
+  /// In en, this message translates to:
+  /// **'What is {a} × {b}?'**
+  String parentalGateQuestion(String a, String b);
+
+  /// Accessibility label for a parental gate answer button.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer {value}'**
+  String parentalGateAnswer(String value);
+
+  /// Closes the parental gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get parentalGateCancel;
+
+  /// Settings row that opens an email to the developer.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get settingsContact;
+
+  /// Subject of the contact email.
+  ///
+  /// In en, this message translates to:
+  /// **'Featherwell feedback'**
+  String get contactEmailSubject;
+
+  /// Pre-filled footer of the contact email.
+  ///
+  /// In en, this message translates to:
+  /// **'\n\n---\nApp version: {version} ({build})\nPlatform: {platform}'**
+  String contactEmailBody(String version, String build, String platform);
+
+  /// Toast when no mail app is available.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open a mail app. Write to us at {email}'**
+  String contactNoMailApp(String email);
+
+  /// Destructive settings row that erases all player data.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my data'**
+  String get settingsDeleteData;
+
+  /// Delete data confirmation title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all your data?'**
+  String get deleteDataTitle;
+
+  /// Delete data confirmation body.
+  ///
+  /// In en, this message translates to:
+  /// **'This erases your level progress, feathers, outfits, Birdbook, Daily Song history and settings on this device. Once online features arrive, it also deletes your anonymous online account and everything saved with it on our server. This can\'t be undone.'**
+  String get deleteDataBody;
+
+  /// Confirms deleting all data.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything'**
+  String get deleteDataConfirm;
+
+  /// Cancels deleting data.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my data'**
+  String get deleteDataCancel;
+
+  /// Toast after data is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data was deleted.'**
+  String get deleteDataDone;
 }
 
 class _AppLocalizationsDelegate

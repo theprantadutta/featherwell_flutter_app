@@ -802,4 +802,274 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wardrobeTabNeck => 'Neck';
+
+  @override
+  String get birdbookFactRobin2 =>
+      'A robin tilts its head while it hunts so one eye can spot worms moving in the grass.';
+
+  @override
+  String get birdbookFactRobin3 =>
+      'Robin eggs are such a pretty sky blue that the color is called robin\'s egg blue.';
+
+  @override
+  String get birdbookFactRobin4 =>
+      'In fall and winter, robins eat lots of berries and fruit instead of worms.';
+
+  @override
+  String get birdbookFactRobin5 =>
+      'The American robin is the biggest thrush in North America.';
+
+  @override
+  String get birdbookFactRobin6 =>
+      'A robin\'s song is often said to sound like \"cheerily, cheer up, cheer up.\"';
+
+  @override
+  String get birdbookFactRobin7 =>
+      'The mother robin builds the nest, shaping mud and grass into a cup with her chest.';
+
+  @override
+  String get birdbookFactRobin8 =>
+      'Baby robins are ready to leave the nest about two weeks after they hatch.';
+
+  @override
+  String get birdbookFactRobin9 =>
+      'A robin family can raise up to three sets of babies in one year.';
+
+  @override
+  String get birdbookFactRobin10 =>
+      'In winter, robins often sleep together in big groups, sometimes thousands of birds.';
+
+  @override
+  String get birdbookFactBluebird2 =>
+      'A bluebird can spot a tiny insect in the grass from about 60 feet away.';
+
+  @override
+  String get birdbookFactBluebird3 =>
+      'Bluebirds like to sit on a low perch, then drop to the ground to catch bugs.';
+
+  @override
+  String get birdbookFactBluebird4 =>
+      'Eastern bluebirds nest in tree holes, and they happily move into nest boxes too.';
+
+  @override
+  String get birdbookFactBluebird5 =>
+      'Most bluebird eggs are pale blue, but a few bluebirds lay white eggs.';
+
+  @override
+  String get birdbookFactBluebird6 =>
+      'Young bluebirds sometimes help their parents feed the next set of babies.';
+
+  @override
+  String get birdbookFactBluebird7 =>
+      'In winter, bluebirds eat berries like holly, dogwood and juniper.';
+
+  @override
+  String get birdbookFactBluebird8 =>
+      'Female bluebirds are softer gray-blue, with brighter blue wings and tail.';
+
+  @override
+  String get birdbookFactBluebird9 =>
+      'Bluebird nest boxes put up by people helped bluebirds become common again.';
+
+  @override
+  String get birdbookFactBluebird10 =>
+      'A bluebird\'s song is a soft, gentle warble that\'s easy to miss.';
+
+  @override
+  String get birdbookFactFinch2 =>
+      'Male goldfinches turn bright yellow in spring and a soft olive brown in winter.';
+
+  @override
+  String get birdbookFactFinch3 =>
+      'Goldfinches change their body feathers twice a year, in spring and in fall.';
+
+  @override
+  String get birdbookFactFinch4 =>
+      'Goldfinches wait until midsummer to nest, when thistles and flowers are full of seeds.';
+
+  @override
+  String get birdbookFactFinch5 =>
+      'A goldfinch nest is woven so tightly that it can hold water.';
+
+  @override
+  String get birdbookFactFinch6 =>
+      'Goldfinches fly in a bouncy up-and-down path, like a little roller coaster.';
+
+  @override
+  String get birdbookFactFinch7 =>
+      'In flight, a goldfinch\'s call sounds a bit like \"po-ta-to-chip.\"';
+
+  @override
+  String get birdbookFactFinch8 =>
+      'Goldfinches are acrobats that can hang upside down to reach seeds.';
+
+  @override
+  String get birdbookFactFinch9 =>
+      'The goldfinch is the state bird of Iowa, New Jersey and Washington.';
+
+  @override
+  String get birdbookFactFinch10 =>
+      'Goldfinches pull soft thistle fluff into their nests to make a cozy lining.';
+
+  @override
+  String get birdbookFactParakeet2 =>
+      'Budgies are a kind of small parrot from Australia.';
+
+  @override
+  String get birdbookFactParakeet3 =>
+      'Wild budgies travel long distances across dry land to find water and seeds.';
+
+  @override
+  String get birdbookFactParakeet4 =>
+      'Some of a budgie\'s head feathers glow under ultraviolet light, which budgies can see and people can\'t.';
+
+  @override
+  String get birdbookFactParakeet5 =>
+      'The bare patch above a budgie\'s beak is often blue on grown-up males and brown on females.';
+
+  @override
+  String get birdbookFactParakeet6 =>
+      'A budgie named Puck learned more than 1,700 words.';
+
+  @override
+  String get birdbookFactParakeet7 =>
+      'Budgies have two toes pointing forward and two pointing back, perfect for gripping branches.';
+
+  @override
+  String get birdbookFactParakeet8 =>
+      'Budgies use their beak like an extra foot when they climb.';
+
+  @override
+  String get birdbookFactParakeet9 =>
+      'Wild budgies usually nest inside holes in trees.';
+
+  @override
+  String get birdbookFactParakeet10 =>
+      'Blue, white and other budgie colors came from pet budgies; wild ones are green and yellow.';
+
+  @override
+  String get birdbookFactCardinal2 =>
+      'Cardinals don\'t fly south for winter. They stay near home all year.';
+
+  @override
+  String get birdbookFactCardinal3 =>
+      'A cardinal\'s red comes from colorful pigments in the berries and seeds it eats.';
+
+  @override
+  String get birdbookFactCardinal4 =>
+      'A male cardinal often feeds a seed to the female, beak to beak.';
+
+  @override
+  String get birdbookFactCardinal5 =>
+      'The cardinal is the state bird of seven states, more than any other bird.';
+
+  @override
+  String get birdbookFactCardinal6 =>
+      'Female cardinals are warm tan, with red on their wings, tail and crest.';
+
+  @override
+  String get birdbookFactCardinal7 =>
+      'Cardinals sometimes peck at windows because they think their reflection is another bird.';
+
+  @override
+  String get birdbookFactCardinal8 =>
+      'Young cardinals have dark beaks that turn orange-red as they grow up.';
+
+  @override
+  String get birdbookFactCardinal9 =>
+      'A cardinal\'s thick beak is great for cracking open sunflower seeds.';
+
+  @override
+  String get birdbookFactCardinal10 =>
+      'Cardinals can raise up to three sets of babies in one year.';
+
+  @override
+  String get birdbookFactOwl2 =>
+      'Soft, fringed edges on an owl\'s feathers let it fly almost silently.';
+
+  @override
+  String get birdbookFactOwl3 =>
+      'A barn owl can find a mouse in total darkness just by listening.';
+
+  @override
+  String get birdbookFactOwl4 =>
+      'Some owls have one ear higher than the other, which helps them tell exactly where a sound comes from.';
+
+  @override
+  String get birdbookFactOwl5 =>
+      'The \"ears\" on top of some owls\' heads are just feathers. Their real ears are hidden on the sides.';
+
+  @override
+  String get birdbookFactOwl6 =>
+      'Owls swallow small food whole, then cough up the fur and bones as a little pellet.';
+
+  @override
+  String get birdbookFactOwl7 => 'A group of owls is called a parliament.';
+
+  @override
+  String get birdbookFactOwl8 =>
+      'An owl\'s eyes aren\'t round balls. They\'re shaped more like tubes.';
+
+  @override
+  String get birdbookFactOwl9 =>
+      'The elf owl is one of the smallest owls, only about 5 inches tall.';
+
+  @override
+  String get birdbookFactOwl10 =>
+      'Owls live on every continent except Antarctica.';
+
+  @override
+  String get parentalGateTitle => 'Ask a grown-up';
+
+  @override
+  String get parentalGateBody =>
+      'This part is for grown-ups. Answer to continue.';
+
+  @override
+  String parentalGateQuestion(String a, String b) {
+    return 'What is $a × $b?';
+  }
+
+  @override
+  String parentalGateAnswer(String value) {
+    return 'Answer $value';
+  }
+
+  @override
+  String get parentalGateCancel => 'Not now';
+
+  @override
+  String get settingsContact => 'Contact us';
+
+  @override
+  String get contactEmailSubject => 'Featherwell feedback';
+
+  @override
+  String contactEmailBody(String version, String build, String platform) {
+    return '\n\n---\nApp version: $version ($build)\nPlatform: $platform';
+  }
+
+  @override
+  String contactNoMailApp(String email) {
+    return 'Couldn\'t open a mail app. Write to us at $email';
+  }
+
+  @override
+  String get settingsDeleteData => 'Delete my data';
+
+  @override
+  String get deleteDataTitle => 'Delete all your data?';
+
+  @override
+  String get deleteDataBody =>
+      'This erases your level progress, feathers, outfits, Birdbook, Daily Song history and settings on this device. Once online features arrive, it also deletes your anonymous online account and everything saved with it on our server. This can\'t be undone.';
+
+  @override
+  String get deleteDataConfirm => 'Delete everything';
+
+  @override
+  String get deleteDataCancel => 'Keep my data';
+
+  @override
+  String get deleteDataDone => 'Your data was deleted.';
 }

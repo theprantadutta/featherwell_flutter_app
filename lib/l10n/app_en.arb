@@ -1074,5 +1074,310 @@
   "wardrobeTabNeck": "Neck",
   "@wardrobeTabNeck": {
     "description": "Wardrobe tab for items worn at the neck: scarves."
+  },
+  "birdbookFactRobin2": "A robin tilts its head while it hunts so one eye can spot worms moving in the grass.",
+  "@birdbookFactRobin2": {
+    "description": "Real bird fact 2 of 10 about the robin, shown on its Birdbook page."
+  },
+  "birdbookFactRobin3": "Robin eggs are such a pretty sky blue that the color is called robin's egg blue.",
+  "@birdbookFactRobin3": {
+    "description": "Real bird fact 3 of 10 about the robin, shown on its Birdbook page."
+  },
+  "birdbookFactRobin4": "In fall and winter, robins eat lots of berries and fruit instead of worms.",
+  "@birdbookFactRobin4": {
+    "description": "Real bird fact 4 of 10 about the robin, shown on its Birdbook page."
+  },
+  "birdbookFactRobin5": "The American robin is the biggest thrush in North America.",
+  "@birdbookFactRobin5": {
+    "description": "Real bird fact 5 of 10 about the robin, shown on its Birdbook page."
+  },
+  "birdbookFactRobin6": "A robin's song is often said to sound like \"cheerily, cheer up, cheer up.\"",
+  "@birdbookFactRobin6": {
+    "description": "Real bird fact 6 of 10 about the robin, shown on its Birdbook page."
+  },
+  "birdbookFactRobin7": "The mother robin builds the nest, shaping mud and grass into a cup with her chest.",
+  "@birdbookFactRobin7": {
+    "description": "Real bird fact 7 of 10 about the robin, shown on its Birdbook page."
+  },
+  "birdbookFactRobin8": "Baby robins are ready to leave the nest about two weeks after they hatch.",
+  "@birdbookFactRobin8": {
+    "description": "Real bird fact 8 of 10 about the robin, shown on its Birdbook page."
+  },
+  "birdbookFactRobin9": "A robin family can raise up to three sets of babies in one year.",
+  "@birdbookFactRobin9": {
+    "description": "Real bird fact 9 of 10 about the robin, shown on its Birdbook page."
+  },
+  "birdbookFactRobin10": "In winter, robins often sleep together in big groups, sometimes thousands of birds.",
+  "@birdbookFactRobin10": {
+    "description": "Real bird fact 10 of 10 about the robin, shown on its Birdbook page."
+  },
+  "birdbookFactBluebird2": "A bluebird can spot a tiny insect in the grass from about 60 feet away.",
+  "@birdbookFactBluebird2": {
+    "description": "Real bird fact 2 of 10 about the bluebird, shown on its Birdbook page."
+  },
+  "birdbookFactBluebird3": "Bluebirds like to sit on a low perch, then drop to the ground to catch bugs.",
+  "@birdbookFactBluebird3": {
+    "description": "Real bird fact 3 of 10 about the bluebird, shown on its Birdbook page."
+  },
+  "birdbookFactBluebird4": "Eastern bluebirds nest in tree holes, and they happily move into nest boxes too.",
+  "@birdbookFactBluebird4": {
+    "description": "Real bird fact 4 of 10 about the bluebird, shown on its Birdbook page."
+  },
+  "birdbookFactBluebird5": "Most bluebird eggs are pale blue, but a few bluebirds lay white eggs.",
+  "@birdbookFactBluebird5": {
+    "description": "Real bird fact 5 of 10 about the bluebird, shown on its Birdbook page."
+  },
+  "birdbookFactBluebird6": "Young bluebirds sometimes help their parents feed the next set of babies.",
+  "@birdbookFactBluebird6": {
+    "description": "Real bird fact 6 of 10 about the bluebird, shown on its Birdbook page."
+  },
+  "birdbookFactBluebird7": "In winter, bluebirds eat berries like holly, dogwood and juniper.",
+  "@birdbookFactBluebird7": {
+    "description": "Real bird fact 7 of 10 about the bluebird, shown on its Birdbook page."
+  },
+  "birdbookFactBluebird8": "Female bluebirds are softer gray-blue, with brighter blue wings and tail.",
+  "@birdbookFactBluebird8": {
+    "description": "Real bird fact 8 of 10 about the bluebird, shown on its Birdbook page."
+  },
+  "birdbookFactBluebird9": "Bluebird nest boxes put up by people helped bluebirds become common again.",
+  "@birdbookFactBluebird9": {
+    "description": "Real bird fact 9 of 10 about the bluebird, shown on its Birdbook page."
+  },
+  "birdbookFactBluebird10": "A bluebird's song is a soft, gentle warble that's easy to miss.",
+  "@birdbookFactBluebird10": {
+    "description": "Real bird fact 10 of 10 about the bluebird, shown on its Birdbook page."
+  },
+  "birdbookFactFinch2": "Male goldfinches turn bright yellow in spring and a soft olive brown in winter.",
+  "@birdbookFactFinch2": {
+    "description": "Real bird fact 2 of 10 about the finch, shown on its Birdbook page."
+  },
+  "birdbookFactFinch3": "Goldfinches change their body feathers twice a year, in spring and in fall.",
+  "@birdbookFactFinch3": {
+    "description": "Real bird fact 3 of 10 about the finch, shown on its Birdbook page."
+  },
+  "birdbookFactFinch4": "Goldfinches wait until midsummer to nest, when thistles and flowers are full of seeds.",
+  "@birdbookFactFinch4": {
+    "description": "Real bird fact 4 of 10 about the finch, shown on its Birdbook page."
+  },
+  "birdbookFactFinch5": "A goldfinch nest is woven so tightly that it can hold water.",
+  "@birdbookFactFinch5": {
+    "description": "Real bird fact 5 of 10 about the finch, shown on its Birdbook page."
+  },
+  "birdbookFactFinch6": "Goldfinches fly in a bouncy up-and-down path, like a little roller coaster.",
+  "@birdbookFactFinch6": {
+    "description": "Real bird fact 6 of 10 about the finch, shown on its Birdbook page."
+  },
+  "birdbookFactFinch7": "In flight, a goldfinch's call sounds a bit like \"po-ta-to-chip.\"",
+  "@birdbookFactFinch7": {
+    "description": "Real bird fact 7 of 10 about the finch, shown on its Birdbook page."
+  },
+  "birdbookFactFinch8": "Goldfinches are acrobats that can hang upside down to reach seeds.",
+  "@birdbookFactFinch8": {
+    "description": "Real bird fact 8 of 10 about the finch, shown on its Birdbook page."
+  },
+  "birdbookFactFinch9": "The goldfinch is the state bird of Iowa, New Jersey and Washington.",
+  "@birdbookFactFinch9": {
+    "description": "Real bird fact 9 of 10 about the finch, shown on its Birdbook page."
+  },
+  "birdbookFactFinch10": "Goldfinches pull soft thistle fluff into their nests to make a cozy lining.",
+  "@birdbookFactFinch10": {
+    "description": "Real bird fact 10 of 10 about the finch, shown on its Birdbook page."
+  },
+  "birdbookFactParakeet2": "Budgies are a kind of small parrot from Australia.",
+  "@birdbookFactParakeet2": {
+    "description": "Real bird fact 2 of 10 about the parakeet, shown on its Birdbook page."
+  },
+  "birdbookFactParakeet3": "Wild budgies travel long distances across dry land to find water and seeds.",
+  "@birdbookFactParakeet3": {
+    "description": "Real bird fact 3 of 10 about the parakeet, shown on its Birdbook page."
+  },
+  "birdbookFactParakeet4": "Some of a budgie's head feathers glow under ultraviolet light, which budgies can see and people can't.",
+  "@birdbookFactParakeet4": {
+    "description": "Real bird fact 4 of 10 about the parakeet, shown on its Birdbook page."
+  },
+  "birdbookFactParakeet5": "The bare patch above a budgie's beak is often blue on grown-up males and brown on females.",
+  "@birdbookFactParakeet5": {
+    "description": "Real bird fact 5 of 10 about the parakeet, shown on its Birdbook page."
+  },
+  "birdbookFactParakeet6": "A budgie named Puck learned more than 1,700 words.",
+  "@birdbookFactParakeet6": {
+    "description": "Real bird fact 6 of 10 about the parakeet, shown on its Birdbook page."
+  },
+  "birdbookFactParakeet7": "Budgies have two toes pointing forward and two pointing back, perfect for gripping branches.",
+  "@birdbookFactParakeet7": {
+    "description": "Real bird fact 7 of 10 about the parakeet, shown on its Birdbook page."
+  },
+  "birdbookFactParakeet8": "Budgies use their beak like an extra foot when they climb.",
+  "@birdbookFactParakeet8": {
+    "description": "Real bird fact 8 of 10 about the parakeet, shown on its Birdbook page."
+  },
+  "birdbookFactParakeet9": "Wild budgies usually nest inside holes in trees.",
+  "@birdbookFactParakeet9": {
+    "description": "Real bird fact 9 of 10 about the parakeet, shown on its Birdbook page."
+  },
+  "birdbookFactParakeet10": "Blue, white and other budgie colors came from pet budgies; wild ones are green and yellow.",
+  "@birdbookFactParakeet10": {
+    "description": "Real bird fact 10 of 10 about the parakeet, shown on its Birdbook page."
+  },
+  "birdbookFactCardinal2": "Cardinals don't fly south for winter. They stay near home all year.",
+  "@birdbookFactCardinal2": {
+    "description": "Real bird fact 2 of 10 about the cardinal, shown on its Birdbook page."
+  },
+  "birdbookFactCardinal3": "A cardinal's red comes from colorful pigments in the berries and seeds it eats.",
+  "@birdbookFactCardinal3": {
+    "description": "Real bird fact 3 of 10 about the cardinal, shown on its Birdbook page."
+  },
+  "birdbookFactCardinal4": "A male cardinal often feeds a seed to the female, beak to beak.",
+  "@birdbookFactCardinal4": {
+    "description": "Real bird fact 4 of 10 about the cardinal, shown on its Birdbook page."
+  },
+  "birdbookFactCardinal5": "The cardinal is the state bird of seven states, more than any other bird.",
+  "@birdbookFactCardinal5": {
+    "description": "Real bird fact 5 of 10 about the cardinal, shown on its Birdbook page."
+  },
+  "birdbookFactCardinal6": "Female cardinals are warm tan, with red on their wings, tail and crest.",
+  "@birdbookFactCardinal6": {
+    "description": "Real bird fact 6 of 10 about the cardinal, shown on its Birdbook page."
+  },
+  "birdbookFactCardinal7": "Cardinals sometimes peck at windows because they think their reflection is another bird.",
+  "@birdbookFactCardinal7": {
+    "description": "Real bird fact 7 of 10 about the cardinal, shown on its Birdbook page."
+  },
+  "birdbookFactCardinal8": "Young cardinals have dark beaks that turn orange-red as they grow up.",
+  "@birdbookFactCardinal8": {
+    "description": "Real bird fact 8 of 10 about the cardinal, shown on its Birdbook page."
+  },
+  "birdbookFactCardinal9": "A cardinal's thick beak is great for cracking open sunflower seeds.",
+  "@birdbookFactCardinal9": {
+    "description": "Real bird fact 9 of 10 about the cardinal, shown on its Birdbook page."
+  },
+  "birdbookFactCardinal10": "Cardinals can raise up to three sets of babies in one year.",
+  "@birdbookFactCardinal10": {
+    "description": "Real bird fact 10 of 10 about the cardinal, shown on its Birdbook page."
+  },
+  "birdbookFactOwl2": "Soft, fringed edges on an owl's feathers let it fly almost silently.",
+  "@birdbookFactOwl2": {
+    "description": "Real bird fact 2 of 10 about the owl, shown on its Birdbook page."
+  },
+  "birdbookFactOwl3": "A barn owl can find a mouse in total darkness just by listening.",
+  "@birdbookFactOwl3": {
+    "description": "Real bird fact 3 of 10 about the owl, shown on its Birdbook page."
+  },
+  "birdbookFactOwl4": "Some owls have one ear higher than the other, which helps them tell exactly where a sound comes from.",
+  "@birdbookFactOwl4": {
+    "description": "Real bird fact 4 of 10 about the owl, shown on its Birdbook page."
+  },
+  "birdbookFactOwl5": "The \"ears\" on top of some owls' heads are just feathers. Their real ears are hidden on the sides.",
+  "@birdbookFactOwl5": {
+    "description": "Real bird fact 5 of 10 about the owl, shown on its Birdbook page."
+  },
+  "birdbookFactOwl6": "Owls swallow small food whole, then cough up the fur and bones as a little pellet.",
+  "@birdbookFactOwl6": {
+    "description": "Real bird fact 6 of 10 about the owl, shown on its Birdbook page."
+  },
+  "birdbookFactOwl7": "A group of owls is called a parliament.",
+  "@birdbookFactOwl7": {
+    "description": "Real bird fact 7 of 10 about the owl, shown on its Birdbook page."
+  },
+  "birdbookFactOwl8": "An owl's eyes aren't round balls. They're shaped more like tubes.",
+  "@birdbookFactOwl8": {
+    "description": "Real bird fact 8 of 10 about the owl, shown on its Birdbook page."
+  },
+  "birdbookFactOwl9": "The elf owl is one of the smallest owls, only about 5 inches tall.",
+  "@birdbookFactOwl9": {
+    "description": "Real bird fact 9 of 10 about the owl, shown on its Birdbook page."
+  },
+  "birdbookFactOwl10": "Owls live on every continent except Antarctica.",
+  "@birdbookFactOwl10": {
+    "description": "Real bird fact 10 of 10 about the owl, shown on its Birdbook page."
+  },
+  "parentalGateTitle": "Ask a grown-up",
+  "@parentalGateTitle": {
+    "description": "Parental gate title."
+  },
+  "parentalGateBody": "This part is for grown-ups. Answer to continue.",
+  "@parentalGateBody": {
+    "description": "Parental gate explanation."
+  },
+  "parentalGateQuestion": "What is {a} × {b}?",
+  "@parentalGateQuestion": {
+    "description": "Parental gate multiplication question.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "parentalGateAnswer": "Answer {value}",
+  "@parentalGateAnswer": {
+    "description": "Accessibility label for a parental gate answer button.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "parentalGateCancel": "Not now",
+  "@parentalGateCancel": {
+    "description": "Closes the parental gate."
+  },
+  "settingsContact": "Contact us",
+  "@settingsContact": {
+    "description": "Settings row that opens an email to the developer."
+  },
+  "contactEmailSubject": "Featherwell feedback",
+  "@contactEmailSubject": {
+    "description": "Subject of the contact email."
+  },
+  "contactEmailBody": "\n\n---\nApp version: {version} ({build})\nPlatform: {platform}",
+  "@contactEmailBody": {
+    "description": "Pre-filled footer of the contact email.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      },
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "contactNoMailApp": "Couldn't open a mail app. Write to us at {email}",
+  "@contactNoMailApp": {
+    "description": "Toast when no mail app is available.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDeleteData": "Delete my data",
+  "@settingsDeleteData": {
+    "description": "Destructive settings row that erases all player data."
+  },
+  "deleteDataTitle": "Delete all your data?",
+  "@deleteDataTitle": {
+    "description": "Delete data confirmation title."
+  },
+  "deleteDataBody": "This erases your level progress, feathers, outfits, Birdbook, Daily Song history and settings on this device. Once online features arrive, it also deletes your anonymous online account and everything saved with it on our server. This can't be undone.",
+  "@deleteDataBody": {
+    "description": "Delete data confirmation body."
+  },
+  "deleteDataConfirm": "Delete everything",
+  "@deleteDataConfirm": {
+    "description": "Confirms deleting all data."
+  },
+  "deleteDataCancel": "Keep my data",
+  "@deleteDataCancel": {
+    "description": "Cancels deleting data."
+  },
+  "deleteDataDone": "Your data was deleted.",
+  "@deleteDataDone": {
+    "description": "Toast after data is deleted."
   }
 }
