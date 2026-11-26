@@ -64,3 +64,6 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 - Regenerate: `dart run tool/generate_levels.dart [--only campaign|daily] [--workers 3]` (resumable via `tool/.cache/levels`; bump `generatorRevision` when generation logic changes). Verify from scratch: `--verify`. Validate: `dart run tool/validate_levels.dart`. Curve: `dart run tool/curve_report.dart` → `docs/curve.md`.
 - Keep workers low (3–4): each worker holds solver searches; the machine is shared with other sessions. After a killed run, stop orphaned `generate_levels.dart` processes.
 - Changing the schedule, scoring or seeds changes levels: bump `levelSetVersion` once the game has shipped.
+- Watch `level_abandon` rates for levels 100–150 once there's real data (the curve plateaus around 40–48 there; new species in biome updates will extend the ramp).
+- Daily Songs: unlock after level 15; core rules + thin twigs only (no sleepers/eggs until leaderboard data says otherwise); mean difficulty 28–32.
+- Cosmetic prices: 100–200 feathers; don't tune until there's real spending data.
