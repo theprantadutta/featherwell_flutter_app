@@ -8,12 +8,10 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../state/links.dart';
 import 'felt_snack.dart';
 import 'links.dart';
-import 'parental_gate.dart';
 
-/// Opens [url] outside the game after the parental gate; toasts if nothing opened it.
+/// Opens [url] outside the game; toasts if nothing opened it.
 Future<void> openLink(BuildContext context, WidgetRef ref, String url) async {
   final message = AppLocalizations.of(context).linkOpenFailed;
-  if (!await showParentalGate(context)) return;
   final opened = await ref.read(linkLauncherProvider).open(url);
   if (!opened && context.mounted) showFeltSnack(context, message);
 }
@@ -26,10 +24,9 @@ String contactMailto({
     'mailto:$contactEmail?subject=${Uri.encodeComponent(subject)}'
     '&body=${Uri.encodeComponent(body)}';
 
-/// Opens the player's mail app (after the parental gate) to write to us.
+/// Opens the player's mail app to write to us.
 Future<void> openContactEmail(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
-  if (!await showParentalGate(context)) return;
   var version = '?', build = '?';
   try {
     final info = await PackageInfo.fromPlatform();

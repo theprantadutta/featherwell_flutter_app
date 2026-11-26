@@ -1756,36 +1756,6 @@ abstract class AppLocalizations {
   /// **'Owls live on every continent except Antarctica.'**
   String get birdbookFactOwl10;
 
-  /// Parental gate title.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask a grown-up'**
-  String get parentalGateTitle;
-
-  /// Parental gate explanation.
-  ///
-  /// In en, this message translates to:
-  /// **'This part is for grown-ups. Answer to continue.'**
-  String get parentalGateBody;
-
-  /// Parental gate multiplication question.
-  ///
-  /// In en, this message translates to:
-  /// **'What is {a} × {b}?'**
-  String parentalGateQuestion(String a, String b);
-
-  /// Accessibility label for a parental gate answer button.
-  ///
-  /// In en, this message translates to:
-  /// **'Answer {value}'**
-  String parentalGateAnswer(String value);
-
-  /// Closes the parental gate.
-  ///
-  /// In en, this message translates to:
-  /// **'Not now'**
-  String get parentalGateCancel;
-
   /// Settings row that opens an email to the developer.
   ///
   /// In en, this message translates to:

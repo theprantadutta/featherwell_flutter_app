@@ -12,7 +12,6 @@ import '../../common/content_width.dart';
 import '../../common/felt_snack.dart';
 import '../../common/links.dart';
 import '../../common/open_link.dart';
-import '../../common/parental_gate.dart';
 import '../../common/screen_header.dart';
 import '../../felt/felt_card.dart';
 import '../../felt/felt_modal.dart';
@@ -133,7 +132,6 @@ class SettingsScreen extends ConsumerWidget {
                       label: l10n.settingsRestore,
                       onTap: () async {
                         final purchases = ref.read(purchaseActionsProvider);
-                        if (!await showParentalGate(context) || !context.mounted) return;
                         if (!purchases.available) {
                           showFeltSnack(context, l10n.settingsComingSoon);
                           return;
@@ -175,10 +173,9 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// Gate, confirm, erase everything (online account first), then start fresh at level 1.
+/// Confirm, erase everything (online account first), then start fresh at level 1.
 Future<void> _deleteData(BuildContext context, WidgetRef ref, bool reduce) async {
   final l10n = AppLocalizations.of(context);
-  if (!await showParentalGate(context) || !context.mounted) return;
   final confirmed = await showFeltModal<bool>(
     context,
     reduceMotion: reduce,

@@ -1291,39 +1291,6 @@
   "@birdbookFactOwl10": {
     "description": "Real bird fact 10 of 10 about the owl, shown on its Birdbook page."
   },
-  "parentalGateTitle": "Ask a grown-up",
-  "@parentalGateTitle": {
-    "description": "Parental gate title."
-  },
-  "parentalGateBody": "This part is for grown-ups. Answer to continue.",
-  "@parentalGateBody": {
-    "description": "Parental gate explanation."
-  },
-  "parentalGateQuestion": "What is {a} × {b}?",
-  "@parentalGateQuestion": {
-    "description": "Parental gate multiplication question.",
-    "placeholders": {
-      "a": {
-        "type": "String"
-      },
-      "b": {
-        "type": "String"
-      }
-    }
-  },
-  "parentalGateAnswer": "Answer {value}",
-  "@parentalGateAnswer": {
-    "description": "Accessibility label for a parental gate answer button.",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "parentalGateCancel": "Not now",
-  "@parentalGateCancel": {
-    "description": "Closes the parental gate."
-  },
   "settingsContact": "Contact us",
   "@settingsContact": {
     "description": "Settings row that opens an email to the developer."

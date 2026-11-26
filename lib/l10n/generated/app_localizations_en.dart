@@ -1019,26 +1019,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Owls live on every continent except Antarctica.';
 
   @override
-  String get parentalGateTitle => 'Ask a grown-up';
-
-  @override
-  String get parentalGateBody =>
-      'This part is for grown-ups. Answer to continue.';
-
-  @override
-  String parentalGateQuestion(String a, String b) {
-    return 'What is $a × $b?';
-  }
-
-  @override
-  String parentalGateAnswer(String value) {
-    return 'Answer $value';
-  }
-
-  @override
-  String get parentalGateCancel => 'Not now';
-
-  @override
   String get settingsContact => 'Contact us';
 
   @override

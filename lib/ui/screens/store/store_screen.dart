@@ -13,7 +13,6 @@ import '../../birds/bird_preview.dart';
 import '../../common/felt_snack.dart';
 import '../../common/links.dart';
 import '../../common/open_link.dart';
-import '../../common/parental_gate.dart';
 import '../../common/screen_header.dart';
 import '../../felt/felt_button.dart';
 import '../../felt/felt_card.dart';
@@ -36,7 +35,6 @@ class StoreScreen extends ConsumerWidget {
     final purchases = ref.read(purchaseActionsProvider);
 
     Future<void> act(Future<void> Function() action) async {
-      if (!await showParentalGate(context) || !context.mounted) return;
       if (!purchases.available) {
         showFeltSnack(context, l10n.storeComingSoon);
         return;
