@@ -5,7 +5,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../state/settings.dart';
 import '../../felt/felt_button.dart';
 import '../../felt/felt_modal.dart';
-import '../../felt/stitch_border.dart';
+import '../../felt/felt_pressable.dart';
 import '../../felt/svg_icon.dart';
 import '../../theme/app_theme.dart';
 
@@ -17,9 +17,8 @@ final class OpenLevel {
   final int id;
 }
 
-/// Pause (13-pause): Music / Sound / Haptics tiles, Resume, Restart, Home and
-/// a link to all settings. Developer rows only outside release builds.
-class PauseSheet extends ConsumerWidget {
+/// Pause (13): sound tiles, Resume/Restart/Home, All settings; dev tools collapsed.
+class PauseSheet extends ConsumerStatefulWidget {
   const PauseSheet({
     super.key,
     required this.subtitle,
@@ -30,173 +29,259 @@ class PauseSheet extends ConsumerWidget {
   final bool showStats;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PauseSheet> createState() => _PauseSheetState();
+}
+
+class _PauseSheetState extends ConsumerState<PauseSheet> {
+  bool _developerOpen = false;
+
+  void _pop(Object action) => Navigator.of(context).pop(action);
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = FeltTextStyles.of(context);
     final colors = FeltColors.of(context);
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
+    final reduce =
+        settings.reduceMotion || MediaQuery.of(context).disableAnimations;
 
     return FeltModalSheet(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.paused, style: text.title, textAlign: TextAlign.center),
-          Text(subtitle,
-              style: text.bodyS.copyWith(color: colors.inkMuted),
-              textAlign: TextAlign.center),
-          const SizedBox(height: 16),
+          Text(
+            l10n.paused,
+            style: text.display.copyWith(color: colors.ink),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            widget.subtitle,
+            style: text.body.copyWith(color: colors.inkMuted),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 20),
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              Expanded(
-                child: _Tile(
-                  icon: 'music',
-                  label: l10n.music,
-                  on: settings.music,
-                  onTap: () => notifier.update((s) => s.copyWith(music: !s.music)),
-                ),
+              _ToggleTile(
+                icon: 'music',
+                label: l10n.music,
+                on: settings.music,
+                reduceMotion: reduce,
+                onTap: () =>
+                    notifier.update((s) => s.copyWith(music: !s.music)),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _Tile(
-                  icon: 'sound',
-                  label: l10n.soundEffects,
-                  on: settings.sound,
-                  onTap: () => notifier.update((s) => s.copyWith(sound: !s.sound)),
-                ),
+              _ToggleTile(
+                icon: 'sound',
+                label: l10n.soundEffects,
+                on: settings.sound,
+                reduceMotion: reduce,
+                onTap: () =>
+                    notifier.update((s) => s.copyWith(sound: !s.sound)),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _Tile(
-                  icon: 'haptics',
-                  label: l10n.haptics,
-                  on: settings.haptics,
-                  onTap: () =>
-                      notifier.update((s) => s.copyWith(haptics: !s.haptics)),
-                ),
+              _ToggleTile(
+                icon: 'haptics',
+                label: l10n.haptics,
+                on: settings.haptics,
+                reduceMotion: reduce,
+                onTap: () =>
+                    notifier.update((s) => s.copyWith(haptics: !s.haptics)),
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 22),
           FeltButton(
             label: l10n.resume,
+            icon: 'play',
             expand: true,
-            onPressed: () => Navigator.of(context).pop(PauseAction.resume),
+            reduceMotion: reduce,
+            onPressed: () => _pop(PauseAction.resume),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
                 child: FeltButton(
                   label: l10n.restart,
+                  icon: 'restart',
                   variant: FeltButtonVariant.quiet,
-                  onPressed: () => Navigator.of(context).pop(PauseAction.restart),
+                  expand: true,
+                  reduceMotion: reduce,
+                  onPressed: () => _pop(PauseAction.restart),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: FeltButton(
                   label: l10n.home,
+                  icon: 'home',
                   variant: FeltButtonVariant.quiet,
-                  onPressed: () => Navigator.of(context).pop(PauseAction.home),
+                  expand: true,
+                  reduceMotion: reduce,
+                  onPressed: () => _pop(PauseAction.home),
                 ),
               ),
             ],
           ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(PauseAction.settings),
-            child: Text(l10n.allSettings,
-                style: text.label.copyWith(color: colors.secondary)),
-          ),
-          if (!const bool.fromEnvironment('dart.vm.product')) ...[
-            const Divider(),
-            SwitchListTile(
-              dense: true,
-              title: Text(l10n.frameStats, style: text.caption),
-              value: showStats,
-              onChanged: (_) => Navigator.of(context).pop(PauseAction.toggleStats),
-            ),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 4,
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(PauseAction.stressTest),
-                  child: Text(l10n.stressTest),
+          const SizedBox(height: 6),
+          Center(
+            child: TextButton.icon(
+              onPressed: () => _pop(PauseAction.settings),
+              icon: SvgIcon('settings', size: 20, color: colors.secondary),
+              label: Text(
+                l10n.allSettings,
+                style: text.label.copyWith(
+                  color: colors.secondary,
+                  fontSize: 16,
                 ),
-                for (final (id, label) in const [
-                  (901, 'Twigs'), (902, 'Sleepy'), (903, 'Eggs'), (904, 'Mixed'),
-                ])
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(OpenLevel(id)),
-                    child: Text(label),
-                  ),
-              ],
+              ),
             ),
-          ],
+          ),
+          if (!const bool.fromEnvironment('dart.vm.product'))
+            _developer(l10n, text, colors),
         ],
       ),
     );
   }
+
+  Widget _developer(
+    AppLocalizations l10n,
+    FeltTextStyles text,
+    FeltColors colors,
+  ) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TextButton(
+          onPressed: () => setState(() => _developerOpen = !_developerOpen),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.pauseDeveloper,
+                style: text.caption.copyWith(color: colors.inkFaint),
+              ),
+              const SizedBox(width: 4),
+              Transform.rotate(
+                angle: _developerOpen ? 1.5708 : 0,
+                child: SvgIcon('forward', size: 14, color: colors.inkFaint),
+              ),
+            ],
+          ),
+        ),
+        if (_developerOpen) ...[
+          SwitchListTile(
+            dense: true,
+            title: Text(l10n.frameStats, style: text.caption),
+            value: widget.showStats,
+            onChanged: (_) => _pop(PauseAction.toggleStats),
+          ),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 4,
+            children: [
+              TextButton(
+                onPressed: () => _pop(PauseAction.stressTest),
+                child: Text(l10n.stressTest),
+              ),
+              for (final (id, label) in const [
+                (901, 'Twigs'),
+                (902, 'Sleepy'),
+                (903, 'Eggs'),
+                (904, 'Mixed'),
+              ])
+                TextButton(
+                  onPressed: () => _pop(OpenLevel(id)),
+                  child: Text(label),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
 }
 
-/// A felt toggle tile: icon + label, lit when on.
-class _Tile extends StatelessWidget {
-  const _Tile({
+/// A felt toggle tile (13): lights green when on, label underneath.
+class _ToggleTile extends StatelessWidget {
+  const _ToggleTile({
     required this.icon,
     required this.label,
     required this.on,
     required this.onTap,
+    required this.reduceMotion,
   });
 
   final String icon;
   final String label;
   final bool on;
   final VoidCallback onTap;
+  final bool reduceMotion;
 
   @override
   Widget build(BuildContext context) {
     final c = FeltColors.of(context);
     final text = FeltTextStyles.of(context);
+    const size = 64.0;
+    const radius = 20.0;
+    final edge = Color.lerp(c.success, Colors.black, 0.25)!;
     return Semantics(
       button: true,
       toggled: on,
       label: label,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 240),
-          curve: Curves.easeOut,
-          height: 86,
-          decoration: BoxDecoration(
-            color: on ? c.success : c.surfaceSunken,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: CustomPaint(
-            foregroundPainter: StitchBorderPainter(
-              color: on ? c.stitchOnColor.withValues(alpha: 0.6) : c.stitch,
-              outerRadius: 18,
-              inset: 5,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SvgIcon(icon, size: 26, color: on ? c.onPrimary : c.inkMuted),
-                const SizedBox(height: 6),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(label,
-                        maxLines: 1,
-                        style: text.caption
-                            .copyWith(color: on ? c.onPrimary : c.ink)),
+      excludeSemantics: true,
+      child: SizedBox(
+        width: 92,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FeltPressable(
+              onPressed: onTap,
+              reduceMotion: reduceMotion,
+              builder: (context, depth) {
+                final edgeH = 5 - 3 * depth;
+                return Padding(
+                  padding: EdgeInsets.only(bottom: 5 - edgeH),
+                  child: AnimatedContainer(
+                    duration: Duration(milliseconds: reduceMotion ? 0 : 240),
+                    curve: Curves.easeOut,
+                    width: size,
+                    height: size,
+                    decoration: BoxDecoration(
+                      color: on ? c.success : c.surfaceSunken,
+                      borderRadius: BorderRadius.circular(radius),
+                      boxShadow: [
+                        BoxShadow(
+                          color: on ? edge : c.surfaceEdge,
+                          offset: Offset(0, edgeH),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: SvgIcon(
+                        icon,
+                        size: 28,
+                        color: on ? Colors.white : c.inkFaint,
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                );
+              },
             ),
-          ),
+            const SizedBox(height: 8),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: text.label.copyWith(color: c.ink, fontSize: 15),
+              ),
+            ),
+          ],
         ),
       ),
     );
