@@ -484,7 +484,12 @@ class _HomeCard extends StatelessWidget {
                     children: [
                       iconBox,
                       const SizedBox(height: 6),
-                      Flexible(child: words(true)),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(width: box.maxWidth, child: words(true)),
+                        ),
+                      ),
                     ],
                   )
                 : Row(
