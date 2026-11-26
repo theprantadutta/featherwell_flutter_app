@@ -10,6 +10,8 @@ import '../../../data/cosmetics/catalog.dart';
 import '../../../engine/model/level.dart';
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../services/analytics/game_events.dart';
+import '../../../state/analytics.dart';
 import '../../../state/economy.dart';
 import '../../../state/services.dart';
 import '../../birds/bird_preview.dart';
@@ -105,8 +107,10 @@ class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
                     round: true,
                     semanticLabel: l10n.shareButton,
                     reduceMotion: reduce,
-                    onPressed: () =>
-                        shareBirdCard(_cardKey, species: s, l10n: l10n),
+                    onPressed: () {
+                      unawaited(ref.read(analyticsProvider).shareBirdCard(species: s.name));
+                      shareBirdCard(_cardKey, species: s, l10n: l10n);
+                    },
                   ),
                 ),
                 Padding(

@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/cosmetics/catalog.dart';
 import '../engine/model/species.dart';
+import '../services/analytics/game_events.dart';
+import 'analytics.dart';
 import 'autopilot.dart';
 import 'store.dart';
 
@@ -16,6 +20,7 @@ class WalletNotifier extends Notifier<int> {
     if (!kAutopilot) {
       ref.read(appStoreProvider).addFeathers(amount, reason: reason, ref: source);
     }
+    unawaited(ref.read(analyticsProvider).feathersEarned(amount: amount, source: reason));
   }
 
   bool spend(int amount, {required String reason, String? source}) {
@@ -24,6 +29,7 @@ class WalletNotifier extends Notifier<int> {
     if (!kAutopilot) {
       ref.read(appStoreProvider).addFeathers(-amount, reason: reason, ref: source);
     }
+    unawaited(ref.read(analyticsProvider).feathersSpent(amount: amount, item: source ?? reason));
     return true;
   }
 }
@@ -41,6 +47,7 @@ class GiftsNotifier extends Notifier<Set<String>> {
     state = {...state, key};
     ref.read(walletProvider.notifier).earn(feathers, reason: 'gift', source: key);
     if (!kAutopilot) ref.read(appStoreProvider).saveGift(key);
+    if (feathers > 0) unawaited(ref.read(analyticsProvider).giftClaimed(gift: key, feathers: feathers));
     return true;
   }
 }
@@ -62,6 +69,9 @@ class BirdbookNotifier extends Notifier<Set<Species>> {
       for (final s in fresh) {
         ref.read(appStoreProvider).saveDiscovered(s);
       }
+    }
+    for (final s in fresh) {
+      unawaited(ref.read(analyticsProvider).birdDiscovered(species: s.name));
     }
     return fresh;
   }
@@ -105,6 +115,7 @@ class WardrobeNotifier extends Notifier<Wardrobe> {
     state = Wardrobe(
         owned: {...state.owned, item.id}, packs: state.packs, equipped: state.equipped);
     if (!kAutopilot) ref.read(appStoreProvider).saveOwnedItem(item.id);
+    unawaited(ref.read(analyticsProvider).cosmeticBought(item: item.id, price: price));
     return true;
   }
 
@@ -115,9 +126,11 @@ class WardrobeNotifier extends Notifier<Wardrobe> {
     if (!kAutopilot) ref.read(appStoreProvider).saveOwnedPack(pack);
   }
 
-  void equip(Species species, CosmeticItem item) {
-    if (!state.owns(item)) return;
+  /// [trial]: a 24 h outfit trial from rewarded videos (not owned).
+  void equip(Species species, CosmeticItem item, {bool trial = false}) {
+    if (!trial && !state.owns(item)) return;
     _set(species, item.slot, item.id);
+    unawaited(ref.read(analyticsProvider).cosmeticEquipped(item: item.id, species: species.name));
   }
 
   void unequip(Species species, AccessorySlot slot) => _set(species, slot, null);

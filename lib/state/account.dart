@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/account/account_service.dart';
+import '../services/analytics/game_events.dart';
+import 'analytics.dart';
 import 'daily.dart';
 import 'economy.dart';
 import 'progress.dart';
@@ -17,6 +19,7 @@ final class DataEraser {
   final Ref _ref;
 
   Future<AccountDeletionResult> eraseEverything() async {
+    await _ref.read(analyticsProvider).deleteData();
     final account = _ref.read(accountServiceProvider);
     var result = AccountDeletionResult.noAccount;
     if (account.hasAccount) {

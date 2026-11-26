@@ -11,7 +11,11 @@ import '../../../engine/model/piece.dart';
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../services/audio/audio_service.dart';
+import '../../../state/analytics.dart';
+import '../../../services/analytics/game_events.dart';
 import '../../../state/autopilot.dart';
+import '../../../state/day0.dart';
+import '../../../state/game/level_telemetry.dart';
 import '../../../state/debug_levels.dart';
 import '../../../state/game/game_session.dart';
 import '../../../data/levels/level_repository.dart';
@@ -95,10 +99,15 @@ class _GameScreenState extends ConsumerState<GameScreen>
   Timer? _fallbackBeats;
 
   AudioService? _audio;
+  late final LevelTelemetry _telemetry;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    _telemetry = LevelTelemetry(ref.read(analyticsProvider));
+    _lifecycle = AppLifecycleListener(
+        onHide: () => _levelOrNull == null ? null : _telemetry.background(moves: _session.moves));
     _ticker.start();
     if (kAutopilot) _autopilotLoop();
   }
@@ -120,6 +129,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   @override
   void dispose() {
+    if (_levelOrNull != null) _telemetry.leave(moves: _session.moves);
+    _lifecycle.dispose();
     _volumeSub?.cancel();
     _ticker.dispose();
     _beats?.cancel();
@@ -195,6 +206,11 @@ class _GameScreenState extends ConsumerState<GameScreen>
     ref
         .read(birdbookProvider.notifier)
         .discover(_level.board.pieces.map((p) => p.species));
+    _telemetry.start(_level, daily: widget.daily);
+    if (widget.daily) {
+      unawaited(ref.read(analyticsProvider).dailyStart(puzzleId: dailyPuzzleId(DateTime.now())));
+    }
+    ref.read(day0Provider).onLevelStart(DateTime.now());
     _coachBranch = null;
     _coachTimer?.cancel();
     final progress = ref.read(progressProvider);
@@ -382,6 +398,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
           :final woke, :final hatched):
         scene.move(from, to, count,
             completed: completed, woke: woke, hatched: hatched);
+        _telemetry.move();
         _afterMove();
       case Ignored():
         break;
@@ -391,6 +408,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   void _undo() {
     if (!_session.undo()) return;
+    _telemetry.undo();
     _checkSerial++;
     _solvableAt.removeWhere((k, _) => k > _session.moves);
     _scene?.resync(_session.board);
@@ -411,6 +429,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
   }
 
   void _restart() {
+    _telemetry.restart(moves: _session.moves);
     _checkSerial++;
     _solvableAt.clear();
     _arrangement.clear();
@@ -426,6 +445,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   /// A new level has a new tree, so the scene is rebuilt against its layout.
   void _loadLevel(LevelDef level) {
+    if (_levelOrNull != null) _telemetry.leave(moves: _session.moves);
     final biomeChanged = level.biome != _levelOrNull?.biome;
     _levelOrNull = level;
     _onLevelShown();
@@ -464,6 +484,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
     _hintBusy = false;
     if (!mounted || outcome is! HintResolved) return;
     if (!onboarding) allowance.use(today);
+    _telemetry.hint(onboarding ? 'free' : onUs ? 'house' : 'allowance');
     if (onUs) _toast(l10n.hintOnUs);
     if (!onboarding) _session.recordHint();
     _scene
@@ -508,10 +529,12 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   /// Undoes back to the last state the solver confirmed (or the start).
   void _rewindToLastGood() {
+    final before = _session.moves;
     while (_session.canUndo && _solvableAt[_session.moves] != true) {
       _session.undo();
     }
     _solvableAt.removeWhere((k, _) => k > _session.moves);
+    _telemetry.rewind(before - _session.moves);
     _scene?.resync(_session.board);
     _resyncSong();
     setState(() {});
@@ -526,6 +549,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   void _addExtraBranch() {
     _session.addHelperBranch();
+    _telemetry.extraBranchUsed();
     _scene?.syncBranchCount(_session.board.length);
     // Rewarded ad in Phase 8; with no ad available it's on the house.
     _toast(AppLocalizations.of(context).hintOnUs);
@@ -536,6 +560,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
     _softSheetOpen = true;
     final helps = await _extraBranchHelps();
     if (!mounted) return;
+    _telemetry.stuck('soft');
+    if (helps) _telemetry.extraBranchOffered();
     final l10n = AppLocalizations.of(context);
     final choice = await showFeltModal<String>(
       context,
@@ -583,6 +609,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
   Future<void> _showStuck() async {
     final helps = await _extraBranchHelps();
     if (!mounted) return;
+    _telemetry.stuck('hard');
+    if (helps) _telemetry.extraBranchOffered();
     final l10n = AppLocalizations.of(context);
     final choice = await showFeltModal<String>(
       context,
@@ -638,6 +666,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
     audio?.music.playFullArrangement();
     audio?.music.playSting();
     final stars = _session.stars;
+    _telemetry.complete(moves: _session.moves, stars: stars);
+    if (!widget.daily) ref.read(day0Provider).onLevelComplete(_level.id, DateTime.now());
     var feathers = 0;
     var gift = 0;
     if (widget.daily) {

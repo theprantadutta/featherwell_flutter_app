@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import '../../services/analytics/game_events.dart';
+import '../../state/analytics.dart';
 import '../../state/links.dart';
 import 'felt_snack.dart';
 import 'links.dart';
@@ -27,6 +30,7 @@ String contactMailto({
 /// Opens the player's mail app to write to us.
 Future<void> openContactEmail(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
+  unawaited(ref.read(analyticsProvider).contactUs());
   var version = '?', build = '?';
   try {
     final info = await PackageInfo.fromPlatform();

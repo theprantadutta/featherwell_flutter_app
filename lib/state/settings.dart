@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../services/analytics/game_events.dart';
+import 'analytics.dart';
 import 'store.dart';
 
 enum ThemeChoice { light, dark, system }
@@ -44,8 +48,21 @@ class SettingsNotifier extends Notifier<Settings> {
   Settings build() => ref.read(appStoreProvider).snapshot.settings;
 
   void update(Settings Function(Settings) change) {
+    final before = state;
     state = change(state);
     ref.read(appStoreProvider).saveSettings(state);
+    for (final (name, old, now) in [
+      ('theme', before.theme.name, state.theme.name),
+      ('music', before.music, state.music),
+      ('sound', before.sound, state.sound),
+      ('haptics', before.haptics, state.haptics),
+      ('reduce_motion', before.reduceMotion, state.reduceMotion),
+      ('bold_silhouettes', before.boldSilhouettes, state.boldSilhouettes),
+    ]) {
+      if (old != now) {
+        unawaited(ref.read(analyticsProvider).settingsChanged(setting: name, value: now));
+      }
+    }
   }
 }
 
