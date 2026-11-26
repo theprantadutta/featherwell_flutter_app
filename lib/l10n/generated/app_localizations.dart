@@ -1377,6 +1377,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Party Time'**
   String get wardrobePackParty;
+
+  /// Eyebrow over the six instruments on the level-complete card.
+  ///
+  /// In en, this message translates to:
+  /// **'The full song'**
+  String get completeFullSong;
+
+  /// Collapsed developer tools row in the pause sheet (debug builds only).
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get pauseDeveloper;
+
+  /// Example banner on the third How to play slide.
+  ///
+  /// In en, this message translates to:
+  /// **'Parakeet flock!'**
+  String get howToSongBanner;
+
+  /// Example banner chip on the third How to play slide.
+  ///
+  /// In en, this message translates to:
+  /// **'Marimba joins the song'**
+  String get howToSongChip;
 }
 
 class _AppLocalizationsDelegate

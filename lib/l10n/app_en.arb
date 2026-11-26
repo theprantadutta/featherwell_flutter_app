@@ -1038,5 +1038,21 @@
   "wardrobePackParty": "Party Time",
   "@wardrobePackParty": {
     "description": "Outfit pack name."
+  },
+  "completeFullSong": "The full song",
+  "@completeFullSong": {
+    "description": "Eyebrow over the six instruments on the level-complete card."
+  },
+  "pauseDeveloper": "Developer",
+  "@pauseDeveloper": {
+    "description": "Collapsed developer tools row in the pause sheet (debug builds only)."
+  },
+  "howToSongBanner": "Parakeet flock!",
+  "@howToSongBanner": {
+    "description": "Example banner on the third How to play slide."
+  },
+  "howToSongChip": "Marimba joins the song",
+  "@howToSongChip": {
+    "description": "Example banner chip on the third How to play slide."
   }
 }

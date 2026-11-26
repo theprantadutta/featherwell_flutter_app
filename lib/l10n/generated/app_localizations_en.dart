@@ -775,4 +775,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wardrobePackParty => 'Party Time';
+
+  @override
+  String get completeFullSong => 'The full song';
+
+  @override
+  String get pauseDeveloper => 'Developer';
+
+  @override
+  String get howToSongBanner => 'Parakeet flock!';
+
+  @override
+  String get howToSongChip => 'Marimba joins the song';
 }
