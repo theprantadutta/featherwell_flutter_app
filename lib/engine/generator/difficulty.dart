@@ -65,6 +65,21 @@ DifficultyReport scoreDifficulty(Board board, List<Move> solution,
   var decisions = 0;
   var trapSum = 0.0;
   var current = board;
+  // Exact distance per canonical state: >= 0 moves, -1 unsolvable, -2 unknown.
+  final distance = <String, int>{};
+  var walk = board;
+  for (var i = 0; i <= solution.length; i++) {
+    distance[canonicalKey(walk)] = solution.length - i;
+    if (i < solution.length) walk = applyMove(walk, solution[i]).board;
+  }
+  int distanceOf(Board b, String key) => distance.putIfAbsent(key, () {
+        final r = solve(b, nodeBudget: nodeBudget);
+        return switch (r) {
+          Solved(:final moves) => moves.length,
+          Unsolvable() => -1,
+          BudgetExceeded() => -2,
+        };
+      });
   for (var i = 0; i < solution.length; i++) {
     final remaining = solution.length - i;
     final seen = <String>{canonicalKey(current)};
@@ -76,16 +91,15 @@ DifficultyReport scoreDifficulty(Board board, List<Move> solution,
       if (!_isPlausible(current, move)) continue;
       final outcome = applyMove(current, move);
       final next = outcome.board;
-      if (!seen.add(canonicalKey(next))) continue;
+      final key = canonicalKey(next);
+      if (!seen.add(key)) continue;
       options++;
       final isProductive = _isProductive(current, outcome);
       if (isProductive) productive++;
-      final within = solvableWithin(next, remaining - 1, nodeBudget: nodeBudget);
-      if (within == true) continue;
+      final d = distanceOf(next, key);
+      if (d >= 0 && d <= remaining - 1) continue;
       if (isProductive) costlyProductive = true;
-      if (solvableWithin(next, 1 << 20, nodeBudget: nodeBudget) == false) {
-        traps++;
-      }
+      if (d == -1) traps++;
     }
     final optimalIsPark =
         !_isProductive(current, applyMove(current, solution[i]));
