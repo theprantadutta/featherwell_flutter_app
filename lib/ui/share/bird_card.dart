@@ -9,6 +9,7 @@ import '../../engine/model/species.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../services/share/share_links.dart';
 import '../birds/bird_preview.dart';
+import '../common/brand_logo.dart';
 import '../felt/stitch_border.dart';
 import '../felt/svg_icon.dart';
 import '../felt/instrument_tray.dart';
@@ -76,7 +77,7 @@ class BirdCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 14),
-            Text(l10n.shareCardFooter, style: text.caption),
+            BrandLockup(width: 150, semanticLabel: l10n.shareCardFooter),
           ],
         ),
       ),

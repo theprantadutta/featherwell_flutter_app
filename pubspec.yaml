@@ -57,6 +57,7 @@ dependencies:
   firebase_crashlytics: ^6.1.0
   google_mobile_ads: ^9.2.0
   app_tracking_transparency: ^2.0.7
+  flutter_native_splash: 2.4.8
 
 dev_dependencies:
   flutter_test:
@@ -70,6 +71,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.35.3
   build_runner: ^2.17.1
+  flutter_launcher_icons: 0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -95,6 +97,7 @@ flutter:
     - assets/motion/
     - assets/design/
     - assets/icons/
+    - assets/brand/
     - assets/textures/
     - assets/backgrounds/meadow/day/
     - assets/backgrounds/meadow/day/tree/

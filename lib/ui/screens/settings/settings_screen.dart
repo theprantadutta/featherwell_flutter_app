@@ -11,6 +11,7 @@ import '../../../state/settings.dart';
 import '../../common/content_width.dart';
 import '../../common/felt_snack.dart';
 import '../../../state/ads.dart';
+import '../../common/brand_logo.dart';
 import '../../common/links.dart';
 import '../../common/open_link.dart';
 import '../../common/screen_header.dart';
@@ -164,7 +165,9 @@ class SettingsScreen extends ConsumerWidget {
                       onTap: () => _deleteData(context, ref, reduce),
                     ),
                   ]),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 22),
+                  Center(child: BrandLockup(width: 140, semanticLabel: l10n.appTitle)),
+                  const SizedBox(height: 8),
                   if (info != null)
                     Text(
                       l10n.settingsVersion(info.version, info.buildNumber),
