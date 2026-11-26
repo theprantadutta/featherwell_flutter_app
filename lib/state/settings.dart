@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'store.dart';
+
 enum ThemeChoice { light, dark, system }
 
 final class Settings {
@@ -37,12 +39,14 @@ final class Settings {
       );
 }
 
-/// In-memory for the vertical slice; persisted with Drift in Phase 7.
 class SettingsNotifier extends Notifier<Settings> {
   @override
-  Settings build() => const Settings();
+  Settings build() => ref.read(appStoreProvider).snapshot.settings;
 
-  void update(Settings Function(Settings) change) => state = change(state);
+  void update(Settings Function(Settings) change) {
+    state = change(state);
+    ref.read(appStoreProvider).saveSettings(state);
+  }
 }
 
 final settingsProvider =

@@ -25,7 +25,7 @@ const campaignPeak = 42.0;
 const dailyTarget = 30.0;
 
 const campaignCandidates = 10;
-const dailyCandidates = 6;
+const dailyCandidates = 10;
 
 /// Runs [jobs] on up to [workers] isolates; results come back in job order.
 Future<List<R>> runPool<J, R>(
@@ -51,7 +51,7 @@ Future<List<R>> runPool<J, R>(
 }
 
 /// Bump whenever generation logic changes, so stale cached pools are ignored.
-const generatorRevision = 2;
+const generatorRevision = 3;
 
 /// Finished slot pools are cached (gitignored) so an interrupted run resumes
 /// where it stopped. Pools keep exact scores, so cached and fresh runs pick

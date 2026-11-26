@@ -41,7 +41,10 @@ const gameHudHeight = 76.0;
 const gameBottomHeight = 92.0;
 
 class GameScreen extends ConsumerStatefulWidget {
-  const GameScreen({super.key});
+  const GameScreen({super.key, this.daily = false});
+
+  /// Plays today's Daily Song instead of the campaign level.
+  final bool daily;
 
   @override
   ConsumerState<GameScreen> createState() => _GameScreenState();

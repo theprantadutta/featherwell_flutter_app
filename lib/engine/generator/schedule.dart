@@ -107,10 +107,10 @@ List<SlotSpec> dailySlots(int count) => [
       for (var i = 0; i < count; i++) dailySlot(i),
     ];
 
+/// Twigs are the only spare space: a fully empty branch makes dailies too easy.
 const _dailyShapes = <List<int>>[
-  [4, 4, 4, 4, 4, 4, 4, 3],
   [4, 4, 4, 4, 4, 4, 3, 2],
-  [4, 4, 4, 4, 4, 4, 4, 2],
+  [4, 4, 4, 4, 4, 4, 2, 2],
   [4, 4, 4, 4, 4, 4, 3, 3],
 ];
 
@@ -119,5 +119,5 @@ SlotSpec dailySlot(int index) => SlotSpec(
       biome: Biome.values[index % 3],
       species: _all,
       capacities: _dailyShapes[(index ~/ 3) % _dailyShapes.length],
-      maxTrapRate: 0.25,
+      maxTrapRate: 0.3,
     );
