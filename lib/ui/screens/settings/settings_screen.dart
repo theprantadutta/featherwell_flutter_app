@@ -7,6 +7,8 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../state/purchases_stub.dart';
 import '../../../state/settings.dart';
 import '../../common/felt_snack.dart';
+import '../../common/links.dart';
+import '../../common/open_link.dart';
 import '../../common/screen_header.dart';
 import '../../felt/felt_card.dart';
 import '../../felt/felt_segmented.dart';
@@ -130,7 +132,12 @@ class SettingsScreen extends ConsumerWidget {
                     _Row(
                       icon: 'shield',
                       label: l10n.settingsPrivacy,
-                      onTap: () => showFeltSnack(context, l10n.settingsComingSoon),
+                      onTap: () => openLink(context, ref, privacyPolicyUrl),
+                    ),
+                    _Row(
+                      icon: 'book',
+                      label: l10n.settingsTerms,
+                      onTap: () => openLink(context, ref, termsOfServiceUrl),
                     ),
                   ]),
                   const SizedBox(height: 14),

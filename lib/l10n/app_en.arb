@@ -456,6 +456,14 @@
   "@settingsPrivacy": {
     "description": "Settings row."
   },
+  "settingsTerms": "Terms of service",
+  "@settingsTerms": {
+    "description": "Settings row; opens the terms of service web page."
+  },
+  "linkOpenFailed": "Couldn't open the page",
+  "@linkOpenFailed": {
+    "description": "Shown when a web link (privacy policy, terms) fails to open."
+  },
   "settingsVersion": "Featherwell {version} (build {build})",
   "@settingsVersion": {
     "description": "Settings footer.",
@@ -549,6 +557,14 @@
   "storeRestore": "Restore purchases",
   "@storeRestore": {
     "description": "Store link."
+  },
+  "storePrivacy": "Privacy policy",
+  "@storePrivacy": {
+    "description": "Small link in the store footer."
+  },
+  "storeTerms": "Terms",
+  "@storeTerms": {
+    "description": "Small link in the store footer; opens the terms of service."
   },
   "storeComingSoon": "Coming soon",
   "@storeComingSoon": {

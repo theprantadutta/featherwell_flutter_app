@@ -652,6 +652,18 @@ abstract class AppLocalizations {
   /// **'Privacy policy'**
   String get settingsPrivacy;
 
+  /// Settings row; opens the terms of service web page.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of service'**
+  String get settingsTerms;
+
+  /// Shown when a web link (privacy policy, terms) fails to open.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the page'**
+  String get linkOpenFailed;
+
   /// Settings footer.
   ///
   /// In en, this message translates to:
@@ -765,6 +777,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore purchases'**
   String get storeRestore;
+
+  /// Small link in the store footer.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get storePrivacy;
+
+  /// Small link in the store footer; opens the terms of service.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get storeTerms;
 
   /// Shown until purchases are available.
   ///

@@ -341,6 +341,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacy => 'Privacy policy';
 
   @override
+  String get settingsTerms => 'Terms of service';
+
+  @override
+  String get linkOpenFailed => 'Couldn\'t open the page';
+
+  @override
   String settingsVersion(String version, String build) {
     return 'Featherwell $version (build $build)';
   }
@@ -403,6 +409,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeRestore => 'Restore purchases';
+
+  @override
+  String get storePrivacy => 'Privacy policy';
+
+  @override
+  String get storeTerms => 'Terms';
 
   @override
   String get storeComingSoon => 'Coming soon';

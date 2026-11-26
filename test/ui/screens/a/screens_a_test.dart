@@ -1,7 +1,10 @@
 import 'package:featherwell_flutter_app/main.dart';
+import 'package:featherwell_flutter_app/services/links/link_launcher.dart';
+import 'package:featherwell_flutter_app/state/links.dart';
 import 'package:featherwell_flutter_app/state/services.dart';
 import 'package:featherwell_flutter_app/state/settings.dart';
 import 'package:featherwell_flutter_app/state/store.dart';
+import 'package:featherwell_flutter_app/ui/common/links.dart';
 import 'package:featherwell_flutter_app/ui/felt/felt_toggle.dart';
 import 'package:featherwell_flutter_app/ui/routing/router.dart';
 import 'package:featherwell_flutter_app/ui/theme/app_theme.dart';
@@ -12,6 +15,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 const _sizes = [Size(360, 640), Size(430, 932)];
+
+/// Records opened links instead of leaving the app.
+final class _FakeLinks implements LinkLauncher {
+  _FakeLinks({this.succeeds = true});
+  final bool succeeds;
+  final opened = <String>[];
+
+  @override
+  Future<bool> open(String url) async {
+    opened.add(url);
+    return succeeds;
+  }
+}
 
 Finder _toggle(String label) => find.byWidgetPredicate(
     (w) => w is FeltToggle && w.semanticLabel == label);
@@ -31,6 +47,7 @@ Future<ProviderContainer> _pump(
   required Size size,
   bool dark = false,
   AppSnapshot snapshot = const AppSnapshot(),
+  LinkLauncher? links,
 }) async {
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
@@ -38,6 +55,7 @@ Future<ProviderContainer> _pump(
   final container = ProviderContainer(overrides: [
     appStoreProvider.overrideWithValue(MemoryAppStore(snapshot)),
     audioProvider.overrideWith((ref) async => null),
+    linkLauncherProvider.overrideWithValue(links ?? _FakeLinks()),
   ]);
   addTearDown(container.dispose);
   await tester.pumpWidget(UncontrolledProviderScope(
@@ -146,5 +164,47 @@ void main() {
     await _settle(tester, seconds: 1);
     expect(find.text('Got it'), findsOneWidget);
     expect(find.text('Skip'), findsNothing);
+  });
+
+  testWidgets('settings opens the privacy policy and terms', (tester) async {
+    final links = _FakeLinks();
+    await _pump(tester,
+        location: Routes.settings, size: _sizes.last, links: links);
+    await tester.scrollUntilVisible(find.text('Terms of service'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await _settle(tester, seconds: 0.5);
+    await tester.tap(find.text('Privacy policy'));
+    await _settle(tester, seconds: 0.3);
+    await tester.tap(find.text('Terms of service'));
+    await _settle(tester, seconds: 0.3);
+    expect(links.opened, [privacyPolicyUrl, termsOfServiceUrl]);
+    expect(find.text('Coming soon'), findsNothing);
+  });
+
+  testWidgets('settings says so when a link fails to open', (tester) async {
+    await _pump(tester,
+        location: Routes.settings,
+        size: _sizes.last,
+        links: _FakeLinks(succeeds: false));
+    await tester.scrollUntilVisible(find.text('Privacy policy'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await _settle(tester, seconds: 0.5);
+    await tester.tap(find.text('Privacy policy'));
+    await _settle(tester, seconds: 0.3);
+    expect(find.text("Couldn't open the page"), findsOneWidget);
+  });
+
+  testWidgets('store footer links open the privacy policy and terms',
+      (tester) async {
+    final links = _FakeLinks();
+    await _pump(tester, location: Routes.store, size: _sizes.last, links: links);
+    await tester.scrollUntilVisible(find.text('Terms'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await _settle(tester, seconds: 0.5);
+    await tester.tap(find.text('Privacy policy'));
+    await _settle(tester, seconds: 0.3);
+    await tester.tap(find.text('Terms'));
+    await _settle(tester, seconds: 0.3);
+    expect(links.opened, [privacyPolicyUrl, termsOfServiceUrl]);
   });
 }

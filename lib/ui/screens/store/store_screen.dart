@@ -9,6 +9,8 @@ import '../../../state/economy.dart';
 import '../../../state/purchases_stub.dart';
 import '../../birds/bird_preview.dart';
 import '../../common/felt_snack.dart';
+import '../../common/links.dart';
+import '../../common/open_link.dart';
 import '../../common/screen_header.dart';
 import '../../felt/felt_button.dart';
 import '../../felt/felt_card.dart';
@@ -125,6 +127,11 @@ class StoreScreen extends ConsumerWidget {
                           style: text.label.copyWith(color: c.secondary, fontSize: 16)),
                     ),
                   ),
+                  const SizedBox(height: 4),
+                  _LegalLinks(
+                    onPrivacy: () => openLink(context, ref, privacyPolicyUrl),
+                    onTerms: () => openLink(context, ref, termsOfServiceUrl),
+                  ),
                 ],
               ),
             ),
@@ -148,6 +155,36 @@ Color _heroColor(BuildContext context) {
 /// Pack pictures stay light pastels in both themes (the mockup's felt swatches).
 Color _pastel(Species s) => Color.alphaBlend(
     speciesPalettes[s.name]!.light.withValues(alpha: 0.42), const Color(0xFFFFFBF5));
+
+/// Small privacy and terms links under the store.
+class _LegalLinks extends StatelessWidget {
+  const _LegalLinks({required this.onPrivacy, required this.onTerms});
+  final VoidCallback onPrivacy;
+  final VoidCallback onTerms;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = FeltColors.of(context);
+    final style = FeltTextStyles.of(context)
+        .caption
+        .copyWith(color: c.inkMuted, decoration: TextDecoration.underline);
+    Widget link(String label, VoidCallback onTap) => TextButton(
+          onPressed: onTap,
+          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+          child: Text(label, style: style),
+        );
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        link(l10n.storePrivacy, onPrivacy),
+        Text('·', style: style.copyWith(decoration: TextDecoration.none)),
+        link(l10n.storeTerms, onTerms),
+      ],
+    );
+  }
+}
 
 class _BundleCard extends StatelessWidget {
   const _BundleCard({required this.onBuy});
