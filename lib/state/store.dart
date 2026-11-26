@@ -109,6 +109,9 @@ abstract interface class AppStore {
   void saveDaily(DailyRecord record);
   void saveHintsUsed(String date, int count);
   void saveGift(String key);
+
+  /// Deletes every saved row ("Delete my data"); the snapshot returns to a fresh install.
+  Future<void> eraseAll();
 }
 
 /// In-memory store that keeps its snapshot current (tests and the DB fallback).
@@ -162,6 +165,11 @@ final class MemoryAppStore implements AppStore {
   @override
   void saveGift(String key) =>
       _set((s) => s.copyWith(giftsClaimed: {...s.giftsClaimed, key}));
+  @override
+  Future<void> eraseAll() async {
+    ledger.clear();
+    snapshot = const AppSnapshot();
+  }
 }
 
 /// Overridden in main() with the loaded Drift store.

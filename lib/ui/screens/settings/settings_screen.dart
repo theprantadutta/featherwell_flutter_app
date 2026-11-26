@@ -2,22 +2,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../common/content_width.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../state/account.dart';
 import '../../../state/purchases_stub.dart';
 import '../../../state/settings.dart';
+import '../../common/content_width.dart';
 import '../../common/felt_snack.dart';
 import '../../common/links.dart';
 import '../../common/open_link.dart';
+import '../../common/parental_gate.dart';
 import '../../common/screen_header.dart';
 import '../../felt/felt_card.dart';
+import '../../felt/felt_modal.dart';
 import '../../felt/felt_segmented.dart';
 import '../../felt/felt_toggle.dart';
 import '../../felt/svg_icon.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
+import 'delete_data_sheet.dart';
 
 final _packageInfoProvider =
     FutureProvider<PackageInfo>((ref) => PackageInfo.fromPlatform());
@@ -116,6 +120,11 @@ class SettingsScreen extends ConsumerWidget {
                       label: l10n.settingsHowToPlay,
                       onTap: () => context.push(Routes.howToPlay),
                     ),
+                    _Row(
+                      icon: 'mail',
+                      label: l10n.settingsContact,
+                      onTap: () => openContactEmail(context, ref),
+                    ),
                   ]),
                   _Section(l10n.settingsAccount),
                   _Group(children: [
@@ -124,6 +133,7 @@ class SettingsScreen extends ConsumerWidget {
                       label: l10n.settingsRestore,
                       onTap: () async {
                         final purchases = ref.read(purchaseActionsProvider);
+                        if (!await showParentalGate(context) || !context.mounted) return;
                         if (!purchases.available) {
                           showFeltSnack(context, l10n.settingsComingSoon);
                           return;
@@ -141,6 +151,12 @@ class SettingsScreen extends ConsumerWidget {
                       label: l10n.settingsTerms,
                       onTap: () => openLink(context, ref, termsOfServiceUrl),
                     ),
+                    _Row(
+                      icon: 'trash',
+                      label: l10n.settingsDeleteData,
+                      danger: true,
+                      onTap: () => _deleteData(context, ref, reduce),
+                    ),
                   ]),
                   const SizedBox(height: 14),
                   if (info != null)
@@ -157,6 +173,23 @@ class SettingsScreen extends ConsumerWidget {
       )),
     );
   }
+}
+
+/// Gate, confirm, erase everything (online account first), then start fresh at level 1.
+Future<void> _deleteData(BuildContext context, WidgetRef ref, bool reduce) async {
+  final l10n = AppLocalizations.of(context);
+  if (!await showParentalGate(context) || !context.mounted) return;
+  final confirmed = await showFeltModal<bool>(
+    context,
+    reduceMotion: reduce,
+    barrierDismissible: true,
+    builder: (_) => DeleteDataSheet(reduceMotion: reduce),
+  );
+  if (confirmed != true || !context.mounted) return;
+  await ref.read(dataEraserProvider).eraseEverything();
+  if (!context.mounted) return;
+  showFeltSnack(context, l10n.deleteDataDone);
+  context.go(Routes.play);
 }
 
 class _Section extends StatelessWidget {
@@ -205,8 +238,10 @@ class _Row extends StatelessWidget {
     this.hint,
     this.trailing,
     this.onTap,
+    this.danger = false,
   });
 
+  final bool danger;
   final String icon;
   final String label;
   final String? hint;
@@ -233,7 +268,7 @@ class _Row extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,
-                child: SvgIcon(icon, size: 20, color: c.inkMuted),
+                child: SvgIcon(icon, size: 20, color: danger ? c.danger : c.inkMuted),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -244,7 +279,8 @@ class _Row extends StatelessWidget {
                     Text(label,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: text.label.copyWith(fontSize: 15)),
+                        style: text.label.copyWith(
+                            fontSize: 15, color: danger ? c.danger : null)),
                     if (hint != null)
                       Text(hint!,
                           maxLines: 2,

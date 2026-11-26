@@ -141,6 +141,22 @@ final class DriftAppStore implements AppStore {
     });
   }
 
+  @override
+  Future<void> eraseAll() {
+    _snapshot = const AppSnapshot();
+    // Runs after pending writes so nothing lands once the tables are empty.
+    final done = _queue.then((_) => db.transaction(() async {
+          for (final table in db.allTables) {
+            await db.delete(table).go();
+          }
+        }));
+    _queue = done.catchError((Object e, StackTrace st) {
+      developer.log('store erase failed: $e',
+          name: 'featherwell.store', error: e, stackTrace: st);
+    });
+    return done;
+  }
+
   Future<void> _outbox(String kind, Map<String, Object?> payload) =>
       db.into(db.syncOutbox).insert(SyncOutboxCompanion.insert(
             kind: kind,

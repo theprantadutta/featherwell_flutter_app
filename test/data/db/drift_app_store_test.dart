@@ -177,4 +177,36 @@ void main() {
     expect(store.snapshot.currentLevel, 9);
     expect(store.snapshot.feathers, 5);
   });
+
+  test('eraseAll empties every table and survives a reopen as a fresh install',
+      () async {
+    var store = await openStore();
+    store
+      ..saveCurrentLevel(12)
+      ..saveLevel(3, const LevelRecord(stars: 3, bestMoves: 9, levelSetVersion: 1))
+      ..addFeathers(250, reason: 'level')
+      ..saveDiscovered(Species.owl)
+      ..saveOwnedItem('beanie-classic')
+      ..saveOwnedPack(OutfitPack.knits)
+      ..saveEquipped(Species.owl, AccessorySlot.head, 'beanie-classic')
+      ..saveHintsUsed('2026-11-26', 2)
+      ..saveGift('level5')
+      ..saveSettings(const Settings(music: false));
+    await store.eraseAll();
+    expect(store.snapshot.feathers, 0);
+    for (final table in store.db.allTables) {
+      expect(await store.db.select(table).get(), isEmpty, reason: table.actualTableName);
+    }
+    store = await reopen(store);
+    final s = store.snapshot;
+    expect(s.currentLevel, 1);
+    expect(s.feathers, 0);
+    expect(s.levels, isEmpty);
+    expect(s.discovered, isEmpty);
+    expect(s.ownedItems, isEmpty);
+    expect(s.equipped, isEmpty);
+    expect(s.giftsClaimed, isEmpty);
+    expect(s.settings.music, isTrue);
+    await store.close();
+  });
 }

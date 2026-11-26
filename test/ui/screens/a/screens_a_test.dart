@@ -4,7 +4,10 @@ import 'package:featherwell_flutter_app/state/links.dart';
 import 'package:featherwell_flutter_app/state/services.dart';
 import 'package:featherwell_flutter_app/state/settings.dart';
 import 'package:featherwell_flutter_app/state/store.dart';
+import 'package:featherwell_flutter_app/state/economy.dart';
+import 'package:featherwell_flutter_app/state/progress.dart';
 import 'package:featherwell_flutter_app/ui/common/links.dart';
+import 'package:featherwell_flutter_app/ui/screens/game/game_screen.dart';
 import 'package:featherwell_flutter_app/ui/felt/felt_toggle.dart';
 import 'package:featherwell_flutter_app/ui/routing/router.dart';
 import 'package:featherwell_flutter_app/ui/theme/app_theme.dart';
@@ -13,6 +16,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
+import '../../common/parental_gate_helper.dart';
 
 const _sizes = [Size(360, 640), Size(430, 932)];
 
@@ -174,9 +179,13 @@ void main() {
         scrollable: find.byType(Scrollable).first);
     await _settle(tester, seconds: 0.5);
     await tester.tap(find.text('Privacy policy'));
-    await _settle(tester, seconds: 0.3);
+    await _settle(tester, seconds: 0.6);
+    await answerParentalGate(tester);
+    await _settle(tester, seconds: 0.6);
     await tester.tap(find.text('Terms of service'));
-    await _settle(tester, seconds: 0.3);
+    await _settle(tester, seconds: 0.6);
+    await answerParentalGate(tester);
+    await _settle(tester, seconds: 0.6);
     expect(links.opened, [privacyPolicyUrl, termsOfServiceUrl]);
     expect(find.text('Coming soon'), findsNothing);
   });
@@ -190,8 +199,108 @@ void main() {
         scrollable: find.byType(Scrollable).first);
     await _settle(tester, seconds: 0.5);
     await tester.tap(find.text('Privacy policy'));
-    await _settle(tester, seconds: 0.3);
+    await _settle(tester, seconds: 0.6);
+    await answerParentalGate(tester);
+    await _settle(tester, seconds: 0.6);
     expect(find.text("Couldn't open the page"), findsOneWidget);
+  });
+
+  testWidgets('a wrong gate answer opens nothing', (tester) async {
+    final links = _FakeLinks();
+    await _pump(tester, location: Routes.settings, size: _sizes.last, links: links);
+    await tester.scrollUntilVisible(find.text('Privacy policy'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await _settle(tester, seconds: 0.5);
+    await tester.tap(find.text('Privacy policy'));
+    await _settle(tester, seconds: 0.6);
+    await answerParentalGate(tester, correctly: false);
+    await _settle(tester, seconds: 0.6);
+    expect(links.opened, isEmpty);
+  });
+
+  testWidgets('Contact us opens a mailto to the developer', (tester) async {
+    final links = _FakeLinks();
+    await _pump(tester, location: Routes.settings, size: _sizes.last, links: links);
+    await tester.scrollUntilVisible(find.text('Contact us'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await _settle(tester, seconds: 0.5);
+    await tester.tap(find.text('Contact us'));
+    await _settle(tester, seconds: 0.6);
+    await answerParentalGate(tester);
+    await _settle(tester, seconds: 0.6);
+    expect(links.opened, hasLength(1));
+    final uri = Uri.parse(links.opened.single);
+    expect(uri.scheme, 'mailto');
+    expect(uri.path, 'prantadutta1997@gmail.com');
+    expect(uri.queryParameters['subject'], 'Featherwell feedback');
+    expect(uri.queryParameters['body'], contains('App version: 1.0.0 (1)'));
+  });
+
+  testWidgets('Contact us shows the address when no mail app opens', (tester) async {
+    await _pump(tester,
+        location: Routes.settings, size: _sizes.last, links: _FakeLinks(succeeds: false));
+    await tester.scrollUntilVisible(find.text('Contact us'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await _settle(tester, seconds: 0.5);
+    await tester.tap(find.text('Contact us'));
+    await _settle(tester, seconds: 0.6);
+    await answerParentalGate(tester);
+    await _settle(tester, seconds: 0.6);
+    expect(find.textContaining('prantadutta1997@gmail.com'), findsOneWidget);
+  });
+
+  testWidgets('Delete my data erases everything and starts over at level 1',
+      (tester) async {
+    final container = await _pump(tester,
+        location: Routes.settings,
+        size: _sizes.last,
+        snapshot: _played(20).copyWith(giftsClaimed: {'level5'}));
+    expect(container.read(walletProvider), 1240);
+    await tester.scrollUntilVisible(find.text('Delete my data'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await _settle(tester, seconds: 0.5);
+    await tester.tap(find.text('Delete my data'));
+    await _settle(tester, seconds: 0.6);
+    await answerParentalGate(tester);
+    await _settle(tester, seconds: 0.6);
+    expect(find.text('Delete all your data?'), findsOneWidget);
+    await tester.tap(find.text('Delete everything'));
+    await _settle(tester, seconds: 3);
+    final s = container.read(appStoreProvider).snapshot;
+    expect(s.feathers, 0);
+    expect(s.levels, isEmpty);
+    expect(s.currentLevel, 1);
+    expect(s.giftsClaimed, isEmpty);
+    expect(container.read(walletProvider), 0);
+    expect(container.read(progressProvider).current, 1);
+    expect(container.read(giftsProvider), isEmpty);
+    expect(find.byType(GameScreen), findsOneWidget);
+  });
+
+  testWidgets('keeping my data changes nothing', (tester) async {
+    final container = await _pump(tester,
+        location: Routes.settings, size: _sizes.last, snapshot: _played(20));
+    await tester.scrollUntilVisible(find.text('Delete my data'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await _settle(tester, seconds: 0.5);
+    await tester.tap(find.text('Delete my data'));
+    await _settle(tester, seconds: 0.6);
+    await answerParentalGate(tester);
+    await _settle(tester, seconds: 0.6);
+    await tester.tap(find.text('Keep my data'));
+    await _settle(tester, seconds: 0.6);
+    expect(container.read(walletProvider), 1240);
+    expect(container.read(appStoreProvider).snapshot.levels, hasLength(20));
+  });
+
+  testWidgets('store purchase buttons ask a grown-up first', (tester) async {
+    await _pump(tester, location: Routes.store, size: _sizes.last);
+    await tester.tap(find.textContaining('Remove Ads ·').first);
+    await _settle(tester, seconds: 0.6);
+    expect(find.text('Ask a grown-up'), findsOneWidget);
+    await answerParentalGate(tester);
+    await _settle(tester, seconds: 0.6);
+    expect(find.text('Coming soon'), findsOneWidget);
   });
 
   testWidgets('store footer links open the privacy policy and terms',
@@ -202,9 +311,13 @@ void main() {
         scrollable: find.byType(Scrollable).first);
     await _settle(tester, seconds: 0.5);
     await tester.tap(find.text('Privacy policy'));
-    await _settle(tester, seconds: 0.3);
+    await _settle(tester, seconds: 0.6);
+    await answerParentalGate(tester);
+    await _settle(tester, seconds: 0.6);
     await tester.tap(find.text('Terms'));
-    await _settle(tester, seconds: 0.3);
+    await _settle(tester, seconds: 0.6);
+    await answerParentalGate(tester);
+    await _settle(tester, seconds: 0.6);
     expect(links.opened, [privacyPolicyUrl, termsOfServiceUrl]);
   });
 }
