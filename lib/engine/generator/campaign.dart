@@ -34,7 +34,7 @@ List<Candidate> candidatesFor(
   int count = 10,
   int maxDeals = 600,
   int maxMoves = 30,
-  int solveBudget = 1500000,
+  int solveBudget = 600000,
 }) {
   final rng = Pcg32(slotSeed(masterSeed, slot.id));
   final spec = DealSpec(

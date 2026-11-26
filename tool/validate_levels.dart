@@ -11,16 +11,19 @@ void main(List<String> args) {
   final resolve = !args.contains('--quick');
   final campaign =
       decodeLevelSet(File('assets/levels/campaign.bin').readAsBytesSync());
-  final daily = decodeLevelSet(File('assets/levels/daily.bin').readAsBytesSync());
+  final dailyFile = File('assets/levels/daily.bin');
+  final daily =
+      dailyFile.existsSync() ? decodeLevelSet(dailyFile.readAsBytesSync()) : null;
   final problems = [
     ...validateCampaign(campaign, resolve: resolve),
-    ...validateDaily(daily, campaign, resolve: resolve),
+    if (daily == null) 'daily.bin is missing'
+    else ...validateDaily(daily, campaign, resolve: resolve),
   ];
   for (final p in problems) {
     print(p);
   }
   print('campaign: ${campaign.levels.length} levels (set v${campaign.levelSetVersion}), '
-      'daily: ${daily.levels.length}, feathers for a full 3-star run: '
+      'daily: ${daily?.levels.length ?? 0}, feathers for a full 3-star run: '
       '${campaignFeathers(campaign)}');
   if (problems.isNotEmpty) {
     print('${problems.length} problem(s).');
