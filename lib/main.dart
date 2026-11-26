@@ -36,6 +36,10 @@ Future<void> main() async {
   await dotenv.load(fileName: '.env', isOptional: true);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await CrashReporting.init();
+  // --dart-define=CRASH_TEST=true sends one non-fatal to prove the pipeline (compiled out otherwise).
+  if (const bool.fromEnvironment('CRASH_TEST')) {
+    CrashReporting.nonFatal(StateError('Crashlytics pipeline test'), StackTrace.current, reason: 'CRASH_TEST');
+  }
   // Autopilot runs are robots: keep them out of the numbers.
   final AnalyticsService analytics =
       kAutopilot ? const NoAnalytics() : FirebaseAnalyticsService();
