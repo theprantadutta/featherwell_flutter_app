@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,37 +12,43 @@ import '../../felt/felt_button.dart';
 import '../../felt/felt_card.dart';
 import '../../felt/felt_modal.dart';
 import '../../felt/felt_pressable.dart';
-import '../../felt/stitch_border.dart';
 import '../../felt/svg_icon.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../birdbook/screen_header.dart';
 import '../birdbook/species_text.dart';
+import 'accessory_thumbnail.dart';
 import 'item_names.dart';
 
-const _colorwayDots = {
-  Colorway.meadow: Color(0xFF5CC163),
-  Colorway.blossom: Color(0xFFFF8DB8),
-  Colorway.autumn: Color(0xFFE3672B),
-  Colorway.night: Color(0xFF3B4688),
-};
+/// Wardrobe tabs (17-wardrobe): crowns and bows get their own tab.
+enum WardrobeTab {
+  hats({AccessoryShape.beanie, AccessoryShape.partyHat, AccessoryShape.sunHat}),
+  scarves({AccessoryShape.scarf}),
+  crowns({AccessoryShape.flowerCrown, AccessoryShape.bow});
 
-/// Dress the birds: preview, species picker, Hats / Scarves, item grid.
+  const WardrobeTab(this.shapes);
+  final Set<AccessoryShape> shapes;
+}
+
+/// Dress the birds: preview, species picker, Hats / Scarves / Crowns, item grid.
 class WardrobeScreen extends ConsumerStatefulWidget {
-  const WardrobeScreen({super.key});
+  const WardrobeScreen({super.key, this.initialSpecies});
+
+  /// Opens on this species (e.g. from its Birdbook page).
+  final Species? initialSpecies;
 
   @override
   ConsumerState<WardrobeScreen> createState() => _WardrobeScreenState();
 }
 
 class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
-  Species _species = Species.robin;
-  AccessorySlot _slot = AccessorySlot.hat;
+  late Species _species = widget.initialSpecies ?? Species.robin;
+  WardrobeTab _tab = WardrobeTab.hats;
 
   Map<AccessorySlot, CosmeticItem> _outfit(Wardrobe w) => {
-        for (final slot in AccessorySlot.values) slot: ?w.wornBy(_species, slot),
-      };
+    for (final slot in AccessorySlot.values) slot: ?w.wornBy(_species, slot),
+  };
 
   Future<void> _tap(CosmeticItem item) async {
     final wardrobe = ref.read(wardrobeProvider);
@@ -75,7 +80,9 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     final c = FeltColors.of(context);
     final wardrobe = ref.watch(wardrobeProvider);
     final reduce = reduceMotionOf(context, ref);
-    final items = cosmeticCatalog.where((i) => i.slot == _slot).toList();
+    final items = cosmeticCatalog
+        .where((i) => _tab.shapes.contains(i.shape))
+        .toList();
     final width = MediaQuery.sizeOf(context).width;
     return Scaffold(
       backgroundColor: c.bg,
@@ -84,7 +91,9 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
           slivers: [
             SliverToBoxAdapter(
               child: ScreenHeader(
-                  title: l10n.wardrobeTitle, trailing: const FeatherBalance()),
+                title: l10n.wardrobeTitle,
+                trailing: const FeatherBalance(),
+              ),
             ),
             SliverToBoxAdapter(
               child: Padding(
@@ -108,21 +117,20 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
               ),
             ),
             SliverToBoxAdapter(
-              child: SizedBox(
-                height: 64,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
                   children: [
-                    for (final s in Species.values)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
+                    for (final (i, s) in Species.values.indexed) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      Expanded(
                         child: _SpeciesChip(
                           species: s,
                           selected: s == _species,
                           onTap: () => setState(() => _species = s),
                         ),
                       ),
+                    ],
                   ],
                 ),
               ),
@@ -130,9 +138,9 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: _SlotTabs(
-                  slot: _slot,
-                  onChanged: (s) => setState(() => _slot = s),
+                child: _Tabs(
+                  tab: _tab,
+                  onChanged: (t) => setState(() => _tab = t),
                 ),
               ),
             ),
@@ -148,7 +156,8 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                     _ItemTile(
                       item: item,
                       owned: wardrobe.owns(item),
-                      wearing: wardrobe.wornBy(_species, item.slot)?.id == item.id,
+                      wearing:
+                          wardrobe.wornBy(_species, item.slot)?.id == item.id,
                       onTap: () => _tap(item),
                     ),
                 ],
@@ -163,7 +172,11 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
 }
 
 class _SpeciesChip extends ConsumerWidget {
-  const _SpeciesChip({required this.species, required this.selected, required this.onTap});
+  const _SpeciesChip({
+    required this.species,
+    required this.selected,
+    required this.onTap,
+  });
 
   final Species species;
   final bool selected;
@@ -178,18 +191,32 @@ class _SpeciesChip extends ConsumerWidget {
       label: speciesName(AppLocalizations.of(context), species),
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          width: 60,
-          height: 60,
-          decoration: BoxDecoration(
-            color: c.surfaceRaised,
-            borderRadius: BorderRadius.circular(Radii.md),
-            border: Border.all(
-                color: selected ? c.secondary : c.surfaceEdge, width: selected ? 3 : 1),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(Radii.md - 2),
-            child: BirdPreview(species: species, size: 56, animate: false),
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: Container(
+            decoration: BoxDecoration(
+              color: c.surfaceRaised,
+              borderRadius: BorderRadius.circular(Radii.md),
+              border: Border.all(
+                color: selected ? c.secondary : c.surfaceEdge,
+                width: selected ? 3 : 1,
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(Radii.md - 2),
+              child: LayoutBuilder(
+                builder: (context, box) => OverflowBox(
+                  maxWidth: box.maxWidth * 1.25,
+                  maxHeight: box.maxHeight * 1.25,
+                  alignment: const Alignment(0, -0.2),
+                  child: BirdPreview(
+                    species: species,
+                    size: box.maxWidth * 1.25,
+                    animate: false,
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -197,25 +224,25 @@ class _SpeciesChip extends ConsumerWidget {
   }
 }
 
-class _SlotTabs extends StatelessWidget {
-  const _SlotTabs({required this.slot, required this.onChanged});
+class _Tabs extends StatelessWidget {
+  const _Tabs({required this.tab, required this.onChanged});
 
-  final AccessorySlot slot;
-  final ValueChanged<AccessorySlot> onChanged;
+  final WardrobeTab tab;
+  final ValueChanged<WardrobeTab> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final c = FeltColors.of(context);
     final text = FeltTextStyles.of(context);
-    Widget tab(AccessorySlot s, String label) {
-      final on = s == slot;
+    Widget one(WardrobeTab t, String label) {
+      final on = t == tab;
       return Expanded(
         child: Semantics(
           selected: on,
           button: true,
           child: GestureDetector(
-            onTap: () => onChanged(s),
+            onTap: () => onChanged(t),
             child: Container(
               height: 44,
               alignment: Alignment.center,
@@ -223,11 +250,21 @@ class _SlotTabs extends StatelessWidget {
                   ? BoxDecoration(
                       color: c.surfaceRaised,
                       borderRadius: BorderRadius.circular(10),
-                      boxShadow: [BoxShadow(color: c.surfaceEdge, offset: const Offset(0, 3))],
+                      boxShadow: [
+                        BoxShadow(
+                          color: c.surfaceEdge,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     )
                   : null,
-              child: Text(label,
-                  style: text.label.copyWith(color: on ? c.ink : c.inkMuted)),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: text.label.copyWith(color: on ? c.ink : c.inkMuted),
+                ),
+              ),
             ),
           ),
         ),
@@ -237,11 +274,16 @@ class _SlotTabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-          color: c.surfaceSunken, borderRadius: BorderRadius.circular(14)),
-      child: Row(children: [
-        tab(AccessorySlot.hat, l10n.wardrobeTabHats),
-        tab(AccessorySlot.neck, l10n.wardrobeTabScarves),
-      ]),
+        color: c.surfaceSunken,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          one(WardrobeTab.hats, l10n.wardrobeTabHats),
+          one(WardrobeTab.scarves, l10n.wardrobeTabScarves),
+          one(WardrobeTab.crowns, l10n.wardrobeTabCrowns),
+        ],
+      ),
     );
   }
 }
@@ -269,78 +311,92 @@ class _ItemTile extends ConsumerWidget {
     if (wearing) {
       status = Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-        decoration:
-            BoxDecoration(color: c.secondary, borderRadius: BorderRadius.circular(99)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const SvgIcon('check', size: 14, color: Color(0xFFFFFFFF)),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(l10n.wardrobeWearing,
+        decoration: BoxDecoration(
+          color: c.secondary,
+          borderRadius: BorderRadius.circular(99),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SvgIcon('check', size: 14, color: Color(0xFFFFFFFF)),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                l10n.wardrobeWearing,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: text.caption.copyWith(color: const Color(0xFFFFFFFF))),
-          ),
-        ]),
+                style: text.caption.copyWith(color: const Color(0xFFFFFFFF)),
+              ),
+            ),
+          ],
+        ),
       );
     } else if (owned) {
-      status = Text(l10n.wardrobeOwned, style: text.caption.copyWith(color: c.inkMuted));
+      status = Text(
+        l10n.wardrobeOwned,
+        style: text.caption.copyWith(color: c.inkMuted),
+      );
     } else if (pack != null) {
-      status = Row(mainAxisSize: MainAxisSize.min, children: [
-        SvgIcon('lock', size: 14, color: c.inkFaint),
-        const SizedBox(width: 3),
-        Flexible(
-          child: Text(packName(l10n, pack),
+      status = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SvgIcon('lock', size: 14, color: c.inkFaint),
+          const SizedBox(width: 3),
+          Flexible(
+            child: Text(
+              packName(l10n, pack),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: text.caption.copyWith(color: c.inkFaint)),
-        ),
-      ]);
+              style: text.caption.copyWith(color: c.inkFaint),
+            ),
+          ),
+        ],
+      );
     } else {
-      status = Row(mainAxisSize: MainAxisSize.min, children: [
-        SvgIcon('feather', size: 16, color: c.feather),
-        const SizedBox(width: 3),
-        Text(NumberFormat.decimalPattern().format(item.price),
-            style: text.number.copyWith(fontSize: 16)),
-      ]);
+      status = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SvgIcon('feather', size: 16, color: c.feather),
+          const SizedBox(width: 3),
+          Text(
+            NumberFormat.decimalPattern().format(item.price),
+            style: text.number.copyWith(fontSize: 16),
+          ),
+        ],
+      );
     }
-    final dot = _colorwayDots[item.colorway];
     return FeltPressable(
       semanticLabel: itemName(l10n, item),
       reduceMotion: reduceMotionOf(context, ref),
       onPressed: onTap,
-      builder: (context, depth) => CustomPaint(
-        foregroundPainter: wearing
-            ? StitchBorderPainter(color: c.secondary, outerRadius: Radii.lg, inset: 3)
-            : null,
+      builder: (context, depth) => DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Radii.lg),
+          border: wearing ? Border.all(color: c.secondary, width: 3.5) : null,
+        ),
         child: FeltCard(
           padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
           color: pack != null && !owned ? c.surfaceSunken : null,
           child: Column(
             children: [
               Expanded(
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    SvgPicture.asset('assets/birds/accessories/${item.shape.file}.svg',
-                        height: 44, fit: BoxFit.contain),
-                    if (dot != null)
-                      Positioned(
-                        right: 4,
-                        top: 0,
-                        child: Container(
-                          width: 12,
-                          height: 12,
-                          decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-                        ),
-                      ),
-                  ],
+                child: Center(
+                  child: LayoutBuilder(
+                    builder: (context, box) => AccessoryThumbnail(
+                      item: item,
+                      size: box.biggest.shortestSide.clamp(24.0, 72.0),
+                    ),
+                  ),
                 ),
               ),
-              Text(itemName(l10n, item),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.label.copyWith(fontSize: 13)),
+              Text(
+                itemName(l10n, item),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: text.label.copyWith(fontSize: 13),
+              ),
               const SizedBox(height: 4),
               status,
             ],
@@ -370,21 +426,37 @@ class _BuySheet extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(itemName(l10n, item), style: text.title, textAlign: TextAlign.center),
+          Text(
+            itemName(l10n, item),
+            style: text.title,
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 8),
           BirdPreview(
-              species: species, outfit: {item.slot: item}, size: 140, animate: !reduce),
+            species: species,
+            outfit: {item.slot: item},
+            size: 140,
+            animate: !reduce,
+          ),
           const SizedBox(height: 8),
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            SvgIcon('feather', size: 20, color: c.feather),
-            const SizedBox(width: 4),
-            Text(NumberFormat.decimalPattern().format(price), style: text.number),
-          ]),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SvgIcon('feather', size: 20, color: c.feather),
+              const SizedBox(width: 4),
+              Text(
+                NumberFormat.decimalPattern().format(price),
+                style: text.number,
+              ),
+            ],
+          ),
           if (short > 0) ...[
             const SizedBox(height: 6),
-            Text(l10n.wardrobeNeedMore(short),
-                textAlign: TextAlign.center,
-                style: text.bodyS.copyWith(color: c.inkMuted)),
+            Text(
+              l10n.wardrobeNeedMore(short),
+              textAlign: TextAlign.center,
+              style: text.bodyS.copyWith(color: c.inkMuted),
+            ),
           ],
           const SizedBox(height: 16),
           FeltButton(
