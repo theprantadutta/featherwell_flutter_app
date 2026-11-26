@@ -12,29 +12,51 @@ import 'rig.dart';
 /// Per-species nudges so accessories sit beside or behind silhouette markers
 /// (cardinal crest, owl ear tufts, every tail), never over them.
 final class _Adjust {
-  const _Adjust({this.dx = 0, this.dy = 0, this.scale = 1, this.behind = false});
-  final double dx;
-  final double dy;
+  const _Adjust({this.scale = 1, this.anchor, this.rotation = 0, this.cutOut});
   final double scale;
 
-  /// Draw before the crest (behind it and behind the head).
-  final bool behind;
+  /// A part to cut out of the item so that marker stays in front of it.
+  final String? cutOut;
+
+  /// When set, the item's bottom-center lands here (design units).
+  final Offset? anchor;
+
+  /// Tilt in degrees (clockwise = forward, toward the beak) about the
+  /// item's bottom-center.
+  final double rotation;
 }
 
 const _hatAdjust = <Species, Map<AccessoryShape, _Adjust>>{
+  // On the brow, forward of the crest, tilted forward so the crest stays clear.
   Species.cardinal: {
-    AccessoryShape.beanie: _Adjust(behind: true, dy: -2),
-    AccessoryShape.flowerCrown: _Adjust(behind: true, dy: -2),
-    AccessoryShape.partyHat: _Adjust(behind: true, dx: -6, dy: 2),
-    AccessoryShape.sunHat: _Adjust(behind: true, dy: -2),
-    AccessoryShape.bow: _Adjust(dx: 4, dy: 6),
+    AccessoryShape.beanie: _Adjust(scale: 0.62, anchor: Offset(30, -66), rotation: 32),
+    AccessoryShape.flowerCrown:
+        _Adjust(scale: 0.62, anchor: Offset(30, -66), rotation: 30),
+    AccessoryShape.partyHat:
+        _Adjust(scale: 0.62, anchor: Offset(31, -66), rotation: 34),
+    AccessoryShape.sunHat: _Adjust(scale: 0.5, anchor: Offset(32, -65), rotation: 30),
+    AccessoryShape.bow: _Adjust(scale: 0.9, anchor: Offset(31, -62), rotation: 20),
   },
+  // On the crown above the eyes; the ear tufts are cut out of the hat so they
+  // read as in front of it.
   Species.owl: {
-    AccessoryShape.beanie: _Adjust(scale: 0.64, dy: 8),
-    AccessoryShape.flowerCrown: _Adjust(scale: 0.8, dy: 6),
-    AccessoryShape.partyHat: _Adjust(scale: 0.7, dy: 8),
-    AccessoryShape.sunHat: _Adjust(scale: 0.72, dy: 7),
-    AccessoryShape.bow: _Adjust(scale: 0.9, dx: 3, dy: 8),
+    AccessoryShape.beanie:
+        _Adjust(scale: 0.72, anchor: Offset(4, -73), cutOut: 'crest-slot'),
+    AccessoryShape.flowerCrown:
+        _Adjust(scale: 0.72, anchor: Offset(4, -73), cutOut: 'crest-slot'),
+    AccessoryShape.partyHat:
+        _Adjust(scale: 0.72, anchor: Offset(4, -74), cutOut: 'crest-slot'),
+    AccessoryShape.sunHat:
+        _Adjust(scale: 0.66, anchor: Offset(4, -73), cutOut: 'crest-slot'),
+    AccessoryShape.bow:
+        _Adjust(scale: 0.85, anchor: Offset(14, -75), cutOut: 'crest-slot'),
+  },
+  // Clear of the eyes.
+  Species.finch: {
+    AccessoryShape.bow: _Adjust(scale: 0.8, anchor: Offset(20, -58)),
+  },
+  Species.bluebird: {
+    AccessoryShape.sunHat: _Adjust(anchor: Offset(12, -63)),
   },
 };
 
@@ -46,6 +68,8 @@ final class AccessoryPlacement {
     required this.parent,
     required this.rect,
     required this.beforePart,
+    this.rotation = 0,
+    this.cutOut,
   });
 
   /// The node whose transform the accessory follows.
@@ -56,6 +80,13 @@ final class AccessoryPlacement {
 
   /// Drawn just before this part, or after every part when null.
   final String? beforePart;
+
+  /// Degrees about [pivot] (the rect's bottom-center).
+  final double rotation;
+
+  /// A rig part removed from the item's pixels (it stays visible over the item).
+  final String? cutOut;
+  Offset get pivot => rect.bottomCenter;
 }
 
 /// Socket scales per species ('hat', 'neck') from rig.json.
@@ -82,13 +113,17 @@ AccessoryPlacement placementFor(Rig rig, CosmeticItem item, AccessoryImage image
       ? (_hatAdjust[species]?[item.shape] ?? const _Adjust())
       : (_neckAdjust[species] ?? const _Adjust());
   final scale = (socketScales[hat ? 'hat' : 'neck'] ?? 1) * adjust.scale;
-  final origin = socket + Offset(adjust.dx, adjust.dy);
   final r = image.rect;
+  var rect = Rect.fromLTWH(socket.dx + r.left * scale, socket.dy + r.top * scale,
+      r.width * scale, r.height * scale);
+  final anchor = adjust.anchor;
+  if (anchor != null) rect = rect.shift(anchor - rect.bottomCenter);
   return AccessoryPlacement(
     parent: hat ? BirdPart.head : BirdPart.bodyWrap,
-    rect: Rect.fromLTWH(origin.dx + r.left * scale, origin.dy + r.top * scale,
-        r.width * scale, r.height * scale),
-    beforePart: hat ? (adjust.behind ? 'crest-slot' : null) : 'wing',
+    rect: rect,
+    beforePart: hat ? null : 'wing',
+    rotation: adjust.rotation,
+    cutOut: adjust.cutOut,
   );
 }
 

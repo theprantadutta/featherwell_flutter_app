@@ -18,11 +18,17 @@ const _grids = String.fromEnvironment('ACCESSORY_GRID_DIR');
 const _cell = 96.0;
 const _ppu = 2.0;
 
-/// The silhouette cues color-blind players rely on (owner's hard rule).
+/// The silhouette cues color-blind players rely on (owner's hard rule), plus
+/// the eyes: a hat must never cover a bird's face.
 List<String> _markers(Species s) => [
       'tail',
+      'eyes',
       if (s == Species.cardinal || s == Species.owl) 'crest-slot',
     ];
+
+/// An equipped item must actually show: at least this many changed pixels
+/// (bows are small by design).
+int _minVisiblePixels(AccessoryShape shape) => shape == AccessoryShape.bow ? 35 : 80;
 
 Future<Uint8List> _rgba(ui.Image image) async =>
     (await image.toByteData())!.buffer.asUint8List();
@@ -53,7 +59,7 @@ void main() {
     return recorder.endRecording().toImage(_cell.toInt(), _cell.toInt());
   }
 
-  testWidgets('every item × species paints, rasterizes, and leaves markers visible',
+  testWidgets('every item × species shows and leaves markers and eyes visible',
       (tester) async {
     await tester.runAsync(() async {
       final failures = <String>[];
@@ -70,6 +76,18 @@ void main() {
             final outfit = await buildOutfit(atlas.rig, [item], pixelsPerUnit: _ppu, bold: bold);
             expect(outfit.pieces.single.$1.image.width, greaterThan(0));
             final dressed = await _rgba(await render(painter, restPoses(species), outfit));
+            var changed = 0;
+            for (var i = 0; i < bare.length; i += 4) {
+              final d = (bare[i] - dressed[i]).abs() +
+                  (bare[i + 1] - dressed[i + 1]).abs() +
+                  (bare[i + 2] - dressed[i + 2]).abs() +
+                  (bare[i + 3] - dressed[i + 3]).abs();
+              if (d > 60) changed++;
+            }
+            if (changed < _minVisiblePixels(item.shape)) {
+              failures.add('${species.name}: ${item.id} barely visible '
+                  '($changed px)${bold ? ' (bold)' : ''}');
+            }
             for (final entry in masks.entries) {
               var visible = 0, covered = 0;
               for (var i = 3; i < entry.value.length; i += 4) {

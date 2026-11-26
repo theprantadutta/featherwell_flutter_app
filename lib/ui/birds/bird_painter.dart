@@ -38,6 +38,9 @@ final class BirdPainter {
   final _done = List<bool>.filled(BirdPart.values.length, false);
   final _matrix = Float64List(16);
   final _paint = Paint()..filterQuality = FilterQuality.medium;
+  final _cutPaint = Paint()
+    ..filterQuality = FilterQuality.medium
+    ..blendMode = BlendMode.dstOut;
 
   /// [feet] is the origin in canvas px; [unitScale] is px per design unit.
   void paint(
@@ -113,7 +116,25 @@ final class BirdPainter {
     _paint.color = Color.fromRGBO(0, 0, 0, alpha.clamp(0, 1));
     canvas.save();
     canvas.transform(_matrix);
+    final cut = placement.cutOut == null ? null : atlas.parts[placement.cutOut];
+    if (cut != null) {
+      canvas.saveLayer(placement.rect.inflate(placement.rect.longestSide * 0.3), Paint());
+    }
+    final rotated = placement.rotation != 0;
+    if (rotated) {
+      final p = placement.pivot;
+      canvas.save();
+      canvas.translate(p.dx, p.dy);
+      canvas.rotate(placement.rotation * math.pi / 180);
+      canvas.translate(-p.dx, -p.dy);
+    }
     canvas.drawImageRect(image.image, image.source, placement.rect, _paint);
+    if (rotated) canvas.restore();
+    if (cut != null) {
+      // The cut-out part shares the hat's head space (head-back copies head).
+      canvas.drawImageRect(atlas.image, cut.source, cut.destination, _cutPaint);
+      canvas.restore();
+    }
     canvas.restore();
   }
 
