@@ -1,11 +1,258 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/cosmetics/catalog.dart';
+import '../../../engine/model/species.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../state/economy.dart';
+import '../../../state/purchases_stub.dart';
+import '../../birds/bird_preview.dart';
+import '../../common/felt_snack.dart';
+import '../../common/screen_header.dart';
+import '../../felt/felt_button.dart';
+import '../../felt/felt_card.dart';
+import '../../felt/pills.dart';
+import '../../felt/svg_icon.dart';
+import '../../theme/app_theme.dart';
+import '../../theme/tokens.dart';
 
-/// Placeholder; replaced by its screen owner.
-class StoreScreen extends StatelessWidget {
+/// Store (19): Remove Ads, the Supporter Bundle and three outfit packs.
+class StoreScreen extends ConsumerWidget {
   const StoreScreen({super.key});
 
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final c = FeltColors.of(context);
+    final text = FeltTextStyles.of(context);
+    final feathers = ref.watch(walletProvider);
+    final wardrobe = ref.watch(wardrobeProvider);
+    final purchases = ref.read(purchaseActionsProvider);
+
+    Future<void> act(Future<void> Function() action) async {
+      if (!purchases.available) {
+        showFeltSnack(context, l10n.storeComingSoon);
+        return;
+      }
+      await action();
+    }
+
+    return Scaffold(
+      backgroundColor: c.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            ScreenHeader(
+              title: l10n.storeTitle,
+              trailing: CounterPill(
+                value: NumberFormat.decimalPattern('en_US').format(feathers),
+                semanticLabel: l10n.homeFeathers('$feathers'),
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                children: [
+                  FeltCard(
+                    stitched: true,
+                    color: Color.alphaBlend(
+                        c.star.withValues(alpha: 0.18), c.surface),
+                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(l10n.storeOneTime.toUpperCase(),
+                                      style: text.overline.copyWith(color: c.primary)),
+                                  const SizedBox(height: 4),
+                                  Text(l10n.storeRemoveAds, style: text.title),
+                                  const SizedBox(height: 6),
+                                  Text(l10n.storeRemoveAdsBody,
+                                      style: text.bodyS.copyWith(color: c.inkMuted)),
+                                ],
+                              ),
+                            ),
+                            const BirdPreview(species: Species.cardinal, size: 96),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        FeltButton(
+                          label: l10n.storeRemoveAdsButton(DisplayPrices.removeAds),
+                          expand: true,
+                          onPressed: () => act(purchases.buyRemoveAds),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _BundleCard(onBuy: () => act(purchases.buyBundle)),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 22, 6, 10),
+                    child: Text(l10n.storeOutfitPacks, style: text.headline),
+                  ),
+                  for (final (pack, title, body, tint, species) in [
+                    (OutfitPack.knits, l10n.storeKnits, l10n.storeKnitsBody,
+                        c.primary, const [Species.robin, Species.owl]),
+                    (OutfitPack.blooms, l10n.storeBlooms, l10n.storeBloomsBody,
+                        c.star, const [Species.cardinal, Species.finch]),
+                    (OutfitPack.party, l10n.storeParty, l10n.storePartyBody,
+                        c.secondary, const [Species.parakeet, Species.bluebird]),
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _PackCard(
+                        pack: pack,
+                        title: title,
+                        body: body,
+                        tint: tint,
+                        species: species,
+                        owned: wardrobe.packs.contains(pack),
+                        onBuy: () => act(() => purchases.buyPack(pack)),
+                      ),
+                    ),
+                  const SizedBox(height: 4),
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: () => act(purchases.restore),
+                      icon: SvgIcon('restore', size: 20, color: c.secondary),
+                      label: Text(l10n.storeRestore,
+                          style: text.label.copyWith(color: c.secondary, fontSize: 16)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BundleCard extends StatelessWidget {
+  const _BundleCard({required this.onBuy});
+  final VoidCallback onBuy;
 
   @override
-  Widget build(BuildContext context) => const Scaffold(body: SizedBox.shrink());
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = FeltColors.of(context);
+    final text = FeltTextStyles.of(context);
+    return FeltCard(
+      stitched: true,
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: c.success,
+              borderRadius: BorderRadius.circular(Radii.pill),
+            ),
+            child: Text(l10n.storeBestValue(DisplayPrices.bundleSaves),
+                style: text.label.copyWith(color: c.onSecondary)),
+          ),
+          const SizedBox(height: 8),
+          Text(l10n.storeBundle, style: text.title),
+          const SizedBox(height: 4),
+          Text(l10n.storeBundleBody, style: text.bodyS.copyWith(color: c.inkMuted)),
+          const SizedBox(height: 12),
+          FeltButton(
+            label: DisplayPrices.bundle,
+            variant: FeltButtonVariant.secondary,
+            expand: true,
+            onPressed: onBuy,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PackCard extends StatelessWidget {
+  const _PackCard({
+    required this.pack,
+    required this.title,
+    required this.body,
+    required this.tint,
+    required this.species,
+    required this.owned,
+    required this.onBuy,
+  });
+
+  final OutfitPack pack;
+  final String title;
+  final String body;
+  final Color tint;
+  final List<Species> species;
+  final bool owned;
+  final VoidCallback onBuy;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = FeltColors.of(context);
+    final text = FeltTextStyles.of(context);
+    final items = cosmeticCatalog.where((i) => i.pack == pack).toList();
+    return FeltCard(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          Container(
+            width: 132,
+            height: 76,
+            decoration: BoxDecoration(
+              color: tint.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(Radii.md),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                for (var i = 0; i < species.length && i < items.length; i++)
+                  BirdPreview(
+                    species: species[i],
+                    size: 60,
+                    animate: false,
+                    outfit: {items[i].slot: items[i]},
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.headline),
+                Text(body,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodyS.copyWith(color: c.inkMuted)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          owned
+              ? Text(l10n.storeOwned, style: text.label.copyWith(color: c.success))
+              : FeltButton(
+                  label: DisplayPrices.pack,
+                  size: FeltButtonSize.small,
+                  variant: FeltButtonVariant.secondary,
+                  onPressed: onBuy,
+                ),
+        ],
+      ),
+    );
+  }
 }

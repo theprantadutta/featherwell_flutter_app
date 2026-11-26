@@ -1,11 +1,257 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../state/purchases_stub.dart';
+import '../../../state/settings.dart';
+import '../../common/felt_snack.dart';
+import '../../common/screen_header.dart';
+import '../../felt/felt_card.dart';
+import '../../felt/felt_segmented.dart';
+import '../../felt/felt_toggle.dart';
+import '../../felt/svg_icon.dart';
+import '../../routing/router.dart';
+import '../../theme/app_theme.dart';
 
-/// Placeholder; replaced by its screen owner.
-class SettingsScreen extends StatelessWidget {
+final _packageInfoProvider =
+    FutureProvider<PackageInfo>((ref) => PackageInfo.fromPlatform());
+
+/// Settings (18): sound, look, help and account, all persisted.
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final c = FeltColors.of(context);
+    final text = FeltTextStyles.of(context);
+    final settings = ref.watch(settingsProvider);
+    final notifier = ref.read(settingsProvider.notifier);
+    final reduce =
+        settings.reduceMotion || MediaQuery.of(context).disableAnimations;
+    final info = ref.watch(_packageInfoProvider).value;
+
+    Widget toggleRow(String icon, String label, bool value,
+            Settings Function(bool) change,
+            {String? hint}) =>
+        _Row(
+          icon: icon,
+          label: label,
+          hint: hint,
+          trailing: FeltToggle(
+            value: value,
+            semanticLabel: label,
+            reduceMotion: reduce,
+            onChanged: (v) => notifier.update((_) => change(v)),
+          ),
+        );
+
+    return Scaffold(
+      backgroundColor: c.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            ScreenHeader(title: l10n.settingsTitle),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                children: [
+                  _Section(l10n.settingsSound),
+                  _Group(children: [
+                    toggleRow('music', l10n.music, settings.music,
+                        (v) => settings.copyWith(music: v)),
+                    toggleRow('sound', l10n.soundEffects, settings.sound,
+                        (v) => settings.copyWith(sound: v)),
+                    toggleRow('haptics', l10n.haptics, settings.haptics,
+                        (v) => settings.copyWith(haptics: v)),
+                  ]),
+                  _Section(l10n.settingsLook),
+                  _Group(children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l10n.theme, style: text.label.copyWith(fontSize: 15)),
+                          const SizedBox(height: 8),
+                          FeltSegmented<ThemeChoice>(
+                            selected: settings.theme,
+                            onChanged: (t) =>
+                                notifier.update((s) => s.copyWith(theme: t)),
+                            segments: [
+                              FeltSegment(
+                                  value: ThemeChoice.light,
+                                  label: l10n.themeLight,
+                                  icon: 'sun'),
+                              FeltSegment(
+                                  value: ThemeChoice.dark,
+                                  label: l10n.themeDark,
+                                  icon: 'moon'),
+                              FeltSegment(
+                                  value: ThemeChoice.system,
+                                  label: l10n.themeSystem,
+                                  icon: 'system'),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    toggleRow('eye', l10n.boldSilhouettes, settings.boldSilhouettes,
+                        (v) => settings.copyWith(boldSilhouettes: v),
+                        hint: l10n.settingsBoldHint),
+                    toggleRow('motion', l10n.reduceMotion, settings.reduceMotion,
+                        (v) => settings.copyWith(reduceMotion: v),
+                        hint: l10n.settingsReduceHint),
+                  ]),
+                  _Section(l10n.settingsHelp),
+                  _Group(children: [
+                    _Row(
+                      icon: 'info',
+                      label: l10n.settingsHowToPlay,
+                      onTap: () => context.push(Routes.howToPlay),
+                    ),
+                  ]),
+                  _Section(l10n.settingsAccount),
+                  _Group(children: [
+                    _Row(
+                      icon: 'restore',
+                      label: l10n.settingsRestore,
+                      onTap: () async {
+                        final purchases = ref.read(purchaseActionsProvider);
+                        if (!purchases.available) {
+                          showFeltSnack(context, l10n.settingsComingSoon);
+                          return;
+                        }
+                        await purchases.restore();
+                      },
+                    ),
+                    _Row(
+                      icon: 'shield',
+                      label: l10n.settingsPrivacy,
+                      onTap: () => showFeltSnack(context, l10n.settingsComingSoon),
+                    ),
+                  ]),
+                  const SizedBox(height: 14),
+                  if (info != null)
+                    Text(
+                      l10n.settingsVersion(info.version, info.buildNumber),
+                      textAlign: TextAlign.center,
+                      style: text.caption.copyWith(color: c.inkMuted),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section(this.label);
+  final String label;
 
   @override
-  Widget build(BuildContext context) => const Scaffold(body: SizedBox.shrink());
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(6, 18, 6, 8),
+        child: Text(label.toUpperCase(),
+            style: FeltTextStyles.of(context).overline),
+      );
+}
+
+/// A card of rows separated by stitched dividers.
+class _Group extends StatelessWidget {
+  const _Group({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = FeltColors.of(context);
+    return FeltCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0)
+              Container(
+                height: 2,
+                margin: const EdgeInsets.symmetric(horizontal: 14),
+                color: c.stitch.withValues(alpha: 0.5),
+              ),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.icon,
+    required this.label,
+    this.hint,
+    this.trailing,
+    this.onTap,
+  });
+
+  final String icon;
+  final String label;
+  final String? hint;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = FeltColors.of(context);
+    final text = FeltTextStyles.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 60),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: c.surfaceSunken,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: SvgIcon(icon, size: 20, color: c.inkMuted),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.label.copyWith(fontSize: 15)),
+                    if (hint != null)
+                      Text(hint!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.caption.copyWith(color: c.inkMuted)),
+                  ],
+                ),
+              ),
+              if (trailing != null)
+                trailing!
+              else if (onTap != null)
+                SvgIcon('forward', size: 20, color: c.inkFaint),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

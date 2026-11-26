@@ -1,11 +1,538 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../engine/model/level.dart';
+import '../../../engine/model/species.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../state/daily.dart';
+import '../../../state/economy.dart';
+import '../../../state/level_catalog.dart';
+import '../../../state/progress.dart';
+import '../../../state/services.dart';
+import '../../../state/settings.dart';
+import '../../birds/bird_preview.dart';
+import '../../common/felt_snack.dart';
+import '../../felt/felt_button.dart';
+import '../../felt/felt_card.dart';
+import '../../felt/felt_star.dart';
+import '../../felt/pills.dart';
+import '../../felt/svg_icon.dart';
+import '../../routing/router.dart';
+import '../../theme/app_theme.dart';
+import '../../theme/tokens.dart';
+import 'home_map.dart';
 
-/// Placeholder; replaced by its screen owner.
-class HomeScreen extends StatelessWidget {
+/// Launch species plus the coming-soon Birdbook slots.
+const birdbookTotal = 12;
+
+/// The biome the player last saw on the map, for the biome travel moment.
+class _LastSeenBiome extends Notifier<Biome?> {
+  @override
+  Biome? build() => null;
+  void see(Biome b) => state = b;
+}
+
+final _lastSeenBiomeProvider =
+    NotifierProvider<_LastSeenBiome, Biome?>(_LastSeenBiome.new);
+
+/// Home (03): the forest map with the level path, cards and Play.
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  final _scroll = ScrollController();
+  bool _scrolled = false;
+  bool _musicStarted = false;
+  Biome? _travelTo;
+  Timer? _travelTimer;
 
   @override
-  Widget build(BuildContext context) => const Scaffold(body: SizedBox.shrink());
+  void dispose() {
+    _scroll.dispose();
+    _travelTimer?.cancel();
+    super.dispose();
+  }
+
+  bool get _reduce =>
+      ref.read(settingsProvider).reduceMotion ||
+      MediaQuery.of(context).disableAnimations;
+
+  void _scrollTo(double offset, {bool animate = false}) {
+    if (!_scroll.hasClients) return;
+    final target = offset.clamp(0.0, _scroll.position.maxScrollExtent);
+    if (animate && !_reduce) {
+      _scroll.animateTo(target,
+          duration: const Duration(milliseconds: 1400),
+          curve: MotionCurves.feltInout);
+    } else {
+      _scroll.jumpTo(target);
+    }
+  }
+
+  void _maybeTravel(Biome current, HomeMapGeometry geometry, double viewport) {
+    final last = ref.read(_lastSeenBiomeProvider);
+    ref.read(_lastSeenBiomeProvider.notifier).see(current);
+    if (last == null || last == current) return;
+    setState(() => _travelTo = current);
+    final from = geometry.bandStart(current) - viewport * 0.9;
+    _scrollTo(from);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollTo(geometry.scrollOffsetFor(
+          ref.read(progressProvider).current, viewport),
+          animate: true);
+    });
+    _travelTimer?.cancel();
+    _travelTimer = Timer(const Duration(milliseconds: 2600), () {
+      if (mounted) setState(() => _travelTo = null);
+    });
+  }
+
+  void _startMusic(Biome biome) {
+    final audio = ref.read(audioProvider).value;
+    if (audio == null || _musicStarted) return;
+    _musicStarted = true;
+    unawaited(audio.music.start(biome.name).then((_) {
+      if (mounted) audio.music.setStems(const ['robin', 'bluebird']);
+    }));
+  }
+
+  void _play() => context.push(Routes.play);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = FeltColors.of(context);
+    final night = Theme.of(context).brightness == Brightness.dark;
+    final progress = ref.watch(progressProvider);
+    final feathers = ref.watch(walletProvider);
+    final found = ref.watch(birdbookProvider).length;
+    final daily = ref.watch(dailyProvider);
+    final length =
+        ref.watch(levelCatalogProvider).value?.campaignLength ?? 150;
+    final current = progress.current.clamp(1, length);
+    final biome = biomeOfLevel(current);
+    final reduce = ref.watch(settingsProvider.select((s) => s.reduceMotion)) ||
+        MediaQuery.of(context).disableAnimations;
+    if (ref.watch(audioProvider).hasValue) _startMusic(biome);
+    final media = MediaQuery.of(context);
+
+    return Scaffold(
+      backgroundColor: c.bg,
+      body: LayoutBuilder(builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final viewport = constraints.maxHeight;
+        final geometry = HomeMapGeometry(
+          width: width,
+          levels: length,
+          topPad: media.padding.top + 120,
+          bottomPad: media.padding.bottom + 250,
+        );
+        if (!_scrolled) {
+          _scrolled = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _scrollTo(geometry.scrollOffsetFor(current, viewport));
+            _maybeTravel(biome, geometry, viewport);
+          });
+        }
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: SingleChildScrollView(
+                controller: _scroll,
+                reverse: true,
+                child: SizedBox(
+                  width: width,
+                  height: geometry.height,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: HomeMapPainter(
+                            geometry: geometry,
+                            night: night,
+                            pathColor: c.stitch,
+                          ),
+                        ),
+                      ),
+                      for (final b in Biome.values)
+                        Positioned(
+                          right: 16,
+                          top: geometry.yTop(geometry.bandStart(b)) - 64,
+                          child: _BiomeLabel(name: biomeName(l10n, b)),
+                        ),
+                      for (var id = 1; id <= length; id++)
+                        _node(context, geometry, id, current, progress),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: media.padding.top + 12,
+              left: 16,
+              right: 16,
+              child: Row(
+                children: [
+                  CounterPill(
+                    value: NumberFormat.decimalPattern('en_US').format(feathers),
+                    semanticLabel: l10n.homeFeathers('$feathers'),
+                    reduceMotion: reduce,
+                  ),
+                  const Spacer(),
+                  FeltIconButton(
+                    icon: 'bag',
+                    round: true,
+                    semanticLabel: l10n.homeStore,
+                    reduceMotion: reduce,
+                    onPressed: () => context.push(Routes.store),
+                  ),
+                  const SizedBox(width: 10),
+                  FeltIconButton(
+                    icon: 'settings',
+                    round: true,
+                    semanticLabel: l10n.homeSettings,
+                    reduceMotion: reduce,
+                    onPressed: () => context.push(Routes.settings),
+                  ),
+                ],
+              ),
+            ),
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: media.padding.bottom + 16,
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: 104,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          flex: 5,
+                          child: _HomeCard(
+                            icon: progress.dailyUnlocked ? 'calendar' : 'lock',
+                            iconTint: c.star,
+                            title: l10n.homeDailySong,
+                            subtitle: progress.dailyUnlocked
+                                ? l10n.homeStreak(daily.streakOn(DateTime.now()))
+                                : l10n.homeDailyLocked,
+                            locked: !progress.dailyUnlocked,
+                            onTap: () => progress.dailyUnlocked
+                                ? context.push(Routes.daily)
+                                : showFeltSnack(context, l10n.homeDailyLocked),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          flex: 5,
+                          child: _HomeCard(
+                            icon: 'book',
+                            iconTint: c.secondary,
+                            title: l10n.homeBirdbook,
+                            subtitle: l10n.homeBirdbookCount(found, birdbookTotal),
+                            onTap: () => context.push(Routes.birdbook),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          flex: 4,
+                          child: _HomeCard(
+                            icon: 'hanger',
+                            iconTint: c.primary,
+                            title: l10n.homeWardrobe,
+                            onTap: () => context.push(Routes.wardrobe),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  FeltButton(
+                    label: l10n.homePlayLevel(current),
+                    icon: 'play',
+                    expand: true,
+                    reduceMotion: reduce,
+                    onPressed: _play,
+                  ),
+                ],
+              ),
+            ),
+            if (_travelTo != null)
+              Positioned(
+                top: media.padding.top + 90,
+                left: 24,
+                right: 24,
+                child: IgnorePointer(
+                  child: _TravelBanner(
+                    text: l10n.homeNewBiome(biomeName(l10n, _travelTo!)),
+                    reduceMotion: reduce,
+                  ),
+                ),
+              ),
+          ],
+        );
+      }),
+    );
+  }
+
+  Widget _node(BuildContext context, HomeMapGeometry geometry, int id,
+      int current, Progress progress) {
+    final l10n = AppLocalizations.of(context);
+    final c = FeltColors.of(context);
+    final text = FeltTextStyles.of(context);
+    final center = geometry.nodeCenter(id);
+    final isCurrent = id == current;
+    final done = progress.completed(id) && !isCurrent;
+    final near = id > current && id <= current + 3;
+    final size = isCurrent ? 76.0 : 50.0;
+    Widget body;
+    if (isCurrent) {
+      body = Container(
+        decoration: BoxDecoration(
+          color: c.primary,
+          shape: BoxShape.circle,
+          border: Border.all(color: c.surface.withValues(alpha: 0.7), width: 6),
+          boxShadow: Elevations.e2.shadows(c.primaryEdge, c.shadow),
+        ),
+        alignment: Alignment.center,
+        child: Text('$id',
+            style: text.number.copyWith(color: c.onPrimary, fontSize: 28)),
+      );
+    } else if (done || near || id < current) {
+      body = Container(
+        decoration: BoxDecoration(
+          color: c.surfaceRaised.withValues(alpha: near ? 0.75 : 1),
+          shape: BoxShape.circle,
+          boxShadow: Elevations.e1.shadows(c.surfaceEdge, c.shadow),
+        ),
+        alignment: Alignment.center,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Text('$id',
+                style: text.number.copyWith(
+                    fontSize: 18, color: near ? c.inkFaint : c.ink)),
+          ),
+        ),
+      );
+    } else {
+      body = Container(
+        decoration: BoxDecoration(
+          color: c.surfaceSunken,
+          shape: BoxShape.circle,
+          boxShadow: Elevations.e1.shadows(c.surfaceEdge, c.shadow),
+        ),
+        alignment: Alignment.center,
+        child: SvgIcon('lock', size: 18, color: c.inkFaint),
+      );
+    }
+    final stars = progress.starsOn(id);
+    return Positioned(
+      left: center.dx - size / 2,
+      top: geometry.yTop(center.dy) - size / 2,
+      width: size,
+      height: size + (done ? 16 : 0),
+      child: Semantics(
+        button: isCurrent,
+        label: isCurrent || done
+            ? '${l10n.levelTitle(id)}${done ? ', ${l10n.homeLevelStars(stars)}' : ''}'
+            : l10n.homeLocked,
+        child: GestureDetector(
+          onTap: isCurrent ? _play : null,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              SizedBox(width: size, height: size, child: body),
+              if (done)
+                Positioned(
+                  top: size - 4,
+                  left: 0,
+                  right: 0,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var s = 0; s < 3; s++)
+                        FeltStar(earned: s < stars, size: 14),
+                    ],
+                  ),
+                ),
+              if (isCurrent)
+                const Positioned(
+                  left: 4,
+                  top: -58,
+                  child: BirdPreview(species: Species.bluebird, size: 68),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Biome biomeOfLevel(int id) =>
+    id <= 30 ? Biome.meadow : (id <= 80 ? Biome.blossom : Biome.autumn);
+
+String biomeName(AppLocalizations l10n, Biome b) => switch (b) {
+      Biome.meadow => l10n.biomeMeadow,
+      Biome.blossom => l10n.biomeBlossom,
+      Biome.autumn => l10n.biomeAutumn,
+    };
+
+class _BiomeLabel extends StatelessWidget {
+  const _BiomeLabel({required this.name});
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = FeltColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      decoration: BoxDecoration(
+        color: c.surface.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(Radii.pill),
+      ),
+      child: Text(name,
+          style: FeltTextStyles.of(context).headline.copyWith(fontSize: 16)),
+    );
+  }
+}
+
+class _HomeCard extends StatelessWidget {
+  const _HomeCard({
+    required this.icon,
+    required this.iconTint,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+    this.locked = false,
+  });
+
+  final String icon;
+  final Color iconTint;
+  final String title;
+  final String? subtitle;
+  final bool locked;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = FeltColors.of(context);
+    final text = FeltTextStyles.of(context);
+    return Semantics(
+      button: true,
+      label: [title, ?subtitle].join(', '),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Opacity(
+          opacity: locked ? 0.75 : 1,
+          child: FeltCard(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: iconTint.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(Radii.sm),
+                  ),
+                  alignment: Alignment.center,
+                  child: SvgIcon(icon, size: 22, color: locked ? c.inkFaint : iconTint),
+                ),
+                const SizedBox(height: 6),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(title, maxLines: 1, style: text.headline.copyWith(fontSize: 15)),
+                  ),
+                ),
+                if (subtitle != null)
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(subtitle!,
+                          maxLines: 1,
+                          style: text.caption.copyWith(color: c.inkMuted)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The "Welcome to" biome banner: pops in, holds, fades (crossfade in reduce motion).
+class _TravelBanner extends StatefulWidget {
+  const _TravelBanner({required this.text, required this.reduceMotion});
+  final String text;
+  final bool reduceMotion;
+
+  @override
+  State<_TravelBanner> createState() => _TravelBannerState();
+}
+
+class _TravelBannerState extends State<_TravelBanner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  )..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = FeltColors.of(context);
+    final text = FeltTextStyles.of(context);
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, child) {
+        final t = _c.value * 2400;
+        final opacity = t < 300 ? t / 300 : (t > 2000 ? (2400 - t) / 400 : 1.0);
+        final scale = widget.reduceMotion
+            ? 1.0
+            : (t < 420 ? 0.8 + 0.28 * math.sin(t / 420 * math.pi / 2) : 1.0);
+        return Opacity(
+          opacity: opacity.clamp(0.0, 1.0),
+          child: Transform.scale(scale: scale, child: child),
+        );
+      },
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 14),
+          decoration: BoxDecoration(
+            color: c.primary,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: Elevations.e2.shadows(c.primaryEdge, c.shadow),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(widget.text,
+                maxLines: 1,
+                style: text.title.copyWith(color: c.onPrimary)),
+          ),
+        ),
+      ),
+    );
+  }
 }
