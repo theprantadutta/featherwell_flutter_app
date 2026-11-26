@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'data/db/drift_app_store.dart';
 import 'firebase_options.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'state/settings.dart';
@@ -16,7 +17,7 @@ Future<void> main() async {
   registerFontLicenses();
   await dotenv.load(fileName: '.env', isOptional: true);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  final store = MemoryAppStore();
+  final store = await _openStore();
   runApp(ProviderScope(
     overrides: [appStoreProvider.overrideWithValue(store)],
     child: FeatherwellApp(
@@ -25,6 +26,17 @@ Future<void> main() async {
           store.snapshot.levels.isEmpty ? Routes.play : Routes.home,
     ),
   ));
+}
+
+/// Saved progress on device; an in-memory store keeps the game playable if
+/// the database can't open.
+Future<AppStore> _openStore() async {
+  try {
+    return await DriftAppStore.open();
+  } on Object catch (e) {
+    debugPrint('Falling back to in-memory store: $e');
+    return MemoryAppStore();
+  }
 }
 
 /// Hand-built so gen-l10n's deprecated flutter_localizations delegates are never used.
