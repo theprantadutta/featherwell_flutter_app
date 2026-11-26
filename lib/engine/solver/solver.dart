@@ -55,7 +55,10 @@ int runLowerBound(Board board) {
 
 final class _Node {
   _Node(this.board, this.g, this.h, this.parent, this.move, this.order);
-  final Board board;
+
+  /// Dropped once expanded: the path is rebuilt from moves, so only the
+  /// frontier keeps boards alive (much less memory, same search order).
+  Board? board;
   final int g;
   final int h;
   final _Node? parent;
@@ -82,7 +85,9 @@ SolveResult solve(Board start, {int nodeBudget = 200000, double weight = 1}) {
   var expanded = 0;
   while (!open.isEmpty) {
     final node = open.removeFirst();
-    if (node.board.isCleared) {
+    final board = node.board!;
+    node.board = null;
+    if (board.isCleared) {
       final moves = <Move>[];
       var n = node;
       while (n.parent != null) {
@@ -92,11 +97,11 @@ SolveResult solve(Board start, {int nodeBudget = 200000, double weight = 1}) {
       return Solved(moves.reversed.toList(),
           optimal: weight == 1, nodes: expanded);
     }
-    if ((bestG[canonicalKey(node.board)] ?? 1 << 30) < node.g) continue;
+    if ((bestG[canonicalKey(board)] ?? 1 << 30) < node.g) continue;
     if (++expanded > nodeBudget) return BudgetExceeded(nodes: expanded);
-    for (final move in legalMoves(node.board)) {
-      if (_isPointless(node.board, move)) continue;
-      final next = applyMove(node.board, move).board;
+    for (final move in legalMoves(board)) {
+      if (_isPointless(board, move)) continue;
+      final next = applyMove(board, move).board;
       final key = canonicalKey(next);
       final g = node.g + 1;
       if ((bestG[key] ?? 1 << 30) <= g) continue;
@@ -122,12 +127,13 @@ bool? solvableWithin(Board start, int limit, {int nodeBudget = 200000}) {
   var expanded = 0;
   while (!open.isEmpty) {
     final node = open.removeFirst();
-    if (node.board.isCleared) return true;
-    if ((bestG[canonicalKey(node.board)] ?? 1 << 30) < node.g) continue;
+    final board = node.board!;
+    if (board.isCleared) return true;
+    if ((bestG[canonicalKey(board)] ?? 1 << 30) < node.g) continue;
     if (++expanded > nodeBudget) return null;
-    for (final move in legalMoves(node.board)) {
-      if (_isPointless(node.board, move)) continue;
-      final next = applyMove(node.board, move).board;
+    for (final move in legalMoves(board)) {
+      if (_isPointless(board, move)) continue;
+      final next = applyMove(board, move).board;
       final g = node.g + 1;
       final h = runLowerBound(next);
       if (g + h > limit) continue;

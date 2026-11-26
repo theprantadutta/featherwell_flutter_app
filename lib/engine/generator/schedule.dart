@@ -92,11 +92,9 @@ SlotSpec campaignSlot(int id) {
     species: species,
     capacities: alone || breather
         ? const [4, 4, 4, 4, 4, 4, 4, 4]
-        : id <= 110
-            ? const [4, 4, 4, 4, 4, 4, 4, 3]
-            : const [4, 4, 4, 4, 4, 4, 4, 2],
+        : const [4, 4, 4, 4, 4, 4, 4, 2],
     eggs: id <= 84 ? 1 : (id <= 120 || breather ? 2 : 3),
-    sleepers: alone || breather ? 0 : (id <= 120 ? 1 : 2),
+    sleepers: alone || breather ? 0 : (id <= 95 ? 1 : 2),
     breather: breather,
     maxTrapRate: alone ? 0.1 : 0.3,
   );
