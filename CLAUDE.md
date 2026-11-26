@@ -51,3 +51,10 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 
 ## Devices
 - Galaxy A24 and Galaxy Tab A9 are attached via adb for testing and profiling.
+
+## Verifying on device
+- Autopilot (compile-time, tree-shaken from release): `flutter build apk --profile --target-platform android-arm64 --dart-define=AUTOPILOT=true --dart-define=AUTOPILOT_LEVEL=904 --dart-define=AUTOPILOT_CHAIN=true`. The solver plays through the real branch-tap handler; never pass these defines to release builds.
+- Showcase levels 901-904 (twigs, sleepy, eggs, mixed) are also reachable from the pause sheet's developer section.
+- Profile builds hide Flutter's debug errors: check overflow and assertions with a debug run (`flutter run --debug`) or the e2e widget tests in `test/ui/screens/`, which hook `FlutterError.onError`.
+- Widget tests render text in the wide test font, so they over-report overflow; fix by making text scale down (FittedBox/Flexible), which also protects long translations.
+- Build from a clean worktree when other work is in progress, and copy in the gitignored Firebase files and `.env`.
