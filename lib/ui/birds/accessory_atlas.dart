@@ -145,14 +145,15 @@ abstract final class AccessoryAtlas {
         }
         canvas.drawPath(dashPath(lines, dash: 1.8, gap: 1.4), stitch);
       case Pattern.patchwork:
-        const cell = 7.0;
+        const cell = 6.0;
         final colors = [accent, const Color(0xFFFFF6E4), _patternAccent(item, second: true)];
-        var i = 0;
-        for (var y = 0.0; y < size.height; y += cell) {
-          for (var x = 0.0; x < size.width; x += cell) {
-            if ((i++ % 3) == 1) continue;
-            final r = Rect.fromLTWH(x, y, cell, cell);
-            canvas.drawRect(r, fill..color = colors[i % colors.length].withValues(alpha: 0.75));
+        for (var row = 0; row * cell < size.height; row++) {
+          for (var col = 0; col * cell < size.width; col++) {
+            // Staggered by row so patches read as a quilt, never as columns.
+            final pick = (col + row * 2) % 4;
+            if (pick == 3) continue;
+            final r = Rect.fromLTWH(col * cell, row * cell, cell, cell);
+            canvas.drawRect(r, fill..color = colors[pick].withValues(alpha: 0.7));
             canvas.drawPath(
                 dashPath(Path()..addRect(r.deflate(1)), dash: 1.6, gap: 1.2), stitch);
           }

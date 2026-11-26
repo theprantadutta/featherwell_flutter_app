@@ -10,7 +10,7 @@ import 'accessory_atlas.dart';
 import 'rig.dart';
 
 /// Per-species nudges so accessories sit beside or behind silhouette markers
-/// (cardinal crest, owl ear tufts, every tail), never over them.
+/// (cardinal crest, owl ear tufts, robin's curl, every tail), never over them.
 final class _Adjust {
   const _Adjust({this.scale = 1, this.anchor, this.rotation = 0, this.cutOut});
   final double scale;
@@ -50,6 +50,12 @@ const _hatAdjust = <Species, Map<AccessoryShape, _Adjust>>{
         _Adjust(scale: 0.66, anchor: Offset(4, -73), cutOut: 'crest-slot'),
     AccessoryShape.bow:
         _Adjust(scale: 0.85, anchor: Offset(14, -75), cutOut: 'crest-slot'),
+  },
+  // Forward of the head curl, tilted a little toward the beak.
+  Species.robin: {
+    AccessoryShape.beanie: _Adjust(scale: 0.84, anchor: Offset(19, -60), rotation: 18),
+    AccessoryShape.flowerCrown:
+        _Adjust(scale: 0.84, anchor: Offset(18, -61), rotation: 16),
   },
   // Clear of the eyes.
   Species.finch: {
