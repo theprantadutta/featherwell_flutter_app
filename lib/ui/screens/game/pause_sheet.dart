@@ -9,7 +9,7 @@ import '../../felt/felt_pressable.dart';
 import '../../felt/svg_icon.dart';
 import '../../theme/app_theme.dart';
 
-enum PauseAction { resume, restart, home, settings, toggleStats, stressTest }
+enum PauseAction { resume, restart, home, settings, toggleStats, stressTest, skipLevel }
 
 /// Developer-only: open a showcase level by id.
 final class OpenLevel {
@@ -23,10 +23,14 @@ class PauseSheet extends ConsumerStatefulWidget {
     super.key,
     required this.subtitle,
     required this.showStats,
+    this.canSkip = false,
   });
 
   final String subtitle;
   final bool showStats;
+
+  /// After 3 restarts: "Skip this level" for a rewarded video.
+  final bool canSkip;
 
   @override
   ConsumerState<PauseSheet> createState() => _PauseSheetState();
@@ -127,6 +131,17 @@ class _PauseSheetState extends ConsumerState<PauseSheet> {
               ),
             ],
           ),
+          if (widget.canSkip) ...[
+            const SizedBox(height: 12),
+            FeltButton(
+              label: l10n.skipLevel,
+              icon: 'video',
+              variant: FeltButtonVariant.secondary,
+              expand: true,
+              reduceMotion: reduce,
+              onPressed: () => _pop(PauseAction.skipLevel),
+            ),
+          ],
           const SizedBox(height: 6),
           Center(
             child: TextButton.icon(

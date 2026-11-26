@@ -1052,4 +1052,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteDataDone => 'Your data was deleted.';
+
+  @override
+  String get adNoVideo => 'No video right now. Try again in a moment.';
+
+  @override
+  String get hintAdTitle => 'Out of free hints for today';
+
+  @override
+  String get hintAdWatch => 'Watch a video for a hint';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get doubleFeathers => 'Double them';
+
+  @override
+  String get feathersDoubled => 'Doubled!';
+
+  @override
+  String get homeFeathersTitle => 'Free feathers';
+
+  @override
+  String homeFeathersBody(int feathers) {
+    return 'Watch a video for +$feathers';
+  }
+
+  @override
+  String homeFeathersWait(int minutes) {
+    return 'Back in $minutes min';
+  }
+
+  @override
+  String homeFeathersEarned(int feathers) {
+    return '+$feathers feathers';
+  }
+
+  @override
+  String get outfitTrial => 'Try it for a day';
+
+  @override
+  String outfitTrialProgress(int done, int total) {
+    return 'Video $done of $total';
+  }
+
+  @override
+  String streakSaverTitle(int days) {
+    return 'Keep your $days-day streak';
+  }
+
+  @override
+  String get streakSaverBody =>
+      'You missed yesterday. Watch a video and your streak carries on.';
+
+  @override
+  String get streakSaverButton => 'Save my streak';
+
+  @override
+  String get streakSaved => 'Streak saved!';
+
+  @override
+  String get skipLevel => 'Skip this level';
+
+  @override
+  String get levelEndAdTitle => 'Bonus feathers';
+
+  @override
+  String levelEndAdBody(int feathers) {
+    return 'Watch a short video for +$feathers feathers';
+  }
+
+  @override
+  String levelEndAdStarting(int seconds) {
+    return 'Starting in $seconds…';
+  }
+
+  @override
+  String get levelEndAdNoThanks => 'No thanks';
+
+  @override
+  String get levelEndAdWatchNow => 'Watch now';
+
+  @override
+  String get settingsPrivacyChoices => 'Privacy choices';
+
+  @override
+  String get settingsPrivacyChoicesSub => 'Change how ads use your data';
 }

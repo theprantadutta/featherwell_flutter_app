@@ -1815,6 +1815,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your data was deleted.'**
   String get deleteDataDone;
+
+  /// Toast when a rewarded video couldn't load.
+  ///
+  /// In en, this message translates to:
+  /// **'No video right now. Try again in a moment.'**
+  String get adNoVideo;
+
+  /// Sheet title when the daily free hints are used up.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of free hints for today'**
+  String get hintAdTitle;
+
+  /// Button: watch a rewarded video to get a hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a video for a hint'**
+  String get hintAdWatch;
+
+  /// Button that closes an optional offer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// Level complete: watch a rewarded video to double the feathers.
+  ///
+  /// In en, this message translates to:
+  /// **'Double them'**
+  String get doubleFeathers;
+
+  /// Shown after the feathers were doubled.
+  ///
+  /// In en, this message translates to:
+  /// **'Doubled!'**
+  String get feathersDoubled;
+
+  /// Home card title for the rewarded feathers offer.
+  ///
+  /// In en, this message translates to:
+  /// **'Free feathers'**
+  String get homeFeathersTitle;
+
+  /// Home card body; feathers is the reward.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a video for +{feathers}'**
+  String homeFeathersBody(int feathers);
+
+  /// Home card while the free feathers offer is cooling down.
+  ///
+  /// In en, this message translates to:
+  /// **'Back in {minutes} min'**
+  String homeFeathersWait(int minutes);
+
+  /// Toast after the free feathers video.
+  ///
+  /// In en, this message translates to:
+  /// **'+{feathers} feathers'**
+  String homeFeathersEarned(int feathers);
+
+  /// Wardrobe: watch videos to wear a locked item for 24 hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it for a day'**
+  String get outfitTrial;
+
+  /// Wardrobe trial progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Video {done} of {total}'**
+  String outfitTrialProgress(int done, int total);
+
+  /// Daily Song: offer to save a streak after one missed day.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your {days}-day streak'**
+  String streakSaverTitle(int days);
+
+  /// Daily Song streak saver explanation.
+  ///
+  /// In en, this message translates to:
+  /// **'You missed yesterday. Watch a video and your streak carries on.'**
+  String get streakSaverBody;
+
+  /// Daily Song streak saver button.
+  ///
+  /// In en, this message translates to:
+  /// **'Save my streak'**
+  String get streakSaverButton;
+
+  /// Toast after the streak saver video.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak saved!'**
+  String get streakSaved;
+
+  /// Pause/stuck sheet: watch a video to skip a level after several restarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this level'**
+  String get skipLevel;
+
+  /// Title of the card before the after-level video.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus feathers'**
+  String get levelEndAdTitle;
+
+  /// Card before the after-level video.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short video for +{feathers} feathers'**
+  String levelEndAdBody(int feathers);
+
+  /// Countdown before the after-level video plays.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting in {seconds}…'**
+  String levelEndAdStarting(int seconds);
+
+  /// Skips the after-level video.
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get levelEndAdNoThanks;
+
+  /// Plays the after-level video right away.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch now'**
+  String get levelEndAdWatchNow;
+
+  /// Settings row that reopens the ad consent form.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy choices'**
+  String get settingsPrivacyChoices;
+
+  /// Settings privacy choices subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change how ads use your data'**
+  String get settingsPrivacyChoicesSub;
 }
 
 class _AppLocalizationsDelegate

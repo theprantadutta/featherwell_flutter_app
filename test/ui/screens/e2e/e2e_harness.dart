@@ -1,5 +1,7 @@
 import 'package:featherwell_flutter_app/services/analytics/analytics_service.dart';
 import 'package:featherwell_flutter_app/state/analytics.dart';
+import 'package:featherwell_flutter_app/services/ads/ad_service.dart';
+import 'package:featherwell_flutter_app/state/ads.dart';
 import 'package:featherwell_flutter_app/engine/model/board.dart';
 import 'package:featherwell_flutter_app/engine/model/level.dart';
 import 'package:featherwell_flutter_app/engine/model/move.dart';
@@ -75,6 +77,7 @@ Future<void> pumpGame(
   bool dark = false,
   Settings settings = const Settings(),
   AnalyticsService analytics = const NoAnalytics(),
+  AdService? ads,
 }) async {
   tester.view.physicalSize = e2eSize * 3;
   tester.view.devicePixelRatio = 3;
@@ -94,6 +97,7 @@ Future<void> pumpGame(
         progressProvider.overrideWith(() => _StartAt(levelId)),
         settingsProvider.overrideWith(() => _FixedSettings(settings)),
         analyticsProvider.overrideWithValue(analytics),
+        if (ads != null) adsProvider.overrideWithValue(ads),
       ],
       child: MaterialApp(
         theme: AppTheme.light,

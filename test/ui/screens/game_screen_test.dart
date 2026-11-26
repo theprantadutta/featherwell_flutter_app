@@ -60,6 +60,8 @@ void main() {
     await _play(tester, builtInLevel(1));
     await _settle(tester, seconds: 6);
     expect(find.text('Level 1 complete!'), findsOneWidget);
+    // The card's buttons wait 900 ms after they appear (tap guard).
+    await _settle(tester, seconds: 2);
 
     await tester.tap(find.text('Next'));
     await _settle(tester, seconds: 3);

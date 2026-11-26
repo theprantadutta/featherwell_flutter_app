@@ -1346,5 +1346,139 @@
   "deleteDataDone": "Your data was deleted.",
   "@deleteDataDone": {
     "description": "Toast after data is deleted."
+  },
+  "adNoVideo": "No video right now. Try again in a moment.",
+  "@adNoVideo": {
+    "description": "Toast when a rewarded video couldn't load."
+  },
+  "hintAdTitle": "Out of free hints for today",
+  "@hintAdTitle": {
+    "description": "Sheet title when the daily free hints are used up."
+  },
+  "hintAdWatch": "Watch a video for a hint",
+  "@hintAdWatch": {
+    "description": "Button: watch a rewarded video to get a hint."
+  },
+  "notNow": "Not now",
+  "@notNow": {
+    "description": "Button that closes an optional offer."
+  },
+  "doubleFeathers": "Double them",
+  "@doubleFeathers": {
+    "description": "Level complete: watch a rewarded video to double the feathers."
+  },
+  "feathersDoubled": "Doubled!",
+  "@feathersDoubled": {
+    "description": "Shown after the feathers were doubled."
+  },
+  "homeFeathersTitle": "Free feathers",
+  "@homeFeathersTitle": {
+    "description": "Home card title for the rewarded feathers offer."
+  },
+  "homeFeathersBody": "Watch a video for +{feathers}",
+  "@homeFeathersBody": {
+    "description": "Home card body; feathers is the reward.",
+    "placeholders": {
+      "feathers": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFeathersWait": "Back in {minutes} min",
+  "@homeFeathersWait": {
+    "description": "Home card while the free feathers offer is cooling down.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFeathersEarned": "+{feathers} feathers",
+  "@homeFeathersEarned": {
+    "description": "Toast after the free feathers video.",
+    "placeholders": {
+      "feathers": {
+        "type": "int"
+      }
+    }
+  },
+  "outfitTrial": "Try it for a day",
+  "@outfitTrial": {
+    "description": "Wardrobe: watch videos to wear a locked item for 24 hours."
+  },
+  "outfitTrialProgress": "Video {done} of {total}",
+  "@outfitTrialProgress": {
+    "description": "Wardrobe trial progress.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "streakSaverTitle": "Keep your {days}-day streak",
+  "@streakSaverTitle": {
+    "description": "Daily Song: offer to save a streak after one missed day.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "streakSaverBody": "You missed yesterday. Watch a video and your streak carries on.",
+  "@streakSaverBody": {
+    "description": "Daily Song streak saver explanation."
+  },
+  "streakSaverButton": "Save my streak",
+  "@streakSaverButton": {
+    "description": "Daily Song streak saver button."
+  },
+  "streakSaved": "Streak saved!",
+  "@streakSaved": {
+    "description": "Toast after the streak saver video."
+  },
+  "skipLevel": "Skip this level",
+  "@skipLevel": {
+    "description": "Pause/stuck sheet: watch a video to skip a level after several restarts."
+  },
+  "levelEndAdTitle": "Bonus feathers",
+  "@levelEndAdTitle": {
+    "description": "Title of the card before the after-level video."
+  },
+  "levelEndAdBody": "Watch a short video for +{feathers} feathers",
+  "@levelEndAdBody": {
+    "description": "Card before the after-level video.",
+    "placeholders": {
+      "feathers": {
+        "type": "int"
+      }
+    }
+  },
+  "levelEndAdStarting": "Starting in {seconds}…",
+  "@levelEndAdStarting": {
+    "description": "Countdown before the after-level video plays.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "levelEndAdNoThanks": "No thanks",
+  "@levelEndAdNoThanks": {
+    "description": "Skips the after-level video."
+  },
+  "levelEndAdWatchNow": "Watch now",
+  "@levelEndAdWatchNow": {
+    "description": "Plays the after-level video right away."
+  },
+  "settingsPrivacyChoices": "Privacy choices",
+  "@settingsPrivacyChoices": {
+    "description": "Settings row that reopens the ad consent form."
+  },
+  "settingsPrivacyChoicesSub": "Change how ads use your data",
+  "@settingsPrivacyChoicesSub": {
+    "description": "Settings privacy choices subtitle."
   }
 }

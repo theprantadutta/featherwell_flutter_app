@@ -51,7 +51,13 @@ import '../../motion/motion_spec.dart';
 import '../../motion/ui_clip.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import '../../../services/ads/ad_service.dart';
+import '../../../state/ads.dart';
+import '../../../state/purchases_stub.dart';
+import '../../ads/level_end_ad.dart';
+import '../../ads/rewarded.dart';
 import 'frame_stats.dart';
+import 'game_ads.dart';
 import 'level_complete_sheet.dart';
 import 'pause_sheet.dart';
 
@@ -73,7 +79,7 @@ class GameScreen extends ConsumerStatefulWidget {
 }
 
 class _GameScreenState extends ConsumerState<GameScreen>
-    with SingleTickerProviderStateMixin
+    with SingleTickerProviderStateMixin, GameAds<GameScreen>
     implements BoardSceneListener {
   LevelDef? _levelOrNull;
   LevelDef get _level => _levelOrNull!;
@@ -109,6 +115,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
     _lifecycle = AppLifecycleListener(
         onHide: () => _levelOrNull == null ? null : _telemetry.background(moves: _session.moves));
     _ticker.start();
+    initGameAds();
     if (kAutopilot) _autopilotLoop();
   }
 
@@ -131,6 +138,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
   void dispose() {
     if (_levelOrNull != null) _telemetry.leave(moves: _session.moves);
     _lifecycle.dispose();
+    disposeGameAds();
     _volumeSub?.cancel();
     _ticker.dispose();
     _beats?.cancel();
@@ -430,6 +438,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   void _restart() {
     _telemetry.restart(moves: _session.moves);
+    adsOnRestart();
     _checkSerial++;
     _solvableAt.clear();
     _arrangement.clear();
@@ -448,6 +457,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
     if (_levelOrNull != null) _telemetry.leave(moves: _session.moves);
     final biomeChanged = level.biome != _levelOrNull?.biome;
     _levelOrNull = level;
+    adsOnLevelLoaded();
     _onLevelShown();
     final audio = _audio;
     if (biomeChanged && audio != null) {
@@ -471,21 +481,33 @@ class _GameScreenState extends ConsumerState<GameScreen>
     final allowance = ref.read(hintAllowanceProvider.notifier);
     final used = allowance.usedOn(today);
     final onboarding = !widget.daily && _level.id <= HintRules.freeThroughLevel;
-    final free = onboarding || freeHintsLeft(usedToday: used, removeAds: false) > 0;
-    // Past the free allowance a hint costs a rewarded ad (Phase 8); with no ad
-    // available, the no-fill rule gives up to 3 more a day on the house.
-    final onUs = !free && used < HintRules.freePerDay + HintRules.noFillExtraPerDay;
-    if (!free && !onUs) {
-      _toast(l10n.noFreeHints);
-      return;
-    }
+    final free = onboarding ||
+        freeHintsLeft(usedToday: used, removeAds: ref.read(removeAdsProvider)) > 0;
     _hintBusy = true;
     final outcome = await findHint(_session.board);
     _hintBusy = false;
     if (!mounted || outcome is! HintResolved) return;
-    if (!onboarding) allowance.use(today);
-    _telemetry.hint(onboarding ? 'free' : onUs ? 'house' : 'allowance');
-    if (onUs) _toast(l10n.hintOnUs);
+    // Past the free allowance a hint is a rewarded video; with no video the
+    // no-fill rule still gives up to 3 more a day on the house.
+    var source = onboarding ? 'free' : 'allowance';
+    if (!free) {
+      _hintBusy = true;
+      final ad = await offerHintVideo(reduceMotion: _reduceMotion);
+      _hintBusy = false;
+      if (!mounted || ad == null || ad == RewardedOutcome.dismissedEarly) return;
+      if (ad == RewardedOutcome.unavailable) {
+        if (used >= HintRules.freePerDay + HintRules.noFillExtraPerDay) {
+          _toast(l10n.noFreeHints);
+          return;
+        }
+        source = 'house';
+        _toast(l10n.hintOnUs);
+      } else {
+        source = 'video';
+      }
+    }
+    if (!onboarding && source != 'video') allowance.use(today);
+    _telemetry.hint(source);
     if (!onboarding) _session.recordHint();
     _scene
       ?..hintFrom = outcome.move.from
@@ -547,13 +569,24 @@ class _GameScreenState extends ConsumerState<GameScreen>
     return ok == true;
   }
 
-  void _addExtraBranch() {
+  /// A rewarded video; with no video available it's on the house.
+  Future<void> _addExtraBranch() async {
+    final ad = await watchRewarded(context, ref, AdPlacement.extraBranch, quietNoFill: true);
+    if (!mounted || ad == RewardedOutcome.dismissedEarly || _session.hasHelperBranch) return;
     _session.addHelperBranch();
     _telemetry.extraBranchUsed();
     _scene?.syncBranchCount(_session.board.length);
-    // Rewarded ad in Phase 8; with no ad available it's on the house.
-    _toast(AppLocalizations.of(context).hintOnUs);
+    if (ad == RewardedOutcome.unavailable) _toast(AppLocalizations.of(context).hintOnUs);
     setState(() {});
+  }
+
+  /// After 3 restarts: a rewarded video clears the level with 1★ and no feathers.
+  Future<void> _skipLevel() async {
+    if (widget.daily || _completing) return;
+    if (!await watchFor(AdPlacement.skipLevel) || !mounted) return;
+    ref.read(progressProvider.notifier).complete(_level.id, 1,
+        nextId: _catalog!.next(_level.id), levelSetVersion: _catalog!.levelSetVersion);
+    _loadLevel(_catalog!.level(ref.read(progressProvider).current));
   }
 
   Future<void> _showSoftStuck() async {
@@ -589,6 +622,16 @@ class _GameScreenState extends ConsumerState<GameScreen>
                 onPressed: () => Navigator.of(c).pop('branch'),
               ),
             ],
+            if (canSkipLevel && !widget.daily) ...[
+              const SizedBox(height: 10),
+              FeltButton(
+                label: l10n.skipLevel,
+                variant: FeltButtonVariant.secondary,
+                icon: 'video',
+                expand: true,
+                onPressed: () => Navigator.of(c).pop('skip'),
+              ),
+            ],
             const SizedBox(height: 10),
             FeltButton(
               label: l10n.keepTrying,
@@ -603,7 +646,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
     _softSheetOpen = false;
     if (!mounted) return;
     if (choice == 'rewind') _rewindToLastGood();
-    if (choice == 'branch') _addExtraBranch();
+    if (choice == 'branch') unawaited(_addExtraBranch());
+    if (choice == 'skip') unawaited(_skipLevel());
   }
 
   Future<void> _showStuck() async {
@@ -652,7 +696,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
     if (!mounted) return;
     switch (choice) {
       case 'branch':
-        _addExtraBranch();
+        unawaited(_addExtraBranch());
       case 'undo':
         _undo();
       case 'restart':
@@ -705,8 +749,10 @@ class _GameScreenState extends ConsumerState<GameScreen>
             levelSetVersion: _catalog!.levelSetVersion,
           );
     }
+    ref.read(adActionsProvider).warmUp();
     final spec = ref.read(motionSpecProvider).value!;
     final l10n = AppLocalizations.of(context);
+    final basePay = feathers;
     final choice = await showFeltModal<String>(
       context,
       reduceMotion: _reduceMotion,
@@ -720,6 +766,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
         reduceMotion: _reduceMotion,
         feathers: feathers,
         giftFeathers: gift,
+        onDoubleFeathers: kAutopilot || basePay <= 0
+            ? null
+            : () => _doubleFeathers(basePay),
         title: widget.daily ? l10n.dailySongComplete : null,
         onStarThree: () => ref.read(hapticsProvider).levelComplete(),
         autoNextAfter: kAutopilot && kAutopilotChain
@@ -734,6 +783,14 @@ class _GameScreenState extends ConsumerState<GameScreen>
     final outMs = _reduceMotion ? 160 : uiClipDurationMs(spec, 'modal-out');
     await Future<void>.delayed(Duration(milliseconds: outMs.round() + 20));
     if (!mounted) return;
+    if (!kAutopilot && (choice == 'home' || choice == 'next')) {
+      await runLevelEndAd(context, ref,
+          daily: widget.daily,
+          levelId: _level.id,
+          afterRestartOrResume: attemptInterrupted,
+          reduceMotion: _reduceMotion);
+      if (!mounted) return;
+    }
     if (choice == 'home' || (choice == 'next' && widget.daily)) {
       context.go(widget.daily ? Routes.daily : Routes.home);
     } else if (choice == 'next') {
@@ -741,6 +798,14 @@ class _GameScreenState extends ConsumerState<GameScreen>
     } else if (choice == 'replay') {
       _restart();
     }
+  }
+
+  /// Level complete: one rewarded video pays the clear's feathers again.
+  Future<bool> _doubleFeathers(int amount) async {
+    final placement = widget.daily ? AdPlacement.dailyDouble : AdPlacement.doubleFeathers;
+    if (!await watchFor(placement)) return false;
+    ref.read(walletProvider.notifier).earn(amount, reason: 'ad', source: placement);
+    return true;
   }
 
   Future<void> _pause() async {
@@ -754,10 +819,13 @@ class _GameScreenState extends ConsumerState<GameScreen>
             : AppLocalizations.of(c).pausedLevel(
                 _level.id, _biomeName(AppLocalizations.of(c), _level.biome)),
         showStats: _showStats,
+        canSkip: canSkipLevel && !widget.daily,
       ),
     );
     if (!mounted) return;
     switch (result) {
+      case PauseAction.skipLevel:
+        unawaited(_skipLevel());
       case PauseAction.restart:
         _restart();
       case PauseAction.home:

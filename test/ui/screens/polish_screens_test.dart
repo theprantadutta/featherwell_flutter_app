@@ -215,6 +215,10 @@ void main() {
     await tester.tap(find.text('Next'), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 600));
     expect(nexts, 0, reason: 'the skip tap must not press Next');
+    await tester.tap(find.text('Next'), warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(nexts, 0, reason: 'buttons wait 900 ms after they appear (tap guard)');
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Next'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(nexts, 1);

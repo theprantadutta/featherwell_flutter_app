@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -33,6 +34,7 @@ class LevelCompleteSheet extends StatefulWidget {
     this.autoNextAfter,
     this.feathers = 0,
     this.giftFeathers = 0,
+    this.onDoubleFeathers,
     this.title,
     this.onHome,
   });
@@ -42,6 +44,9 @@ class LevelCompleteSheet extends StatefulWidget {
 
   /// A one-time gift shown on its own line (the level-5 starter gift).
   final int giftFeathers;
+
+  /// Plays a rewarded video; true when it paid the feathers again.
+  final Future<bool> Function()? onDoubleFeathers;
 
   /// Overrides "Level N complete!" (e.g. for the Daily Song).
   final String? title;
@@ -86,6 +91,26 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
   double get _t => _controller.value * _totalMs;
   bool get _done => _t >= _doneMs;
 
+  // Buttons wait 900 ms after they appear so a tap meant for the board or the
+  // skip never lands on them (or on the ad that may follow).
+  static const _tapGuard = Duration(milliseconds: 900);
+  bool _guardOpen = false;
+  Timer? _guardTimer;
+  bool _doubled = false;
+  bool _doubling = false;
+
+  Future<void> _double() async {
+    final watch = widget.onDoubleFeathers;
+    if (watch == null || _doubling || _doubled) return;
+    setState(() => _doubling = true);
+    final ok = await watch();
+    if (!mounted) return;
+    setState(() {
+      _doubling = false;
+      _doubled = ok;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -105,6 +130,11 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
       _starThreeFired = true;
       widget.onStarThree?.call();
     }
+    if (_done && _guardTimer == null) {
+      _guardTimer = Timer(_tapGuard, () {
+        if (mounted) setState(() => _guardOpen = true);
+      });
+    }
     if (_done && !widget.reduceMotion && !_breathe.isAnimating) {
       _breathe.repeat();
     }
@@ -112,6 +142,7 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
 
   @override
   void dispose() {
+    _guardTimer?.cancel();
     _controller.dispose();
     _breathe.dispose();
     super.dispose();
@@ -143,7 +174,7 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
           animation: Listenable.merge([_controller, _breathe]),
           builder: (context, _) {
             final t = _t;
-            final nextEnabled = _done && _skipPointer == null;
+            final nextEnabled = _done && _guardOpen && _skipPointer == null;
             final breathe = widget.reduceMotion || !_done
                 ? 1.0
                 : 1 + 0.04 * math.sin(_breathe.value * math.pi);
@@ -163,7 +194,31 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
                 ),
                 if (widget.feathers > 0) ...[
                   const SizedBox(height: 12),
-                  _featherPill(t, widget.feathers),
+                  // The double offer sits beside the pill so the card never grows taller.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _featherPill(t, widget.feathers * (_doubled ? 2 : 1)),
+                        if (widget.onDoubleFeathers != null && t >= 2200) ...[
+                          const SizedBox(width: 10),
+                          if (_doubled)
+                            Text(l10n.feathersDoubled,
+                                style: text.label.copyWith(color: colors.feather))
+                          else
+                            FeltButton(
+                              label: l10n.doubleFeathers,
+                              icon: 'video',
+                              size: FeltButtonSize.small,
+                              variant: FeltButtonVariant.secondary,
+                              reduceMotion: widget.reduceMotion,
+                              onPressed: nextEnabled && !_doubling ? _double : null,
+                            ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ],
                 if (widget.giftFeathers > 0 && t >= 2100)
                   Padding(
