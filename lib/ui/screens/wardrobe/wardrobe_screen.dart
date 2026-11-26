@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../common/content_width.dart';
+
 import '../../../data/cosmetics/catalog.dart';
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -86,7 +88,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     final width = MediaQuery.sizeOf(context).width;
     return Scaffold(
       backgroundColor: c.bg,
-      body: SafeArea(
+      body: ContentWidth(child: SafeArea(
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
@@ -166,7 +168,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
           ],
         ),
-      ),
+      )),
     );
   }
 }
@@ -385,7 +387,8 @@ class _ItemTile extends ConsumerWidget {
                   child: LayoutBuilder(
                     builder: (context, box) => AccessoryThumbnail(
                       item: item,
-                      size: box.biggest.shortestSide.clamp(24.0, 72.0),
+                      size: box.biggest.shortestSide
+                          .clamp(24.0, box.maxWidth > 140 ? 112.0 : 72.0),
                     ),
                   ),
                 ),

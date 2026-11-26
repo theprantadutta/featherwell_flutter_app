@@ -18,6 +18,9 @@ import 'ui/theme/licenses.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  // Portrait only: the tree and the map are tall layouts (iPad multitasking may still rotate).
+  unawaited(SystemChrome.setPreferredOrientations(
+      [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]));
   registerFontLicenses();
   await dotenv.load(fileName: '.env', isOptional: true);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);

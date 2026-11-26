@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -958,9 +959,10 @@ class _GameScreenState extends ConsumerState<GameScreen>
                 ],
               ),
             ),
+            // Tray keeps a phone-like width on tablets instead of stretching.
             Positioned(
-              left: 16,
-              right: 16,
+              left: math.max(16, (size.width - 680) / 2),
+              right: math.max(16, (size.width - 680) / 2),
               bottom: media.padding.bottom + 16,
               child: Row(
                 children: [

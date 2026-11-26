@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../common/content_width.dart';
+
 import '../../../data/cosmetics/catalog.dart';
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -42,7 +44,7 @@ class StoreScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: c.bg,
-      body: SafeArea(
+      body: ContentWidth(child: SafeArea(
         child: Column(
           children: [
             ScreenHeader(
@@ -137,7 +139,7 @@ class StoreScreen extends ConsumerWidget {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }

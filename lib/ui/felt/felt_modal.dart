@@ -9,13 +9,18 @@ import 'stitch_border.dart';
 class FeltModalSheet extends StatelessWidget {
   const FeltModalSheet({super.key, required this.child});
 
+  static const maxWidth = 520.0;
+
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final c = FeltColors.of(context);
     const radius = Radii.xl;
-    return Padding(
+    // Readable width on tablets; scrolls if ever taller than the screen.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: maxWidth),
+      child: SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -35,7 +40,7 @@ class FeltModalSheet extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../common/content_width.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
@@ -52,7 +54,7 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: c.bg,
-      body: SafeArea(
+      body: ContentWidth(child: SafeArea(
         child: Column(
           children: [
             ScreenHeader(title: l10n.settingsTitle),
@@ -152,7 +154,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }

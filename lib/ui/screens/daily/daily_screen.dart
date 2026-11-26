@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../common/content_width.dart';
+
 import '../../../data/levels/level_repository.dart';
 import '../../../engine/model/level.dart';
 import '../../../engine/model/species.dart';
@@ -85,7 +87,7 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
 
     return Scaffold(
       backgroundColor: c.bg,
-      body: SafeArea(
+      body: ContentWidth(child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.only(bottom: 24),
           children: [
@@ -136,7 +138,7 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }

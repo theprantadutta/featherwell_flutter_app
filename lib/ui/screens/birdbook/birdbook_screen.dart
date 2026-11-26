@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../common/content_width.dart';
+
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../state/economy.dart';
@@ -37,7 +39,7 @@ class BirdbookScreen extends ConsumerWidget {
     final share = found.length / birdbookSlots;
     return Scaffold(
       backgroundColor: c.bg,
-      body: SafeArea(
+      body: ContentWidth(child: SafeArea(
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(child: ScreenHeader(title: l10n.birdbookTitle)),
@@ -119,7 +121,7 @@ class BirdbookScreen extends ConsumerWidget {
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
           ],
         ),
-      ),
+      )),
     );
   }
 }

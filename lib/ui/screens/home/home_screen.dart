@@ -201,9 +201,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ],
               ),
             ),
+            // Cards and Play stay phone-width on tablets.
             Positioned(
-              left: 16,
-              right: 16,
+              left: math.max(16, (width - 640) / 2),
+              right: math.max(16, (width - 640) / 2),
               bottom: media.padding.bottom + 16,
               child: Column(
                 children: [
