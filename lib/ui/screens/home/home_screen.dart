@@ -189,20 +189,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               right: 16,
               child: Row(
                 children: [
-                  CounterPill(
-                    value: NumberFormat.decimalPattern('en_US').format(feathers),
-                    semanticLabel: l10n.homeFeathers('$feathers'),
-                    reduceMotion: reduce,
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: FreeFeathersPill(reduceMotion: reduce, toastBottom: _cardsTop),
+                  // Counters take the spare width, so the buttons sit flush top right.
+                  Expanded(
+                    child: Row(
+                      children: [
+                        CounterPill(
+                          value: NumberFormat.decimalPattern('en_US').format(feathers),
+                          semanticLabel: l10n.homeFeathers('$feathers'),
+                          reduceMotion: reduce,
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: FreeFeathersPill(reduceMotion: reduce, toastBottom: _cardsTop),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 10),
                   FeltIconButton(
                     icon: 'bag',
                     round: true,
