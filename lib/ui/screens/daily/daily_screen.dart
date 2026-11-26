@@ -9,13 +9,17 @@ import '../../../data/levels/level_repository.dart';
 import '../../../engine/model/level.dart';
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../services/ads/ad_service.dart';
+import '../../../state/ads.dart';
 import '../../../state/daily.dart';
 import '../../../state/level_catalog.dart';
 import '../../../state/progress.dart';
 import '../../../state/rules/feathers.dart';
 import '../../../state/services.dart';
 import '../../../state/store.dart';
+import '../../ads/rewarded.dart';
 import '../../birds/bird_preview.dart';
+import '../../common/felt_snack.dart';
 import '../../felt/felt_button.dart';
 import '../../felt/felt_card.dart';
 import '../../felt/instrument_tray.dart';
@@ -104,6 +108,11 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
                           played: daily.playedOn(today),
                         ),
             ),
+            if (unlocked && daily.saveableStreak(today) > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: _StreakSaverCard(today: today, days: daily.saveableStreak(today)),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: _StreakCard(today: today, daily: daily, streak: streak),
@@ -139,6 +148,62 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
           ],
         ),
       )),
+    );
+  }
+}
+
+/// Missed yesterday: one rewarded video keeps the streak going.
+class _StreakSaverCard extends ConsumerStatefulWidget {
+  const _StreakSaverCard({required this.today, required this.days});
+
+  final DateTime today;
+  final int days;
+
+  @override
+  ConsumerState<_StreakSaverCard> createState() => _StreakSaverCardState();
+}
+
+class _StreakSaverCardState extends ConsumerState<_StreakSaverCard> {
+  bool _busy = false;
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    final outcome = await watchRewarded(context, ref, AdPlacement.streakSaver);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (outcome != RewardedOutcome.rewarded) return;
+    ref.read(dailyProvider.notifier).saveStreak(widget.today);
+    showFeltSnack(context, l10n.streakSaved);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = FeltColors.of(context);
+    final text = FeltTextStyles.of(context);
+    return FeltCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            SvgIcon('flame', size: 24, color: c.star),
+            const SizedBox(width: 8),
+            Expanded(child: Text(l10n.streakSaverTitle(widget.days), style: text.title)),
+          ]),
+          const SizedBox(height: 6),
+          Text(l10n.streakSaverBody, style: text.bodyS.copyWith(color: c.inkMuted)),
+          const SizedBox(height: 12),
+          FeltButton(
+            label: l10n.streakSaverButton,
+            icon: 'video',
+            variant: FeltButtonVariant.secondary,
+            expand: true,
+            reduceMotion: reduceMotionOf(context, ref),
+            onPressed: _busy ? null : _save,
+          ),
+        ],
+      ),
     );
   }
 }

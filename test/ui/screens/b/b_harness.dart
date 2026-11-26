@@ -4,6 +4,7 @@ import 'package:featherwell_flutter_app/state/store.dart';
 import 'package:featherwell_flutter_app/ui/routing/router.dart';
 import 'package:featherwell_flutter_app/ui/theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,6 +34,7 @@ Future<ProviderContainer> pumpRoute(
   required Size size,
   bool dark = false,
   AppSnapshot snapshot = const AppSnapshot(),
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
@@ -40,6 +42,7 @@ Future<ProviderContainer> pumpRoute(
   final container = ProviderContainer(overrides: [
     appStoreProvider.overrideWithValue(MemoryAppStore(snapshot)),
     audioProvider.overrideWith((ref) async => null),
+    ...overrides,
   ]);
   addTearDown(container.dispose);
   await tester.pumpWidget(UncontrolledProviderScope(

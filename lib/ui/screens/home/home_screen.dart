@@ -10,6 +10,7 @@ import '../../../engine/model/level.dart';
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../state/daily.dart';
+import '../../../state/ads.dart';
 import '../../../state/economy.dart';
 import '../../../state/level_catalog.dart';
 import '../../../state/progress.dart';
@@ -25,6 +26,7 @@ import '../../felt/svg_icon.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import 'free_feathers_pill.dart';
 import 'home_map.dart';
 
 /// Launch species plus the coming-soon Birdbook slots.
@@ -44,6 +46,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _musicStarted = false;
   Biome? _travelTo;
   Timer? _travelTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    // Home is between levels: a safe moment for consent and ad preloads.
+    final ads = ref.read(adActionsProvider)..warmUp();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ads.expireOutfitTrials();
+    });
+  }
 
   @override
   void dispose() {
@@ -181,6 +193,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     value: NumberFormat.decimalPattern('en_US').format(feathers),
                     semanticLabel: l10n.homeFeathers('$feathers'),
                     reduceMotion: reduce,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: FreeFeathersPill(reduceMotion: reduce, toastBottom: _cardsTop),
+                    ),
                   ),
                   const Spacer(),
                   FeltIconButton(

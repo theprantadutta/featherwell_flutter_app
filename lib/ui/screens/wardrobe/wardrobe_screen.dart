@@ -20,6 +20,9 @@ import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../birdbook/screen_header.dart';
 import '../birdbook/species_text.dart';
+import '../../../services/ads/ad_service.dart';
+import '../../../state/ads.dart';
+import '../../ads/rewarded.dart';
 import 'accessory_thumbnail.dart';
 import 'item_names.dart';
 
@@ -46,11 +49,12 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
   Future<void> _tap(CosmeticItem item) async {
     final wardrobe = ref.read(wardrobeProvider);
     final notifier = ref.read(wardrobeProvider.notifier);
-    if (wardrobe.owns(item)) {
+    final trial = ref.read(outfitTrialsProvider).active(item.id, DateTime.now());
+    if (wardrobe.owns(item) || trial) {
       if (wardrobe.wornBy(_species, item.slot)?.id == item.id) {
         notifier.unequip(_species, item.slot);
       } else {
-        notifier.equip(_species, item);
+        notifier.equip(_species, item, trial: trial);
       }
       return;
     }
@@ -58,7 +62,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
       context.push(Routes.store);
       return;
     }
-    final bought = await showFeltModal<bool>(
+    final bought = await showFeltModal<Object>(
       context,
       barrierDismissible: true,
       reduceMotion: reduceMotionOf(context, ref),
@@ -148,7 +152,8 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                   for (final item in items)
                     _ItemTile(
                       item: item,
-                      owned: wardrobe.owns(item),
+                      owned: wardrobe.owns(item) ||
+                          ref.watch(outfitTrialsProvider).active(item.id, DateTime.now()),
                       wearing:
                           wardrobe.wornBy(_species, item.slot)?.id == item.id,
                       onTap: () => _tap(item),
@@ -400,14 +405,39 @@ class _ItemTile extends ConsumerWidget {
   }
 }
 
-class _BuySheet extends ConsumerWidget {
+class _BuySheet extends ConsumerStatefulWidget {
   const _BuySheet({required this.item, required this.species});
 
   final CosmeticItem item;
   final Species species;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_BuySheet> createState() => _BuySheetState();
+}
+
+class _BuySheetState extends ConsumerState<_BuySheet> {
+  bool _watching = false;
+
+  CosmeticItem get item => widget.item;
+  Species get species => widget.species;
+
+  /// Two rewarded videos unlock a 24 h trial (worn right away).
+  Future<void> _trial() async {
+    setState(() => _watching = true);
+    final ok = await watchRewarded(context, ref, AdPlacement.outfitTrial);
+    if (!mounted) return;
+    setState(() => _watching = false);
+    if (ok != RewardedOutcome.rewarded) return;
+    final views = ref.read(adSessionProvider).trialViews;
+    views[item.id] = (views[item.id] ?? 0) + 1;
+    if (views[item.id]! < AdRewards.trialVideos) return setState(() {});
+    views.remove(item.id);
+    ref.read(adActionsProvider).startOutfitTrial(species, item);
+    Navigator.of(context).pop('trial');
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final c = FeltColors.of(context);
     final text = FeltTextStyles.of(context);
@@ -462,6 +492,19 @@ class _BuySheet extends ConsumerWidget {
                     final ok = ref.read(wardrobeProvider.notifier).buy(item);
                     Navigator.of(context).pop(ok);
                   },
+          ),
+          const SizedBox(height: 10),
+          FeltButton(
+            label: (ref.read(adSessionProvider).trialViews[item.id] ?? 0) > 0
+                ? l10n.outfitTrialProgress(
+                    (ref.read(adSessionProvider).trialViews[item.id] ?? 0) + 1,
+                    AdRewards.trialVideos)
+                : l10n.outfitTrial,
+            icon: 'video',
+            variant: FeltButtonVariant.secondary,
+            expand: true,
+            reduceMotion: reduce,
+            onPressed: _watching ? null : _trial,
           ),
           const SizedBox(height: 10),
           FeltButton(

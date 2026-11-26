@@ -10,6 +10,7 @@ import '../../../state/purchases_stub.dart';
 import '../../../state/settings.dart';
 import '../../common/content_width.dart';
 import '../../common/felt_snack.dart';
+import '../../../state/ads.dart';
 import '../../common/links.dart';
 import '../../common/open_link.dart';
 import '../../common/screen_header.dart';
@@ -149,6 +150,13 @@ class SettingsScreen extends ConsumerWidget {
                       label: l10n.settingsTerms,
                       onTap: () => openLink(context, ref, termsOfServiceUrl),
                     ),
+                    if (ref.read(adsProvider).privacyOptionsRequired)
+                      _Row(
+                        icon: 'eye',
+                        label: l10n.settingsPrivacyChoices,
+                        hint: l10n.settingsPrivacyChoicesSub,
+                        onTap: () => ref.read(adsProvider).showPrivacyOptions(),
+                      ),
                     _Row(
                       icon: 'trash',
                       label: l10n.settingsDeleteData,
