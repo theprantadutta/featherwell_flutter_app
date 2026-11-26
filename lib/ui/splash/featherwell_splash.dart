@@ -26,7 +26,7 @@ class FeatherwellSplash extends StatefulWidget {
   /// False in tests, where no native splash is preserved.
   final bool removeNativeSplash;
 
-  static const lightBackground = Color(0xFFFFF2D6);
+  static const lightBackground = Color(0xFFEAF4FF);
   static const darkBackground = Color(0xFF1B2A4A);
 
   @override

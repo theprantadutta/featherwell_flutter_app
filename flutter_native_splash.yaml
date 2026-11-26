@@ -1,6 +1,6 @@
 # flutter_native_splash (verified against v2.4.x). Run:  dart run flutter_native_splash:create --path=flutter_native_splash.yaml
 flutter_native_splash:
-  color: "#FFF2D6"
+  color: "#EAF4FF"
   color_dark: "#1B2A4A"
   image: assets/splash/splash_logo.png            # 640 px = 160 dp at 4x; the bird is 120 dp wide
   image_dark: assets/splash/splash_logo.png       # the bird reads on both backgrounds
@@ -10,7 +10,7 @@ flutter_native_splash:
   branding_bottom_padding: 48
 
   android_12:
-    color: "#FFF2D6"
+    color: "#EAF4FF"
     color_dark: "#1B2A4A"
     image: assets/splash/android12_splash.png     # 1152 px, no icon background, bird inside the 768 px circle
     image_dark: assets/splash/android12_splash.png

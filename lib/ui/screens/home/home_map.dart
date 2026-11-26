@@ -134,7 +134,7 @@ class HomeMapPainter extends CustomPainter {
         ..strokeWidth = 16
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..color = const Color(0xFFFFF8EC).withValues(alpha: night ? 0.12 : 0.35),
+        ..color = const Color(0xFFEAF4FF).withValues(alpha: night ? 0.12 : 0.35),
     );
     canvas.drawPath(
       dashPath(path, dash: 10, gap: 8),

@@ -108,15 +108,15 @@ final class ColorTokens {
 }
 
 const lightColors = ColorTokens(
-  bg: Color(0xFFF6EEDF),
-  surface: Color(0xFFFFF8EC),
-  surfaceRaised: Color(0xFFFFFDF7),
-  surfaceSunken: Color(0xFFEFE2CC),
-  surfaceEdge: Color(0xFFE2CDAE),
-  ink: Color(0xFF47291B),
-  inkMuted: Color(0xFF7A5A47),
-  inkFaint: Color(0xFFA88D78),
-  stitch: Color(0xFFDCC09A),
+  bg: Color(0xFFDDEBFA),
+  surface: Color(0xFFEAF4FF),
+  surfaceRaised: Color(0xFFFFFFFF),
+  surfaceSunken: Color(0xFFD5E5F6),
+  surfaceEdge: Color(0xFFB7CEE8),
+  ink: Color(0xFF1B2A4A),
+  inkMuted: Color(0xFF4A5D80),
+  inkFaint: Color(0xFF8193B2),
+  stitch: Color(0xFFB2C9E4),
   stitchOnColor: Color(0xFFFFF6E4),
   primary: Color(0xFFE0435F),
   primaryEdge: Color(0xFFB02D47),
@@ -131,8 +131,8 @@ const lightColors = ColorTokens(
   starEdge: Color(0xFFD38F14),
   feather: Color(0xFF2E9EFF),
   focus: Color(0xFF2E8FE6),
-  scrim: Color(0x732B1814),
-  shadow: Color(0x2E5A3B2A),
+  scrim: Color(0x731B2A4A),
+  shadow: Color(0x2E1B2A4A),
 );
 
 const darkColors = ColorTokens(

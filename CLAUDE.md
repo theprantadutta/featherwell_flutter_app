@@ -37,6 +37,11 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 - Daily Song: device local date = puzzle ID; rotates biome songs; the collected melody is the player's arrangement (completion order + join bars), replayed as a ~20 s music box.
 - First run: straight into level 1 (first flock in 1–2 moves), one coach hand, no prompts. Push permission after level 5 or the first daily; ATT just before the first possible ad.
 
+## Brand and colors
+- Brand kit: launcher icons, native + Flutter hand-off splash, notification icon `ic_stat_featherwell`, logo, store art in `docs/store/`.
+- Light mode is pale sky `#EAF4FF` with white cards and navy ink `#1B2A4A` (owner chose it over the kit's cream). The same sky is the splash, adaptive icon and app icon background; dark stays navy. `tokens.dart`'s light palette overrides the design package: after `tool/import_design.dart`, re-apply it.
+- Regenerating icons/splash: `dart run flutter_launcher_icons` and `flutter_native_splash:create`, then revert their edits to `ios/Runner.xcodeproj/project.pbxproj` and `ios/Runner/Info.plist` (they break a build setting and reformat the plist).
+
 ## Audience and legal
 - General audience: full Firebase Analytics, Crashlytics and AdMob (personalized ads with Google UMP consent; ATT on iOS). Not directed at children under 13; never add kids-mode restrictions.
 - Legal pages: https://legal.pranta.dev/featherwell/privacy, /terms, /refund (source: `G:\Personal\MyProjects\privacy-project`, Projects/featherwell). The site doesn't auto-deploy; the owner redeploys it. Contact: prantadutta1997@gmail.com.
