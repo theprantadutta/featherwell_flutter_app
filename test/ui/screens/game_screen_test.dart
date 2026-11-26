@@ -1,7 +1,7 @@
 import 'package:featherwell_flutter_app/engine/model/level.dart';
 import 'package:featherwell_flutter_app/engine/solver/solver.dart';
 import 'package:featherwell_flutter_app/main.dart';
-import 'package:featherwell_flutter_app/state/progress.dart';
+import 'package:featherwell_flutter_app/state/level_catalog.dart';
 import 'package:featherwell_flutter_app/state/services.dart';
 import 'package:featherwell_flutter_app/ui/board/board_layout.dart';
 import 'package:featherwell_flutter_app/ui/screens/game/game_screen.dart';
@@ -57,7 +57,7 @@ void main() {
     await _settle(tester, seconds: 4);
     expect(find.text('Level 1'), findsOneWidget);
 
-    await _play(tester, levelById(1));
+    await _play(tester, builtInLevel(1));
     await _settle(tester, seconds: 6);
     expect(find.text('Level 1 complete!'), findsOneWidget);
 
@@ -68,7 +68,7 @@ void main() {
     expect(error, isNull);
     expect(find.text('Level 2'), findsOneWidget);
 
-    await _play(tester, levelById(2));
+    await _play(tester, builtInLevel(2));
     await _settle(tester, seconds: 6);
     expect(find.text('Level 2 complete!'), findsOneWidget);
   }, timeout: const Timeout(Duration(minutes: 3)));

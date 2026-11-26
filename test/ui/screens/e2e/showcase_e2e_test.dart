@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:featherwell_flutter_app/engine/model/piece.dart';
 import 'package:featherwell_flutter_app/engine/rules/rules.dart';
-import 'package:featherwell_flutter_app/state/progress.dart';
+import 'package:featherwell_flutter_app/state/level_catalog.dart';
 import 'package:featherwell_flutter_app/state/settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,7 +32,7 @@ void main() {
         '${run.reduce ? ' reduce-motion' : ''} plays to completion cleanly';
     testWidgets(name, (tester) async {
       final errors = captureErrors();
-      final level = levelById(run.level);
+      final level = builtInLevel(run.level);
       await pumpGame(
         tester,
         levelId: run.level,

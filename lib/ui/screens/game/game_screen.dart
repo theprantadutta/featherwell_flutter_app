@@ -12,6 +12,7 @@ import '../../../state/autopilot.dart';
 import '../../../state/debug_levels.dart';
 import '../../../state/game/game_session.dart';
 import '../../../state/game/hints.dart';
+import '../../../state/level_catalog.dart';
 import '../../../state/progress.dart';
 import '../../../state/rules/stars.dart';
 import '../../../state/services.dart';
@@ -49,7 +50,9 @@ class GameScreen extends ConsumerStatefulWidget {
 class _GameScreenState extends ConsumerState<GameScreen>
     with SingleTickerProviderStateMixin
     implements BoardSceneListener {
-  late LevelDef _level = ref.read(progressProvider).currentLevel;
+  LevelDef? _levelOrNull;
+  LevelDef get _level => _levelOrNull!;
+  LevelCatalog? _catalog;
   late GameSession _session = GameSession(_level);
   BoardScene? _scene;
   AmbientParticles? _ambient;
@@ -260,8 +263,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   /// A new level has a new tree, so the scene is rebuilt against its layout.
   void _loadLevel(LevelDef level) {
-    final biomeChanged = level.biome != _level.biome;
-    _level = level;
+    final biomeChanged = level.biome != _levelOrNull?.biome;
+    _levelOrNull = level;
     final audio = _audio;
     if (biomeChanged && audio != null) {
       unawaited(audio.music.start(level.biome.name).then((_) {
@@ -336,7 +339,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
     audio?.music.playFullArrangement();
     audio?.music.playSting();
     final stars = _session.stars;
-    ref.read(progressProvider.notifier).complete(_level.id, stars);
+    ref
+        .read(progressProvider.notifier)
+        .complete(_level.id, stars, nextId: _catalog!.next(_level.id));
     final spec = ref.read(motionSpecProvider).value!;
     final choice = await showFeltModal<String>(
       context,
@@ -362,7 +367,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
     await Future<void>.delayed(Duration(milliseconds: outMs.round() + 20));
     if (!mounted) return;
     if (choice == 'next') {
-      _loadLevel(ref.read(progressProvider).currentLevel);
+      _loadLevel(_catalog!.level(ref.read(progressProvider).current));
     } else if (choice == 'replay') {
       _restart();
     }
@@ -389,7 +394,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
         _loadLevel(stressLevel());
       case OpenLevel(:final id):
         ref.read(progressProvider.notifier).goTo(id);
-        _loadLevel(levelById(id));
+        _loadLevel(_catalog!.level(id));
       case PauseAction.resume || null:
         break;
       default:
@@ -421,6 +426,14 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   @override
   Widget build(BuildContext context) {
+    final catalog = ref.watch(levelCatalogProvider).value;
+    if (catalog == null) {
+      return Scaffold(body: ColoredBox(color: FeltColors.of(context).bg));
+    }
+    if (_catalog == null) {
+      _catalog = catalog;
+      _levelOrNull = catalog.level(ref.read(progressProvider).current);
+    }
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider);
     final night = Theme.of(context).brightness == Brightness.dark;
