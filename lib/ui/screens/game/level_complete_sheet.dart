@@ -2,17 +2,22 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../felt/felt_button.dart';
 import '../../felt/felt_modal.dart';
+import '../../felt/felt_pressable.dart';
 import '../../felt/felt_star.dart';
+import '../../felt/instrument_tray.dart';
+import '../../felt/keyframes.dart';
+import '../../felt/stitch_border.dart';
 import '../../felt/svg_icon.dart';
 import '../../motion/motion_spec.dart';
 import '../../motion/ui_clip.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/tokens.dart';
 
-/// The level-complete card. A tap during the sequence skips it; Next only
-/// accepts a press that starts after the sequence has finished.
+/// Level complete (10): a tap skips the sequence; Next only takes a later press.
 class LevelCompleteSheet extends StatefulWidget {
   const LevelCompleteSheet({
     super.key,
@@ -60,24 +65,33 @@ class LevelCompleteSheet extends StatefulWidget {
 }
 
 class _LevelCompleteSheetState extends State<LevelCompleteSheet>
-    with SingleTickerProviderStateMixin {
-  static const _sequenceMs = 2400.0;
+    with TickerProviderStateMixin {
+  // Spec level-complete: stars 600/820/1040, feathers 1250, song 1400+, Next 1900/2400.
+  static const _totalMs = 3300.0;
+  static const _doneMs = 2400.0;
   static const _starTimes = [600.0, 820.0, 1040.0];
 
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 2400),
-  )..forward();
+    duration: const Duration(milliseconds: 3300),
+  );
+  late final AnimationController _breathe = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
   final _pose = PartPose();
   int? _skipPointer;
   bool _starThreeFired = false;
 
-  bool get _done => _controller.isCompleted;
+  double get _t => _controller.value * _totalMs;
+  bool get _done => _t >= _doneMs;
 
   @override
   void initState() {
     super.initState();
-    _controller.addListener(_maybeFireStarThree);
+    _controller
+      ..addListener(_onTick)
+      ..forward();
     final auto = widget.autoNextAfter;
     if (auto != null) {
       Future<void>.delayed(auto, () {
@@ -86,17 +100,32 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
     }
   }
 
-  void _maybeFireStarThree() {
-    if (!_starThreeFired && _controller.value * _sequenceMs >= _starTimes[2]) {
+  void _onTick() {
+    if (!_starThreeFired && _t >= _starTimes[2]) {
       _starThreeFired = true;
       widget.onStarThree?.call();
+    }
+    if (_done && !widget.reduceMotion && !_breathe.isAnimating) {
+      _breathe.repeat();
     }
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _breathe.dispose();
     super.dispose();
+  }
+
+  void _skip(PointerDownEvent e) {
+    if (_done) return;
+    _skipPointer = e.pointer;
+    _controller.value = 1;
+    setState(() {});
+  }
+
+  void _release(PointerEvent e) {
+    if (e.pointer == _skipPointer) setState(() => _skipPointer = null);
   }
 
   @override
@@ -106,52 +135,69 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
     final text = FeltTextStyles.of(context);
     return Listener(
       behavior: HitTestBehavior.translucent,
-      onPointerDown: (e) {
-        if (!_done) {
-          _skipPointer = e.pointer;
-          _controller.value = 1;
-          setState(() {});
-        }
-      },
-      onPointerUp: (e) {
-        if (e.pointer == _skipPointer) setState(() => _skipPointer = null);
-      },
-      onPointerCancel: (e) {
-        if (e.pointer == _skipPointer) setState(() => _skipPointer = null);
-      },
+      onPointerDown: _skip,
+      onPointerUp: _release,
+      onPointerCancel: _release,
       child: FeltModalSheet(
         child: AnimatedBuilder(
-          animation: _controller,
+          animation: Listenable.merge([_controller, _breathe]),
           builder: (context, _) {
-            final t = _controller.value * _sequenceMs;
+            final t = _t;
             final nextEnabled = _done && _skipPointer == null;
+            final breathe = widget.reduceMotion || !_done
+                ? 1.0
+                : 1 + 0.04 * math.sin(_breathe.value * math.pi);
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < 3; i++) _star(i, t, colors),
-                  ],
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [for (var i = 0; i < 3; i++) _star(i, t)],
                 ),
-                const SizedBox(height: 12),
-                Text(widget.title ?? l10n.levelComplete(widget.levelNumber),
-                    style: text.title, textAlign: TextAlign.center),
+                const SizedBox(height: 14),
+                Text(
+                  widget.title ?? l10n.levelComplete(widget.levelNumber),
+                  style: text.displayXl.copyWith(color: colors.ink),
+                  textAlign: TextAlign.center,
+                ),
                 if (widget.feathers > 0) ...[
-                  const SizedBox(height: 8),
-                  _featherLine(context, t, widget.feathers),
+                  const SizedBox(height: 12),
+                  _featherPill(t, widget.feathers),
                 ],
                 if (widget.giftFeathers > 0 && t >= 2100)
                   Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(l10n.starterGift(widget.giftFeathers),
-                        style: text.bodyS.copyWith(color: colors.feather)),
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      l10n.starterGift(widget.giftFeathers),
+                      style: text.bodyS.copyWith(color: colors.feather),
+                    ),
                   ),
-                const SizedBox(height: 6),
-                Text(l10n.movesUsed(widget.moves), style: text.bodyS),
-                Text(l10n.threeStarTarget(widget.threeStarMoves),
-                    style: text.caption.copyWith(color: colors.inkMuted)),
-                const SizedBox(height: 18),
+                const SizedBox(height: 10),
+                Text(
+                  l10n.movesUsed(widget.moves),
+                  style: text.bodyS.copyWith(color: colors.inkMuted),
+                ),
+                Text(
+                  l10n.threeStarTarget(widget.threeStarMoves),
+                  style: text.caption.copyWith(color: colors.inkFaint),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  l10n.completeFullSong.toUpperCase(),
+                  style: text.overline.copyWith(color: colors.inkMuted),
+                ),
+                const SizedBox(height: 8),
+                _FullSong(
+                  t: t,
+                  dance: _breathe.value,
+                  reduceMotion: widget.reduceMotion,
+                  semanticLabel: l10n.levelSongSemantics(
+                    Species.values.length,
+                    Species.values.length,
+                  ),
+                ),
+                const SizedBox(height: 20),
                 Row(
                   children: [
                     if (widget.onHome != null) ...[
@@ -163,24 +209,25 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
                       ),
                       const SizedBox(width: 12),
                     ],
-                    Expanded(
-                      child: FeltButton(
-                        label: l10n.replay,
-                        variant: FeltButtonVariant.quiet,
-                        onPressed: nextEnabled ? widget.onReplay : null,
-                        reduceMotion: widget.reduceMotion,
-                      ),
+                    FeltIconButton(
+                      icon: 'restart',
+                      semanticLabel: l10n.replay,
+                      onPressed: nextEnabled ? widget.onReplay : null,
+                      reduceMotion: widget.reduceMotion,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Opacity(
-                        opacity: math.min(1, math.max(0, (t - 1900) / 300)),
+                        opacity: ((t - 1900) / 300).clamp(0.0, 1.0),
                         child: IgnorePointer(
                           ignoring: !nextEnabled,
-                          child: FeltButton(
-                            label: l10n.next,
-                            onPressed: nextEnabled ? widget.onNext : null,
-                            reduceMotion: widget.reduceMotion,
+                          child: Transform.scale(
+                            scale: breathe,
+                            child: _NextButton(
+                              label: l10n.next,
+                              onPressed: nextEnabled ? widget.onNext : null,
+                              reduceMotion: widget.reduceMotion,
+                            ),
                           ),
                         ),
                       ),
@@ -195,38 +242,62 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
     );
   }
 
-  /// Spec counter-tick: counts up from 1250 ms, a step every 40 ms, max 900 ms.
-  Widget _featherLine(BuildContext context, double t, int total) {
-    final colors = FeltColors.of(context);
+  /// Spec counter-tick from 1250 ms (max 900 ms), then the pill pops.
+  Widget _featherPill(double t, int total) {
+    final c = FeltColors.of(context);
     final text = FeltTextStyles.of(context);
     final k = widget.reduceMotion ? 1.0 : ((t - 1250) / 900).clamp(0.0, 1.0);
     final shown = (total * k).round();
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SvgIcon('feather', size: 24, color: colors.feather),
-        const SizedBox(width: 6),
-        Text('+$shown', style: text.number.copyWith(color: colors.ink)),
-      ],
+    final pop = widget.reduceMotion ? 1.0 : _pillPop.at(t - 2150);
+    return Transform.scale(
+      scale: pop,
+      child: Container(
+        height: 46,
+        padding: const EdgeInsets.fromLTRB(14, 0, 20, 0),
+        decoration: BoxDecoration(
+          color: c.surfaceRaised,
+          borderRadius: BorderRadius.circular(Radii.pill),
+          boxShadow: Elevations.e1.shadows(c.surfaceEdge, c.shadow),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SvgIcon('feather', size: 26, color: c.feather),
+            const SizedBox(width: 10),
+            Text('+ $shown', style: text.number.copyWith(color: c.ink)),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _star(int i, double t, FeltColors colors) {
+  static const _pillPop = Track1([
+    Key1(0, 1, MotionCurves.plushBounce),
+    Key1(180, 1.12, MotionCurves.feltOut),
+    Key1(320, 1),
+  ]);
+
+  Widget _star(int i, double t) {
     final earned = i < widget.stars;
     final local = t - _starTimes[i];
     double scale = 1, rotation = 0, opacity = 1;
     if (earned && !widget.reduceMotion) {
-      final pose = sampleUiClip(widget.spec, 'star-pop', 'star',
-          local.clamp(0, 420).toDouble(), into: _pose);
+      final pose = sampleUiClip(
+        widget.spec,
+        'star-pop',
+        'star',
+        local.clamp(0, 420).toDouble(),
+        into: _pose,
+      );
       scale = local < 0 ? 0 : pose.sx;
       rotation = pose.rotation;
       opacity = local < 0 ? 0 : (pose.hasOpacity ? pose.opacity : 1);
     } else if (earned) {
       opacity = (local / 120).clamp(0, 1).toDouble();
     }
-    final size = i == 1 ? 64.0 : 52.0;
+    final size = i == 1 ? 74.0 : 58.0;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: EdgeInsets.fromLTRB(6, 0, 6, i == 1 ? 10 : 0),
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -244,6 +315,257 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
             ),
         ],
       ),
+    );
+  }
+}
+
+/// "The full song": six instruments light 180 ms apart from 1400 ms, with bars.
+class _FullSong extends StatelessWidget {
+  const _FullSong({
+    required this.t,
+    required this.dance,
+    required this.reduceMotion,
+    required this.semanticLabel,
+  });
+
+  final double t;
+  final double dance;
+  final bool reduceMotion;
+  final String semanticLabel;
+
+  static const _scale = Track1([
+    Key1(0, 0.6, MotionCurves.plushBounce),
+    Key1(320, 1.14, MotionCurves.feltOut),
+    Key1(520, 1),
+  ]);
+  static const _fill = Track1([Key1(0, 0, MotionCurves.feltOut), Key1(200, 1)]);
+  static const _rotate = Track1([
+    Key1(0, -14, MotionCurves.plushSettle),
+    Key1(520, 0),
+  ]);
+  static const _ringScale = Track1([
+    Key1(0, 1),
+    Key1(120, 1, MotionCurves.feltOut),
+    Key1(900, 1.9),
+  ]);
+  static const _ringOpacity = Track1([
+    Key1(0, 0),
+    Key1(120, 0.9, MotionCurves.feltOut),
+    Key1(900, 0),
+  ]);
+
+  @override
+  Widget build(BuildContext context) {
+    final c = FeltColors.of(context);
+    return Semantics(
+      label: semanticLabel,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
+        decoration: BoxDecoration(
+          color: c.surfaceSunken,
+          borderRadius: BorderRadius.circular(Radii.lg),
+        ),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final disc = math.min(44.0, box.maxWidth / 6 - 8);
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                for (var i = 0; i < Species.values.length; i++)
+                  _disc(context, Species.values[i], i, disc),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _disc(BuildContext context, Species species, int i, double size) {
+    final c = FeltColors.of(context);
+    final palette = speciesPalettes[species.name]!;
+    final ms = t - (1400 + 180 * i);
+    final lit = ms >= 0;
+    final fill = lit ? _fill.at(ms) : 0.0;
+    final scale = !lit || reduceMotion ? 1.0 : _scale.at(ms);
+    final rotate = !lit || reduceMotion ? 0.0 : _rotate.at(ms);
+    final ring = !lit || reduceMotion ? 0.0 : _ringOpacity.at(ms);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox.square(
+          dimension: size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              if (ring > 0)
+                Transform.scale(
+                  scale: _ringScale.at(ms),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: palette.main.withValues(alpha: ring),
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                ),
+              Transform.scale(
+                scale: scale,
+                child: Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Color.lerp(c.surfaceRaised, palette.main, fill),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color.lerp(c.surfaceEdge, palette.shade, fill)!,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: CustomPaint(
+                    foregroundPainter: fill > 0
+                        ? StitchBorderPainter(
+                            color: Colors.white.withValues(alpha: 0.7 * fill),
+                            outerRadius: size / 2,
+                            inset: 3,
+                            strokeWidth: 1.5,
+                            dash: 3,
+                            gap: 3,
+                          )
+                        : null,
+                    child: Center(
+                      child: Transform.rotate(
+                        angle: rotate * math.pi / 180,
+                        child: SvgIcon(
+                          instrumentIcons[species]!,
+                          size: size * 0.5,
+                          color: Color.lerp(c.inkFaint, Colors.white, fill),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 14,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (var b = 0; b < 3; b++)
+                Container(
+                  width: 4,
+                  margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                  height: 14 * _bar(i, b, fill),
+                  decoration: BoxDecoration(
+                    color: palette.main.withValues(alpha: 0.35 + 0.65 * fill),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Equalizer bar height 0..1; gently dances once the slot is lit.
+  double _bar(int slot, int bar, double fill) {
+    const base = [0.45, 1.0, 0.65];
+    if (fill <= 0) return 0.25;
+    final wobble = reduceMotion
+        ? 0.0
+        : 0.25 * math.sin((dance + slot * 0.17 + bar * 0.31) * 2 * math.pi);
+    return (base[bar] * (0.75 + wobble) * fill).clamp(0.2, 1.0);
+  }
+}
+
+/// The primary Next pill with a trailing arrow (the shared button only leads).
+class _NextButton extends StatelessWidget {
+  const _NextButton({
+    required this.label,
+    required this.onPressed,
+    required this.reduceMotion,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool reduceMotion;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = FeltColors.of(context);
+    final text = FeltTextStyles.of(context);
+    final enabled = onPressed != null;
+    const radius = 20.0;
+    return FeltPressable(
+      onPressed: onPressed,
+      reduceMotion: reduceMotion,
+      semanticLabel: label,
+      builder: (context, depth) {
+        final edgeH = enabled ? 6 - 4 * depth : 0.0;
+        return Padding(
+          padding: EdgeInsets.only(bottom: 6 - edgeH),
+          child: Container(
+            height: 56,
+            decoration: BoxDecoration(
+              color: enabled ? c.primary : c.surfaceSunken,
+              borderRadius: BorderRadius.circular(radius),
+              boxShadow: [
+                if (edgeH > 0)
+                  BoxShadow(color: c.primaryEdge, offset: Offset(0, edgeH)),
+                if (enabled)
+                  BoxShadow(
+                    color: c.shadow,
+                    offset: Offset(0, 10 - 7 * depth),
+                    blurRadius: 18 - 12 * depth,
+                  ),
+              ],
+            ),
+            child: CustomPaint(
+              foregroundPainter: StitchBorderPainter(
+                color: enabled
+                    ? c.stitchOnColor.withValues(
+                        alpha: StitchSpec.onColorOpacity,
+                      )
+                    : c.stitch,
+                outerRadius: radius,
+                inset: 5,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: text.button.copyWith(
+                          color: enabled ? c.onPrimary : c.inkFaint,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  SvgIcon(
+                    'forward',
+                    size: 22,
+                    color: enabled ? c.onPrimary : c.inkFaint,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
