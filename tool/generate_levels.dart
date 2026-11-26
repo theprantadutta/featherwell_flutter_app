@@ -9,7 +9,8 @@ import 'src/level_generation.dart';
 /// Generates the bundled level sets. The app never generates at runtime.
 ///   dart run tool/generate_levels.dart [--seed N] [--daily-seed N]
 ///       [--daily-count N] [--workers N] [--only campaign|daily] [--verify]
-/// --verify regenerates in memory and fails if the committed files differ.
+/// --verify regenerates from scratch (no cache) and fails if the committed
+/// files differ. Normal runs resume from tool/.cache/levels after interruptions.
 Future<void> main(List<String> args) async {
   String? value(String name) {
     final i = args.indexOf(name);
@@ -46,13 +47,17 @@ Future<void> main(List<String> args) async {
 
   if (only != 'daily') {
     await emit('campaign.bin', () => generateCampaign(
-        seed: seed, workers: workers, onProgress: progress('campaign')));
+        seed: seed,
+        workers: workers,
+        useCache: !verify,
+        onProgress: progress('campaign')));
   }
   if (only != 'campaign') {
     await emit('daily.bin', () => generateDaily(
         seed: dailySeed,
         count: dailyCount,
         workers: workers,
+        useCache: !verify,
         onProgress: progress('daily')));
   }
   print('done in ${sw.elapsed.inSeconds}s');

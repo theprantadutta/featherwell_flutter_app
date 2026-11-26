@@ -78,3 +78,6 @@ _nul
 
 # Music production cache (downloaded SoundFonts, intermediate renders)
 tool/music/.cache/
+
+# Resumable level generation cache
+tool/.cache/
