@@ -92,9 +92,9 @@ class _FeatherwellSplashState extends State<FeatherwellSplash>
   ]);
 
   // The Android 12+ path: crossfade first, then the hop.
-  static const _cross = Interval(0, 0.36, curve: _feltOut);
-  static const _wordIn = Interval(0.18, 0.5, curve: _feltOut);
-  static const _hopAfterCross = Interval(0.38, 1);
+  static const _cross = Interval(0, 0.42, curve: Curves.easeInOutCubic);
+  static const _wordIn = Interval(0.24, 0.56, curve: Curves.easeOut);
+  static const _hopAfterCross = Interval(0.44, 1);
 
   @override
   void initState() {
@@ -125,7 +125,7 @@ class _FeatherwellSplashState extends State<FeatherwellSplash>
     if (!mounted) return;
     setState(() => _system = system);
     _resolved.complete();
-    _intro.duration = Duration(milliseconds: system ? 1300 : 900);
+    _intro.duration = Duration(milliseconds: system ? 1450 : 900);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (widget.removeNativeSplash) {
         FlutterNativeSplash.remove();

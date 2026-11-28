@@ -69,8 +69,8 @@ void main() {
     var done = false;
     await _pump(tester, Future<void>.value(), () => done = true, system: true);
     await tester.pump(const Duration(milliseconds: 1000));
-    expect(done, isFalse, reason: 'the 1.3 s crossfade and hop are still playing');
-    await tester.pump(const Duration(milliseconds: 400));
+    expect(done, isFalse, reason: 'the 1.45 s crossfade and hop are still playing');
+    await tester.pump(const Duration(milliseconds: 550));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 400));
     expect(done, isTrue);
