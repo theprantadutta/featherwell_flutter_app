@@ -789,7 +789,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
     // The reminder soft ask at a good moment replaces this clear's ad slot.
     final asked = !kAutopilot &&
         (choice == 'home' || choice == 'next') &&
-        (widget.daily || (stars == 3 && _level.id >= 5)) &&
+        (kReminderAskNow || widget.daily || (stars == 3 && _level.id >= 5)) &&
         await maybeAskForReminders(context, ref,
             source: widget.daily ? 'daily_song' : 'three_stars', reduceMotion: _reduceMotion);
     if (!mounted) return;
