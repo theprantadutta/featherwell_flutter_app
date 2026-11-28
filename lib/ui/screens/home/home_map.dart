@@ -1,8 +1,10 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../engine/model/level.dart';
+import '../../../engine/model/species.dart';
 import '../../felt/stitch_border.dart';
 import '../../theme/tokens.dart';
 
@@ -18,6 +20,9 @@ final class HomeMapGeometry {
 
   static const spacing = 78.0;
 
+  /// The path keeps a phone-width swing on tablets; scenery fills the sides.
+  static const maxPathSpan = 440.0;
+
   final double width;
   final int levels;
   final double topPad;
@@ -25,9 +30,11 @@ final class HomeMapGeometry {
 
   double get height => topPad + bottomPad + (levels - 1) * spacing;
 
+  double get pathSpan => math.min(width, maxPathSpan);
+
   /// Node center: dx from the left, dy from the bottom.
   Offset nodeCenter(int id) => Offset(
-        width / 2 + math.sin((id - 1) * 0.72) * width * 0.27,
+        width / 2 + math.sin((id - 1) * 0.72) * pathSpan * 0.27,
         bottomPad + (id - 1) * spacing,
       );
 
@@ -51,105 +58,766 @@ final class HomeMapGeometry {
         Biome.autumn => height,
       };
 
+  /// A biome's band in top-down map coordinates.
+  Rect band(Biome b) =>
+      Rect.fromLTRB(0, yTop(bandEnd(b)), width, yTop(bandStart(b)));
+
+  /// The biome at a from-bottom distance (for ambience while scrolling).
+  Biome biomeAt(double fromBottom) {
+    if (fromBottom >= bandStart(Biome.autumn)) return Biome.autumn;
+    if (fromBottom >= bandStart(Biome.blossom)) return Biome.blossom;
+    return Biome.meadow;
+  }
+
   /// Scroll offset (reverse scroll view) that centers [id] in the viewport.
   double scrollOffsetFor(int id, double viewport) =>
       nodeCenter(id).dy - viewport / 2;
 }
 
-/// Biome bands, felt trees and the stitched path.
-class HomeMapPainter extends CustomPainter {
-  HomeMapPainter({
+/// A Birdbook bird resting beside the path (top-down map coordinates).
+final class HomePerch {
+  const HomePerch(this.species, this.at, {required this.facesLeft});
+  final Species species;
+  final Offset at;
+  final bool facesLeft;
+}
+
+/// One drawable piece of scenery with its bounds, so tiles skip what they
+/// can't see.
+final class _Decor {
+  _Decor(this.bounds, this.draw);
+  final Rect bounds;
+  final void Function(Canvas canvas) draw;
+}
+
+/// The whole map's scenery, built once per size/theme/progress: biome skies,
+/// sun or moon, felt clouds, hills with trees and flowers, cloud banks between
+/// biomes, mist over locked biomes and the stitched ribbon path.
+final class HomeScene {
+  HomeScene({
     required this.geometry,
     required this.night,
-    required this.pathColor,
-  });
+    required this.current,
+    required this.discovered,
+  }) {
+    _build(discovered);
+  }
 
   final HomeMapGeometry geometry;
   final bool night;
-  final Color pathColor;
+  final int current;
+  final Set<Species> discovered;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final g = geometry;
-    for (final biome in Biome.values) {
-      final tokens = biomeTokens[biome.name]!;
-      final p = night ? tokens.night : tokens.day;
-      final top = g.yTop(g.bandEnd(biome));
-      final bottom = g.yTop(g.bandStart(biome));
-      final band = Rect.fromLTRB(0, top, size.width, bottom);
-      canvas.drawRect(
-        band,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [p.far, p.mid, p.near],
-          ).createShader(band),
-      );
-      _trees(canvas, band, p, biome.index);
-    }
-    _path(canvas);
+  late final Shader _sky;
+  final List<_Decor> _back = [];
+  final List<_Decor> _front = [];
+  final List<HomePerch> perches = [];
+
+  bool locked(Biome b) => current < HomeMapGeometry.firstLevel(b);
+
+  BiomePalette _palette(Biome b) {
+    final t = biomeTokens[b.name]!;
+    return night ? t.night : t.day;
   }
 
-  void _trees(Canvas canvas, Rect band, BiomePalette p, int seed) {
-    final rnd = math.Random(seed * 7919 + 17);
-    final stitch = Paint()
+  void _build(Set<Species> discovered) {
+    final g = geometry;
+    _sky = _skyShader();
+    for (final b in Biome.values) {
+      final rnd = math.Random(b.index * 7919 + (night ? 101 : 17));
+      final band = g.band(b);
+      final p = _palette(b);
+      if (night) _stars(band, rnd);
+      _clouds(band, p, rnd);
+      _hills(band, p, b, rnd);
+    }
+    _pathside();
+    _ground();
+    for (final b in [Biome.blossom, Biome.autumn]) {
+      _cloudBank(g.band(b).bottom, _palette(b), math.Random(b.index * 31));
+    }
+    _path();
+    for (final b in Biome.values) {
+      if (locked(b)) _mist(g.band(b));
+    }
+    _placePerches(discovered);
+  }
+
+  Shader _skyShader() {
+    final g = geometry;
+    final colors = <Color>[];
+    final stops = <double>[];
+    for (final b in [Biome.autumn, Biome.blossom, Biome.meadow]) {
+      final band = g.band(b);
+      final p = _palette(b);
+      final blend = math.min(180.0, band.height * 0.2);
+      colors
+        ..add(p.skyTop)
+        ..add(p.skyBottom);
+      stops
+        ..add(((band.top + (b == Biome.autumn ? 0 : blend)) / g.height).clamp(0, 1))
+        ..add(((band.bottom - (b == Biome.meadow ? 0 : blend)) / g.height).clamp(0, 1));
+    }
+    return ui.Gradient.linear(Offset.zero, Offset(0, g.height), colors, stops);
+  }
+
+  void _add(List<_Decor> layer, Rect bounds, void Function(Canvas) draw) =>
+      layer.add(_Decor(bounds, draw));
+
+  void _stars(Rect band, math.Random rnd) {
+    final count = (band.height / 34).round();
+    final dots = <Offset>[];
+    final sizes = <double>[];
+    for (var i = 0; i < count; i++) {
+      dots.add(Offset(rnd.nextDouble() * band.width,
+          band.top + rnd.nextDouble() * band.height));
+      sizes.add(0.8 + rnd.nextDouble() * 1.5);
+    }
+    final paint = Paint()..color = const Color(0xFFFFF6D8);
+    for (var i = 0; i < dots.length; i++) {
+      final d = dots[i];
+      final s = sizes[i];
+      final alpha = 0.45 + (i % 5) * 0.11;
+      final sparkle = i % 9 == 0;
+      _add(_back, Rect.fromCircle(center: d, radius: 8), (c) {
+        paint.color = const Color(0xFFFFF6D8).withValues(alpha: alpha);
+        if (sparkle) {
+          final r = s * 3.2;
+          final path = Path()
+            ..moveTo(d.dx, d.dy - r)
+            ..quadraticBezierTo(d.dx, d.dy, d.dx + r, d.dy)
+            ..quadraticBezierTo(d.dx, d.dy, d.dx, d.dy + r)
+            ..quadraticBezierTo(d.dx, d.dy, d.dx - r, d.dy)
+            ..quadraticBezierTo(d.dx, d.dy, d.dx, d.dy - r);
+          c.drawPath(path, paint);
+        } else {
+          c.drawCircle(d, s, paint);
+        }
+      });
+    }
+  }
+
+  Path _cloudShape(Offset at, double s) {
+    var path = Path()
+      ..addRRect(RRect.fromRectAndRadius(
+          Rect.fromCenter(center: at + Offset(0, 8 * s), width: 92 * s, height: 26 * s),
+          Radius.circular(13 * s)));
+    for (final (dx, dy, r) in const [(-24.0, 2.0, 17.0), (0.0, -8.0, 23.0), (24.0, 0.0, 18.0)]) {
+      path = Path.combine(PathOperation.union, path,
+          Path()..addOval(Rect.fromCircle(center: at + Offset(dx * s, dy * s), radius: r * s)));
+    }
+    return path;
+  }
+
+  void _cloud(List<_Decor> layer, Offset at, double s, Color color) {
+    final shape = _cloudShape(at, s);
+    final inner = shape.transform((Matrix4.identity()
+          ..translateByDouble(at.dx, at.dy, 0, 1)
+          ..scaleByDouble(0.8, 0.72, 1, 1)
+          ..translateByDouble(-at.dx, -at.dy, 0, 1))
+        .storage);
+    final stitch = dashPath(inner, dash: 5, gap: 4);
+    final fill = Paint()..color = color;
+    final shadow = Paint()..color = Colors.black.withValues(alpha: night ? 0.10 : 0.05);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..color = (night ? Colors.white : const Color(0xFFB9D6EE)).withValues(alpha: night ? 0.25 : 0.7);
+    final bounds = shape.getBounds().inflate(6);
+    _add(layer, bounds, (c) {
+      c.save();
+      c.translate(0, 4 * s);
+      c.drawPath(shape, shadow);
+      c.restore();
+      c.drawPath(shape, fill);
+      c.drawPath(stitch, line);
+    });
+  }
+
+  void _clouds(Rect band, BiomePalette p, math.Random rnd) {
+    final g = geometry;
+    final cloud = p.cloud.withValues(alpha: night ? 0.55 : 0.92);
+    final side = (g.width - g.pathSpan) / 2;
+    var left = rnd.nextBool();
+    for (var y = band.top + 140; y < band.bottom - 120; y += 300 + rnd.nextDouble() * 180) {
+      final s = 0.7 + rnd.nextDouble() * 0.5;
+      final x = left
+          ? side * 0.5 + 30 + rnd.nextDouble() * 60
+          : g.width - side * 0.5 - 30 - rnd.nextDouble() * 60;
+      _cloud(_back, Offset(x, y), s, cloud);
+      if (g.width > 700 && rnd.nextBool()) {
+        final x2 = left ? side * 0.25 + 40 : g.width - side * 0.25 - 40;
+        _cloud(_back, Offset(x2, y + 90), s * 0.8, cloud);
+      }
+      left = !left;
+    }
+  }
+
+  void _hills(Rect band, BiomePalette p, Biome b, math.Random rnd) {
+    final g = geometry;
+    final side = (g.width - g.pathSpan) / 2;
+    final reach = side + g.pathSpan * (g.width > 700 ? 0.36 : 0.46);
+    var leftFirst = rnd.nextBool();
+    for (var y = band.top + 300; y < band.bottom - 60; y += 300 + rnd.nextDouble() * 110) {
+      for (final left in [leftFirst, if (g.width > 700 || rnd.nextDouble() < 0.2) !leftFirst]) {
+        _mound(left: left, y: y, reach: reach * (0.8 + rnd.nextDouble() * 0.25), p: p, b: b, rnd: rnd);
+      }
+      leftFirst = !leftFirst;
+    }
+  }
+
+  /// Felt hills rising from one edge (several staggered bumps when the side is
+  /// wide); their bodies fade into the sky below.
+  void _mound({
+    required bool left,
+    required double y,
+    required double reach,
+    required BiomePalette p,
+    required Biome b,
+    required math.Random rnd,
+  }) {
+    final n = math.max(1, (reach / 230).round());
+    final seg = reach / n;
+    for (var i = n - 1; i >= 0; i--) {
+      final x0 = i == 0 ? (n == 1 ? -seg * 0.3 : -seg * 0.7) : i * seg - seg * 0.45;
+      final x1 = (i + 1) * seg + seg * 0.15;
+      _bump(left: left, y: y + (i.isOdd ? 38 : 0) + rnd.nextDouble() * 14,
+          x0: x0, x1: x1, p: p, b: b, rnd: rnd);
+    }
+  }
+
+  void _bump({
+    required bool left,
+    required double y,
+    required double x0,
+    required double x1,
+    required BiomePalette p,
+    required Biome b,
+    required math.Random rnd,
+  }) {
+    final g = geometry;
+    final w = g.width;
+    final span = x1 - x0;
+    final rise = 60 + rnd.nextDouble() * 30;
+    const depth = 100.0;
+    double ex(double x) => left ? x : w - x;
+    Path hill(double lift, double grow) {
+      final a = x0 - grow, z = x1 + grow, m = (a + z) / 2, sw = z - a;
+      return Path()
+        ..moveTo(ex(a), y + depth)
+        ..cubicTo(ex(a + sw * 0.12), y - rise * 0.25 - lift, ex(a + sw * 0.26),
+            y - rise - lift, ex(m), y - rise - lift)
+        ..cubicTo(ex(z - sw * 0.26), y - rise - lift, ex(z - sw * 0.12),
+            y - rise * 0.25 - lift, ex(z), y + depth)
+        ..close();
+    }
+
+    final far = hill(22, span * 0.06);
+    final near = hill(0, 0);
+    Paint body(Color color) => Paint()
+      ..shader = ui.Gradient.linear(Offset(0, y - rise - 22), Offset(0, y + depth), [
+        color,
+        color,
+        color.withValues(alpha: 0),
+      ], [0, 0.5, 1]);
+    final farPaint = body(p.far);
+    final nearPaint = body(p.mid);
+    final m = (x0 + x1) / 2;
+    final ridge = Path()
+      ..moveTo(ex(x0 + span * 0.1), y - rise * 0.35 + 8)
+      ..cubicTo(ex(x0 + span * 0.24), y - rise + 8, ex(x0 + span * 0.3), y - rise + 8,
+          ex(m), y - rise + 8)
+      ..cubicTo(ex(x1 - span * 0.3), y - rise + 8, ex(x1 - span * 0.24), y - rise + 8,
+          ex(x1 - span * 0.1), y - rise * 0.35 + 8);
+    final stitch = dashPath(ridge, dash: 8, gap: 6);
+    final stitchPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round
-      ..color = p.stitch.withValues(alpha: 0.8);
-    for (var y = band.top + 120.0; y < band.bottom - 40; y += 170 + rnd.nextDouble() * 80) {
-      final left = rnd.nextBool();
-      final x = left
-          ? 26 + rnd.nextDouble() * 50
-          : band.width - 26 - rnd.nextDouble() * 50;
-      final r = 30 + rnd.nextDouble() * 12;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-            Rect.fromCenter(center: Offset(x, y + r + 14), width: 10, height: 34),
-            const Radius.circular(4)),
-        Paint()..color = p.trunk,
-      );
-      canvas.drawCircle(Offset(x, y), r, Paint()..color = rnd.nextBool() ? p.leaf : p.leaf2);
-      canvas.drawPath(
-        dashPath(Path()..addOval(Rect.fromCircle(center: Offset(x, y), radius: r - 7)),
-            dash: 6, gap: 5),
-        stitch,
-      );
+      ..color = p.stitch.withValues(alpha: night ? 0.5 : 0.75);
+    final bounds = far.getBounds().inflate(4);
+    _add(_back, bounds, (c) {
+      c.drawPath(far, farPaint);
+      c.drawPath(near, nearPaint);
+      c.drawPath(stitch, stitchPaint);
+    });
+
+    // Trees along the crest, flowers and props on the slope.
+    double crestY(double x) {
+      final t = ((x - x0) / span).clamp(0.0, 1.0);
+      return y - rise * math.pow(math.sin(t * math.pi), 0.6) + 8;
+    }
+
+    final visible0 = math.max(x0, 0.0);
+    final usable = x1 - visible0;
+    final trees = math.max(1, (usable / 70).floor());
+    for (var i = 0; i < trees; i++) {
+      final x = visible0 + usable * ((i + 0.5) / trees) + (rnd.nextDouble() - 0.5) * 20;
+      _tree(Offset(ex(x), crestY(x)), 0.85 + rnd.nextDouble() * 0.35, p, b, rnd);
+    }
+    final props = 2 + (usable / 60).floor();
+    for (var i = 0; i < props; i++) {
+      final x = visible0 + usable * rnd.nextDouble();
+      _prop(Offset(ex(x), crestY(x) + 16 + rnd.nextDouble() * 30), p, b, rnd);
+    }
+    if (night && rnd.nextDouble() < 0.45) {
+      final x = visible0 + usable * (0.3 + rnd.nextDouble() * 0.4);
+      _lantern(Offset(ex(x), crestY(x) + 6), p);
     }
   }
 
-  void _path(Canvas canvas) {
-    final g = geometry;
-    final path = Path();
-    for (var id = 1; id <= g.levels; id++) {
-      final c = g.nodeCenter(id);
-      final p = Offset(c.dx, g.yTop(c.dy));
-      id == 1 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+  void _tree(Offset base, double s, BiomePalette p, Biome b, math.Random rnd) {
+    final trunk = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: base + Offset(0, -16 * s), width: 11 * s, height: 36 * s),
+        Radius.circular(4 * s));
+    final crownAt = base + Offset(0, -46 * s);
+    final crownColor = switch (b) {
+      Biome.autumn => [p.leaf, p.leaf2, p.accent][rnd.nextInt(3)],
+      _ => rnd.nextBool() ? p.leaf : p.leaf2,
+    };
+    Path crown;
+    if (b == Biome.blossom) {
+      crown = Path();
+      for (final (dx, dy, r) in const [(-14.0, 4.0, 17.0), (14.0, 4.0, 17.0), (0.0, -10.0, 20.0)]) {
+        crown = Path.combine(PathOperation.union, crown,
+            Path()..addOval(Rect.fromCircle(center: crownAt + Offset(dx * s, dy * s), radius: r * s)));
+      }
+    } else if (b == Biome.autumn && rnd.nextBool()) {
+      crown = Path()
+        ..moveTo(crownAt.dx, crownAt.dy - 30 * s)
+        ..cubicTo(crownAt.dx + 30 * s, crownAt.dy - 4 * s, crownAt.dx + 22 * s,
+            crownAt.dy + 22 * s, crownAt.dx, crownAt.dy + 22 * s)
+        ..cubicTo(crownAt.dx - 22 * s, crownAt.dy + 22 * s, crownAt.dx - 30 * s,
+            crownAt.dy - 4 * s, crownAt.dx, crownAt.dy - 30 * s);
+    } else {
+      crown = Path()..addOval(Rect.fromCircle(center: crownAt, radius: 26 * s));
     }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 16
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..color = const Color(0xFFEAF4FF).withValues(alpha: night ? 0.12 : 0.35),
-    );
-    canvas.drawPath(
-      dashPath(path, dash: 10, gap: 8),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round
-        ..color = pathColor.withValues(alpha: 0.9),
-    );
+    final ring = dashPath(
+        Path()..addOval(Rect.fromCircle(center: crownAt, radius: 15 * s)), dash: 5, gap: 4);
+    final dots = <Offset>[
+      if (b == Biome.blossom)
+        for (var i = 0; i < 5; i++)
+          crownAt + Offset((rnd.nextDouble() - 0.5) * 36 * s, (rnd.nextDouble() - 0.6) * 30 * s),
+    ];
+    final trunkPaint = Paint()..color = p.trunk;
+    final crownPaint = Paint()..color = crownColor;
+    final shade = Paint()..color = Colors.black.withValues(alpha: 0.08);
+    final stitchPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round
+      ..color = Colors.white.withValues(alpha: night ? 0.3 : 0.55);
+    final dotPaint = Paint()..color = p.accent;
+    final dotCenter = Paint()..color = p.accent2;
+    _add(_front, crown.getBounds().expandToInclude(trunk.outerRect).inflate(6), (c) {
+      c.drawRRect(trunk, trunkPaint);
+      c.save();
+      c.translate(0, 4 * s);
+      c.drawPath(crown, shade);
+      c.restore();
+      c.drawPath(crown, crownPaint);
+      c.drawPath(ring, stitchPaint);
+      for (final d in dots) {
+        c.drawCircle(d, 3.4 * s, dotPaint);
+        c.drawCircle(d, 1.3 * s, dotCenter);
+      }
+    });
+  }
+
+  void _prop(Offset at, BiomePalette p, Biome b, math.Random rnd) {
+    switch (b) {
+      case Biome.meadow:
+        _flower(at, p.accent, p.accent2, 1 + rnd.nextDouble() * 0.4);
+        if (rnd.nextBool()) _flower(at + const Offset(14, 6), p.accent2, p.accent, 0.8);
+      case Biome.blossom:
+        _flower(at, const Color(0xFFFFFFFF), p.accent2, 0.9 + rnd.nextDouble() * 0.3);
+        if (rnd.nextBool()) _flower(at + const Offset(-13, 5), p.leaf2, p.accent2, 0.8);
+      case Biome.autumn:
+        if (rnd.nextBool()) {
+          _mushroom(at, p, 0.9 + rnd.nextDouble() * 0.4);
+        } else {
+          _fallenLeaf(at, rnd.nextBool() ? p.leaf : p.leaf2, rnd.nextDouble() * math.pi);
+        }
+    }
+  }
+
+  void _flower(Offset at, Color petal, Color center, double s) {
+    final petals = Paint()..color = petal;
+    final mid = Paint()..color = center;
+    final stem = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2 * s
+      ..strokeCap = StrokeCap.round
+      ..color = Colors.black.withValues(alpha: 0.18);
+    _add(_front, Rect.fromCircle(center: at, radius: 12 * s), (c) {
+      c.drawLine(at, at + Offset(0, 9 * s), stem);
+      for (var i = 0; i < 5; i++) {
+        final a = i * 2 * math.pi / 5 - math.pi / 2;
+        c.drawCircle(at + Offset(math.cos(a), math.sin(a)) * 4.6 * s, 3.6 * s, petals);
+      }
+      c.drawCircle(at, 2.6 * s, mid);
+    });
+  }
+
+  void _mushroom(Offset at, BiomePalette p, double s) {
+    final cap = Path()
+      ..moveTo(at.dx - 11 * s, at.dy - 6 * s)
+      ..quadraticBezierTo(at.dx, at.dy - 22 * s, at.dx + 11 * s, at.dy - 6 * s)
+      ..close();
+    final stem = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: at + Offset(0, 1 * s), width: 7 * s, height: 14 * s),
+        Radius.circular(3 * s));
+    final capPaint = Paint()..color = p.accent;
+    final stemPaint = Paint()..color = const Color(0xFFFFF3E0);
+    final dot = Paint()..color = const Color(0xFFFFF3E0);
+    _add(_front, Rect.fromCircle(center: at, radius: 16 * s), (c) {
+      c.drawRRect(stem, stemPaint);
+      c.drawPath(cap, capPaint);
+      c.drawCircle(at + Offset(-4 * s, -11 * s), 1.8 * s, dot);
+      c.drawCircle(at + Offset(4 * s, -9 * s), 1.4 * s, dot);
+    });
+  }
+
+  void _fallenLeaf(Offset at, Color color, double angle) {
+    final leaf = Path()
+      ..moveTo(0, -7)
+      ..quadraticBezierTo(6, 0, 0, 7)
+      ..quadraticBezierTo(-6, 0, 0, -7)
+      ..close();
+    final paint = Paint()..color = color;
+    _add(_front, Rect.fromCircle(center: at, radius: 9), (c) {
+      c.save();
+      c.translate(at.dx, at.dy);
+      c.rotate(angle);
+      c.drawPath(leaf, paint);
+      c.restore();
+    });
+  }
+
+  void _lantern(Offset base, BiomePalette p) {
+    final glowColor = p.glow ?? const Color(0xFFFFC56B);
+    final head = base + const Offset(0, -38);
+    final glow = Paint()
+      ..shader = ui.Gradient.radial(head, 34, [
+        glowColor.withValues(alpha: 0.55),
+        glowColor.withValues(alpha: 0),
+      ]);
+    final post = Paint()
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..color = p.trunk;
+    final box = Paint()..color = const Color(0xFFFFE6A8);
+    final cap = Paint()..color = p.trunk2;
+    _add(_front, Rect.fromCircle(center: head, radius: 36).expandToInclude(Rect.fromCircle(center: base, radius: 4)), (c) {
+      c.drawCircle(head, 34, glow);
+      c.drawLine(base, head + const Offset(0, 6), post);
+      c.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromCenter(center: head, width: 12, height: 15),
+              const Radius.circular(3)),
+          box);
+      c.drawRRect(
+          RRect.fromRectAndRadius(
+              Rect.fromCenter(center: head + const Offset(0, -9), width: 16, height: 4),
+              const Radius.circular(2)),
+          cap);
+    });
+  }
+
+  /// Little clusters of flowers, mushrooms or leaves beside the path.
+  void _pathside() {
+    final g = geometry;
+    final rnd = math.Random(night ? 77 : 41);
+    for (var id = 2; id < g.levels; id += 2) {
+      final b = id <= 30 ? Biome.meadow : (id <= 80 ? Biome.blossom : Biome.autumn);
+      final p = _palette(b);
+      final c = g.nodeCenter(id);
+      final next = g.nodeCenter(id + 1);
+      final outward = c.dx > g.width / 2 ? 1.0 : -1.0;
+      final at = Offset(c.dx + outward * (48 + rnd.nextDouble() * 22),
+          g.yTop((c.dy + next.dy) / 2) + rnd.nextDouble() * 10);
+      _prop(at, p, b, rnd);
+      if (rnd.nextDouble() < 0.5) _prop(at + Offset(outward * 18, 10), p, b, rnd);
+    }
+  }
+
+  /// Rolling meadow hills below level 1, so the map starts on solid ground.
+  void _ground() {
+    final g = geometry;
+    final p = _palette(Biome.meadow);
+    final top = g.yTop(g.bottomPad) + 70;
+    final w = g.width;
+    final layers = <(Path, Paint)>[];
+    for (final (i, color) in [(0, p.far), (1, p.mid), (2, p.near)]) {
+      final y = top + i * 46.0;
+      final path = Path()..moveTo(0, y + 20);
+      for (var x = 0.0; x <= w; x += w / 3) {
+        path.quadraticBezierTo(x + w / 6, y - 20 + (i.isEven ? 0 : 18), x + w / 3, y + 12);
+      }
+      path
+        ..lineTo(w, g.height)
+        ..lineTo(0, g.height)
+        ..close();
+      layers.add((path, Paint()..color = color));
+    }
+    final rnd = math.Random(5);
+    _add(_back, Rect.fromLTRB(0, top - 40, w, g.height), (c) {
+      for (final (path, paint) in layers) {
+        c.drawPath(path, paint);
+      }
+    });
+    for (var i = 0; i < (w / 34).round(); i++) {
+      _flower(Offset(rnd.nextDouble() * w, top + 40 + rnd.nextDouble() * 120),
+          i.isEven ? p.accent : p.accent2, i.isEven ? p.accent2 : p.accent, 0.9);
+    }
+  }
+
+  /// A row of felt clouds across a biome boundary hides the seam.
+  void _cloudBank(double y, BiomePalette upper, math.Random rnd) {
+    final g = geometry;
+    final color = upper.cloud.withValues(alpha: night ? 0.6 : 0.95);
+    for (var x = -20.0; x < g.width + 40; x += 70 + rnd.nextDouble() * 30) {
+      _cloud(_front, Offset(x, y + (rnd.nextDouble() - 0.5) * 22), 0.85 + rnd.nextDouble() * 0.4, color);
+    }
+  }
+
+  /// Catmull-Rom through the node centers: a soft, winding felt ribbon.
+  Path _spline(int from, int to) {
+    final g = geometry;
+    Offset pt(int id) {
+      final c = g.nodeCenter(id.clamp(1, g.levels));
+      return Offset(c.dx, g.yTop(c.dy));
+    }
+
+    final path = Path();
+    final start = pt(from);
+    path.moveTo(start.dx, start.dy);
+    for (var i = from; i < to; i++) {
+      final p0 = pt(i - 1), p1 = pt(i), p2 = pt(i + 1), p3 = pt(i + 2);
+      final c1 = p1 + (p2 - p0) / 6;
+      final c2 = p2 - (p3 - p1) / 6;
+      path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
+    }
+    return path;
+  }
+
+  void _path() {
+    final g = geometry;
+    final here = current.clamp(1, g.levels);
+    final done = _spline(1, here);
+    final ahead = _spline(here, g.levels);
+    final edge = night ? const Color(0xFF26224A) : const Color(0xFFE2C79C);
+    final fill = night ? const Color(0xFF4A4583) : const Color(0xFFFFF4DF);
+    final stitch = night ? const Color(0xFFB9B2E6) : const Color(0xFFC9A57A);
+    Paint stroke(Color color, double width) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = color;
+    for (final (path, alpha) in [(done, 1.0), (ahead, 0.6)]) {
+      final dashes = dashPath(path, dash: 9, gap: 7);
+      final edgePaint = stroke(edge.withValues(alpha: alpha * 0.9), 26);
+      final fillPaint = stroke(fill.withValues(alpha: alpha), 19);
+      final stitchPaint = stroke(stitch.withValues(alpha: alpha), 2.4);
+      final bounds = path.getBounds().inflate(16);
+      _add(_front, bounds, (c) {
+        c.drawPath(path, edgePaint);
+        c.drawPath(path, fillPaint);
+        c.drawPath(dashes, stitchPaint);
+      });
+    }
+  }
+
+  /// Locked biomes sit behind a soft mist.
+  void _mist(Rect band) {
+    final color = night ? const Color(0xFF1B1838) : const Color(0xFFF5F8FC);
+    final paint = Paint()
+      ..shader = ui.Gradient.linear(Offset(0, band.top), Offset(0, band.bottom), [
+        color.withValues(alpha: 0.62),
+        color.withValues(alpha: 0.55),
+        color.withValues(alpha: 0.15),
+      ], [0, 0.85, 1]);
+    _add(_front, band, (c) => c.drawRect(band, paint));
+  }
+
+  void _placePerches(Set<Species> discovered) {
+    final g = geometry;
+    final birds = [for (final s in Species.values) if (discovered.contains(s)) s];
+    if (birds.isEmpty) return;
+    var k = 0;
+    for (var id = 4; id <= g.levels; id += 9) {
+      final b = id <= 30 ? Biome.meadow : (id <= 80 ? Biome.blossom : Biome.autumn);
+      if (locked(b) || id > current + 6) break;
+      final c = g.nodeCenter(id);
+      final pathRight = c.dx > g.width / 2;
+      final dx = pathRight ? c.dx - 74 : c.dx + 74;
+      perches.add(HomePerch(birds[k % birds.length], Offset(dx, g.yTop(c.dy) - 6),
+          facesLeft: !pathRight));
+      k++;
+    }
+  }
+
+  /// The sky behind the scrolling scenery: the map's gradient at this scroll
+  /// position, with the sun or moon of the biome in view fixed near the top.
+  void paintSky(Canvas canvas, Size size, double screenTop, Biome inView, double topInset) {
+    canvas.save();
+    canvas.translate(0, -screenTop);
+    canvas.drawRect(Rect.fromLTWH(0, screenTop, size.width, size.height), Paint()..shader = _sky);
+    canvas.restore();
+    final p = _palette(inView);
+    final side = (size.width - math.min(size.width, HomeMapGeometry.maxPathSpan)) / 2;
+    final at = Offset(size.width - math.max(78.0, side * 0.55), topInset + 150);
+    _paintOrb(canvas, at, p, night);
+  }
+
+  static void _paintOrb(Canvas c, Offset at, BiomePalette p, bool night) {
+    const r = 36.0;
+    final halo = Paint()
+      ..shader = ui.Gradient.radial(at, r * 3.4, [
+        p.orb.withValues(alpha: night ? 0.32 : 0.55),
+        p.orb.withValues(alpha: 0),
+      ]);
+    c.drawCircle(at, r * 3.4, halo);
+    if (!night) {
+      final rays = Path();
+      for (var i = 0; i < 12; i++) {
+        final a = i * math.pi / 6;
+        final dir = Offset(math.cos(a), math.sin(a));
+        rays
+          ..moveTo(at.dx + dir.dx * (r + 9), at.dy + dir.dy * (r + 9))
+          ..lineTo(at.dx + dir.dx * (r + 19), at.dy + dir.dy * (r + 19));
+      }
+      c.drawPath(
+          rays,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 7
+            ..strokeCap = StrokeCap.round
+            ..color = p.orb2);
+    }
+    c.drawCircle(at + const Offset(0, 3), r, Paint()..color = p.orb2);
+    c.drawCircle(at, r, Paint()..color = p.orb);
+    if (night) {
+      final crater = Paint()..color = p.orb2.withValues(alpha: 0.85);
+      c.drawCircle(at + const Offset(-10, -8), 7, crater);
+      c.drawCircle(at + const Offset(11, 6), 5, crater);
+      c.drawCircle(at + const Offset(-4, 13), 4, crater);
+    }
+    c.drawPath(
+        dashPath(Path()..addOval(Rect.fromCircle(center: at, radius: r - 7)), dash: 6, gap: 5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round
+          ..color = Colors.white.withValues(alpha: night ? 0.45 : 0.7));
+  }
+
+  /// Paints the slice [window] (map coordinates) into a tile.
+  void paintWindow(Canvas canvas, Rect window) {
+    canvas.save();
+    canvas.translate(0, -window.top);
+    for (final d in _back) {
+      if (d.bounds.overlaps(window)) d.draw(canvas);
+    }
+    for (final d in _front) {
+      if (d.bounds.overlaps(window)) d.draw(canvas);
+    }
+    canvas.restore();
+  }
+}
+
+/// One horizontal slice of the map; slices repaint independently and cache well.
+class HomeTilePainter extends CustomPainter {
+  HomeTilePainter(this.scene, this.window);
+
+  final HomeScene scene;
+  final Rect window;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size);
+    scene.paintWindow(canvas, window);
   }
 
   @override
-  bool shouldRepaint(HomeMapPainter old) =>
-      old.geometry.width != geometry.width ||
-      old.geometry.levels != geometry.levels ||
-      old.night != night ||
-      old.pathColor != pathColor;
+  bool shouldRepaint(HomeTilePainter old) =>
+      old.scene != scene || old.window != window;
+}
+
+/// The map scenery as stacked tiles.
+class HomeMapScenery extends StatelessWidget {
+  const HomeMapScenery({super.key, required this.scene});
+
+  static const tileHeight = 900.0;
+
+  final HomeScene scene;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = scene.geometry;
+    final tiles = (g.height / tileHeight).ceil();
+    return Column(
+      children: [
+        for (var i = 0; i < tiles; i++)
+          SizedBox(
+            width: g.width,
+            height: math.min(tileHeight, g.height - i * tileHeight),
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: HomeTilePainter(
+                  scene,
+                  Rect.fromLTWH(0, i * tileHeight, g.width,
+                      math.min(tileHeight, g.height - i * tileHeight)),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The fixed sky layer: follows the scroll position so biome skies blend as
+/// you travel, while the sun or moon stays in view like on the game board.
+class HomeSky extends StatefulWidget {
+  const HomeSky({super.key, required this.scene, required this.scroll, required this.topInset});
+
+  final HomeScene scene;
+  final ScrollController scroll;
+  final double topInset;
+
+  @override
+  State<HomeSky> createState() => _HomeSkyState();
+}
+
+class _HomeSkyState extends State<HomeSky> {
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+        child: CustomPaint(
+          painter: _SkyPainter(widget.scene, widget.scroll, widget.topInset),
+          size: Size.infinite,
+        ),
+      );
+}
+
+class _SkyPainter extends CustomPainter {
+  _SkyPainter(this.scene, this.scroll, this.topInset) : super(repaint: scroll);
+
+  final HomeScene scene;
+  final ScrollController scroll;
+  final double topInset;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final g = scene.geometry;
+    final offset = scroll.hasClients ? scroll.offset : 0.0;
+    final screenTop = g.height - size.height - offset;
+    final inView = g.biomeAt(offset + size.height / 2);
+    scene.paintSky(canvas, size, screenTop, inView, topInset);
+  }
+
+  @override
+  bool shouldRepaint(_SkyPainter old) =>
+      old.scene != scene || old.topInset != topInset;
 }

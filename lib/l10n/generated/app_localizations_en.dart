@@ -1245,4 +1245,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storeRestoreFailed =>
       'Couldn\'t reach the store. Please try again.';
+
+  @override
+  String homeBiomeUnlocks(int level) {
+    return 'Unlocks at level $level';
+  }
 }

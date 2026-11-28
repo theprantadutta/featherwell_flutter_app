@@ -2139,6 +2139,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t reach the store. Please try again.'**
   String get storeRestoreFailed;
+
+  /// On a locked biome's signboard on the home map.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocks at level {level}'**
+  String homeBiomeUnlocks(int level);
 }
 
 class _AppLocalizationsDelegate

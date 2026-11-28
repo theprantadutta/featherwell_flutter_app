@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/cosmetics/catalog.dart';
 import '../../../engine/model/level.dart';
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -27,6 +28,7 @@ import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import 'free_feathers_pill.dart';
+import 'home_ambience.dart';
 import 'home_map.dart';
 
 /// Launch species plus the coming-soon Birdbook slots.
@@ -109,6 +111,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _play() => context.push(Routes.play);
 
+  HomeScene? _scene;
+
+  /// Scenery is rebuilt only when the size, theme, progress or flock changes.
+  HomeScene _sceneFor(HomeMapGeometry geometry, bool night, int current) {
+    final discovered = ref.watch(birdbookProvider);
+    final old = _scene;
+    if (old != null &&
+        old.geometry.width == geometry.width &&
+        old.geometry.height == geometry.height &&
+        old.night == night &&
+        old.current == current &&
+        identical(old.discovered, discovered)) {
+      return old;
+    }
+    return _scene = HomeScene(
+      geometry: geometry,
+      night: night,
+      current: current,
+      discovered: discovered,
+    );
+  }
+
   /// Toasts float above the card row and the Play button.
   static const _cardsTop = 16.0 + 64 + 12 + 104 + 12;
 
@@ -141,6 +165,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           topPad: media.padding.top + 120,
           bottomPad: media.padding.bottom + 250,
         );
+        final scene = _sceneFor(geometry, night, current);
         if (!_scrolled) {
           _scrolled = true;
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -151,6 +176,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         return Stack(
           children: [
             Positioned.fill(
+              child: HomeSky(scene: scene, scroll: _scroll, topInset: media.padding.top),
+            ),
+            Positioned.fill(
               child: SingleChildScrollView(
                 controller: _scroll,
                 reverse: true,
@@ -159,27 +187,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   height: geometry.height,
                   child: Stack(
                     children: [
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: HomeMapPainter(
-                            geometry: geometry,
-                            night: night,
-                            pathColor: c.stitch,
+                      Positioned.fill(child: HomeMapScenery(scene: scene)),
+                      for (final perch in scene.perches)
+                        Positioned(
+                          left: perch.at.dx - 22,
+                          top: perch.at.dy - 40,
+                          child: IgnorePointer(
+                            child: BirdPreview(
+                              species: perch.species,
+                              size: 44,
+                              animate: false,
+                              facesLeft: perch.facesLeft,
+                            ),
                           ),
                         ),
-                      ),
                       for (final b in Biome.values)
-                        Positioned(
-                          right: 16,
-                          top: b == Biome.autumn
-                              ? geometry.topPad - 20
-                              : geometry.yTop(geometry.bandEnd(b)) + 18,
-                          child: _BiomeLabel(name: biomeName(l10n, b)),
-                        ),
+                        _biomeSign(context, geometry, b, scene.locked(b)),
                       for (var id = 1; id <= length; id++)
                         _node(context, geometry, id, current, progress),
                     ],
                   ),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: HomeAmbience(
+                  scroll: _scroll,
+                  geometry: geometry,
+                  night: night,
+                  reduceMotion: reduce,
                 ),
               ),
             ),
@@ -310,6 +347,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  Map<AccessorySlot, CosmeticItem> _bluebirdOutfit() {
+    final wardrobe = ref.watch(wardrobeProvider);
+    return {
+      for (final slot in AccessorySlot.values)
+        slot: ?wardrobe.wornBy(Species.bluebird, slot),
+    };
+  }
+
+  Widget _biomeSign(BuildContext context, HomeMapGeometry geometry, Biome b, bool locked) {
+    final l10n = AppLocalizations.of(context);
+    final first = HomeMapGeometry.firstLevel(b);
+    final node = geometry.nodeCenter(first);
+    // Sit on the side away from the nearby nodes.
+    final nearby = [for (var id = first - 1; id <= first + 2; id++) geometry.nodeCenter(id.clamp(1, geometry.levels)).dx];
+    final pathX = nearby.reduce((a, b) => a + b) / nearby.length;
+    const signWidth = 220.0;
+    final room = (geometry.width - geometry.pathSpan) / 2;
+    final x = (pathX > geometry.width / 2
+            ? room + 12
+            : geometry.width - room - signWidth - 12)
+        .clamp(12.0, geometry.width - signWidth - 12);
+    final y = b == Biome.meadow
+        ? geometry.yTop(node.dy) - 150
+        : geometry.yTop(geometry.bandStart(b)) - 40;
+    return Positioned(
+      left: x,
+      top: y,
+      width: signWidth,
+      child: Center(
+        child: _BiomeSign(
+          name: biomeName(l10n, b),
+          locked: locked,
+          unlockText: l10n.homeBiomeUnlocks(first),
+        ),
+      ),
+    );
+  }
+
   Widget _node(BuildContext context, HomeMapGeometry geometry, int id,
       int current, Progress progress) {
     final l10n = AppLocalizations.of(context);
@@ -319,7 +394,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final isCurrent = id == current;
     final done = progress.completed(id) && !isCurrent;
     final near = id > current && id <= current + 3;
-    final size = isCurrent ? 76.0 : 50.0;
+    final milestone = id % 10 == 0;
+    final size = isCurrent ? 76.0 : (milestone ? 60.0 : 50.0);
+    final ring = milestone && !isCurrent
+        ? Border.all(color: c.star, width: 3)
+        : null;
     Widget body;
     if (isCurrent) {
       body = Container(
@@ -336,8 +415,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } else if (done || near || id < current) {
       body = Container(
         decoration: BoxDecoration(
-          color: c.surfaceRaised.withValues(alpha: near ? 0.75 : 1),
+          color: c.surfaceRaised.withValues(alpha: near ? 0.85 : 1),
           shape: BoxShape.circle,
+          border: ring,
           boxShadow: Elevations.e1.shadows(c.surfaceEdge, c.shadow),
         ),
         alignment: Alignment.center,
@@ -356,6 +436,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         decoration: BoxDecoration(
           color: c.surfaceSunken,
           shape: BoxShape.circle,
+          border: ring == null
+              ? null
+              : Border.all(color: c.star.withValues(alpha: 0.5), width: 3),
           boxShadow: Elevations.e1.shadows(c.surfaceEdge, c.shadow),
         ),
         alignment: Alignment.center,
@@ -382,7 +465,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              SizedBox(width: size, height: size, child: body),
+              SizedBox(
+                width: size,
+                height: size,
+                child: isCurrent ? _Pulse(reduceMotion: _reduce, child: body) : body,
+              ),
               if (done)
                 Positioned(
                   top: size - 4,
@@ -397,10 +484,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
               if (isCurrent)
-                const Positioned(
+                Positioned(
                   left: 4,
                   top: -58,
-                  child: BirdPreview(species: Species.bluebird, size: 68),
+                  child: BirdPreview(
+                    species: Species.bluebird,
+                    size: 68,
+                    outfit: _bluebirdOutfit(),
+                  ),
                 ),
             ],
           ),
@@ -419,23 +510,113 @@ String biomeName(AppLocalizations l10n, Biome b) => switch (b) {
       Biome.autumn => l10n.biomeAutumn,
     };
 
-class _BiomeLabel extends StatelessWidget {
-  const _BiomeLabel({required this.name});
+/// A felt signboard at the start of each biome; locked ones say when they open.
+class _BiomeSign extends StatelessWidget {
+  const _BiomeSign({required this.name, required this.locked, required this.unlockText});
   final String name;
+  final bool locked;
+  final String unlockText;
 
   @override
   Widget build(BuildContext context) {
     final c = FeltColors.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+    final text = FeltTextStyles.of(context);
+    final post = Container(
+      width: 6,
+      height: 18,
       decoration: BoxDecoration(
-        color: c.surface.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(Radii.pill),
+        color: const Color(0xFF8B5A3C),
+        borderRadius: BorderRadius.circular(3),
       ),
-      child: Text(name,
-          style: FeltTextStyles.of(context).headline.copyWith(fontSize: 16)),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FeltCard(
+          stitched: true,
+          radius: 16,
+          color: c.surfaceRaised,
+          padding: const EdgeInsets.fromLTRB(16, 9, 16, 10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (locked) ...[
+                    SvgIcon('lock', size: 16, color: c.inkMuted),
+                    const SizedBox(width: 6),
+                  ],
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(name,
+                          maxLines: 1,
+                          style: text.headline.copyWith(fontSize: 17, color: c.ink)),
+                    ),
+                  ),
+                ],
+              ),
+              if (locked)
+                Text(unlockText,
+                    style: text.caption.copyWith(color: c.inkMuted)),
+            ],
+          ),
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [post, const SizedBox(width: 40), post],
+        ),
+      ],
     );
   }
+}
+
+/// The current level's node breathes gently (still in reduce motion).
+class _Pulse extends StatefulWidget {
+  const _Pulse({required this.child, required this.reduceMotion});
+  final Widget child;
+  final bool reduceMotion;
+
+  @override
+  State<_Pulse> createState() => _PulseState();
+}
+
+class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.reduceMotion) _c.repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(_Pulse old) {
+    super.didUpdateWidget(old);
+    if (widget.reduceMotion) {
+      _c.stop();
+      _c.value = 0;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ScaleTransition(
+        scale: Tween(begin: 1.0, end: 1.06)
+            .animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
+        child: widget.child,
+      );
 }
 
 class _HomeCard extends StatelessWidget {

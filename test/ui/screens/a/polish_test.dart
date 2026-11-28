@@ -110,9 +110,9 @@ void main() {
     await _settle(tester, seconds: 3);
   });
 
-  testWidgets('the Sunny Meadow label sits at its band top, clear of the cards',
+  testWidgets('the Sunny Meadow sign marks the start of the map, clear of the cards',
       (tester) async {
-    await _pump(tester, Routes.home, const Size(390, 844), snapshot: _played(27));
+    await _pump(tester, Routes.home, const Size(390, 844), snapshot: _played(0));
     final label = find.text('Sunny Meadow');
     expect(label, findsOneWidget);
     final cards = tester.getRect(find.text('Birdbook'));

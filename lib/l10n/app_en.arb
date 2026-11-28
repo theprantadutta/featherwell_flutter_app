@@ -1616,5 +1616,14 @@
   "storeRestoreFailed": "Couldn't reach the store. Please try again.",
   "@storeRestoreFailed": {
     "description": "Toast when Restore fails."
+  },
+  "homeBiomeUnlocks": "Unlocks at level {level}",
+  "@homeBiomeUnlocks": {
+    "description": "On a locked biome's signboard on the home map.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
   }
 }
