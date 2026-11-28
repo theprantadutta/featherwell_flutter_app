@@ -204,7 +204,7 @@ final class DeviceNotifications implements LocalNotifications {
     try {
       await _plugin.cancelAll();
     } on Object catch (e) {
-      debugPrint('Cancelling reminders failed: $e');
+      debugPrint('Canceling reminders failed: $e');
     }
   }
 

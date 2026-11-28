@@ -56,6 +56,12 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 - IAP: `remove_ads` $1.99, `pack_knits` / `pack_blooms` / `pack_party` $0.99, `supporter_bundle` $2.99 (all of them). Regional price tiers. Restore covers bundle contents.
 - Cosmetics: 6 shapes × colorways and stitched patterns (about 30 items); owned once, equipped per species; never cover a crest, ear tufts or tail.
 
+## Notifications
+- Local reminders now (`lib/state/reminders/`, flutter_local_notifications); FCM push comes with the backend (Phase 11). Icon `ic_stat_featherwell`, accent #2E8FE6, channel "Reminders", inexact alarms only (no exact-alarm permission).
+- Soft ask, never at launch: after the first 3★ clear at level 5+ or the first Daily Song (it takes that clear's ad slot). "Not now" may ask once more after 7 days, then never; the OS prompt shows once. Settings has a Reminders toggle (opens system settings when blocked).
+- Schedule, replanned on every open and completion: today's Daily Song at 18:30 if unplayed (19:30 "streak ends tonight" when the streak is 3+), the day-1 reminder the day after install, then days 1–3, every 3rd day to 14, weekly to 30, then nothing; never more than 3 in any 7 days. Payload `{screen, type}`, never a `route` key. Events: `notification_permission`, `push_opened` (kind local).
+- Device checks: `--dart-define=REMINDER_ASK_NOW=true` (debug/profile only) makes the soft ask due on any completion.
+
 ## Audio
 - No composer: music is composed as MIDI in `tool/music/`, rendered with FluidSynth + free licensed SoundFonts, encoded with ffmpeg. Contract: `docs/audio-contract.md`.
 - Music, Sound, Haptics are separate toggles. Audio session is ambient / mix-with-others; never pause the player's audio.
