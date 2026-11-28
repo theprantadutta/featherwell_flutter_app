@@ -70,7 +70,8 @@ final class FirebaseAuthGateway implements AuthGateway {
       final user = _auth.currentUser;
       if (user != null && user.isAnonymous) {
         try {
-          await user.linkWithCredential(credential);
+          final linked = await user.linkWithCredential(credential);
+          await _adoptProfileName(linked.user, account.displayName);
           return SignInOutcome.linked;
         } on FirebaseAuthException catch (e) {
           // That Google account already has a Featherwell account: sign in to it instead.
@@ -85,6 +86,17 @@ final class FirebaseAuthGateway implements AuthGateway {
       return e.code == GoogleSignInExceptionCode.canceled ? SignInOutcome.canceled : SignInOutcome.failed;
     } on FirebaseAuthException catch (e) {
       return e.code == 'network-request-failed' ? SignInOutcome.offline : SignInOutcome.failed;
+    }
+  }
+
+  // Linking keeps the guest's uid but not the Google profile name; copy it so ID tokens carry `name`.
+  Future<void> _adoptProfileName(User? user, String? name) async {
+    if (user == null || name == null || name.trim().isEmpty || (user.displayName?.isNotEmpty ?? false)) return;
+    try {
+      await user.updateDisplayName(name.trim());
+      await user.getIdToken(true);
+    } on FirebaseAuthException {
+      // The server falls back to the provider profile, so a failure here only costs a lookup.
     }
   }
 

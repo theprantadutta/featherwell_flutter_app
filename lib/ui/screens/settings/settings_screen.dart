@@ -200,6 +200,13 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 /// Google and email sign-in, the leaderboard name and sign-out (Settings → Account).
+/// The signed-in title and subtitle: the profile name over the email, or the email alone.
+(String name, String? hint) accountIdentity(ApiUser user) {
+  final display = user.displayName?.trim();
+  if (display != null && display.isNotEmpty) return (display, user.email);
+  return (user.email ?? user.username, null);
+}
+
 List<Widget> _accountRows(BuildContext context, WidgetRef ref, AppLocalizations l10n, bool reduce) {
   final session = ref.watch(sessionProvider);
   final user = session.user;
@@ -210,9 +217,9 @@ List<Widget> _accountRows(BuildContext context, WidgetRef ref, AppLocalizations 
     SessionStatus.online => null,
   };
   if (session.signedIn) {
-    final name = user!.displayName?.isNotEmpty == true ? user.displayName! : (user.email ?? user.username);
+    final (name, hint) = accountIdentity(user!);
     return [
-      _Row(icon: 'person', label: l10n.accountSignedInAs(name), hint: user.email),
+      _Row(icon: 'person', label: l10n.accountSignedInAs(name), hint: hint),
       _Row(
         icon: 'star',
         label: l10n.accountUsername,
