@@ -1,0 +1,36 @@
+import 'dart:ui';
+
+/// One source of truth for the native splash and its Flutter hand-off: the
+/// scene is a 360×720 dp box centered on screen over a vertical sky gradient.
+abstract final class SplashLayout {
+  static const sceneSize = Size(360, 720);
+
+  /// Tablets (shortest side ≥ 600 dp, iPad) show the scene 1.5× larger.
+  static const tabletScale = 1.5;
+  static double scaleFor(Size screen) => screen.shortestSide >= 600 ? tabletScale : 1;
+
+  /// Brand mark (viewBox 170×142) standing on the branch.
+  static const bird = Rect.fromLTWH(120, 245, 120, 120 * 142 / 170);
+
+  /// Wordmark (viewBox 583.82×128) under the branch.
+  static const wordmark = Rect.fromLTWH(96, 398, 168, 168 * 128 / 583.82);
+
+  static const lightTop = Color(0xFFF6FAFF);
+  static const lightBottom = Color(0xFFCFE3F8);
+  static const darkTop = Color(0xFF101A33);
+  static const darkBottom = Color(0xFF2B2A5C);
+
+  /// Android 12+ system splash: flat background, haloed icon, branding.
+  static const android12Light = Color(0xFFE3EFFC);
+  static const android12Dark = Color(0xFF1D2347);
+  static const haloLight = Color(0xFFF8FBFF);
+  static const haloDark = Color(0xFF2A3563);
+
+  /// The system icon canvas is 240 dp with the halo a 160 dp circle.
+  static const systemHalo = 160.0;
+  static const systemBirdWidth = 104.0;
+
+  /// Android 12+ branding image: 200×80 dp, wordmark 150 dp wide.
+  static const brandingSize = Size(200, 80);
+  static const brandingWordmarkWidth = 150.0;
+}

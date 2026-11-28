@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Native splash: keep in sync with lib/ui/splash/splash_layout.dart. -->
+    <color name="splash_top">#F6FAFF</color>
+    <color name="splash_bottom">#CFE3F8</color>
+    <color name="splash_android12">#E3EFFC</color>
+    <color name="splash_halo">#F8FBFF</color>
+</resources>

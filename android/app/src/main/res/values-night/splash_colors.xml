@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_top">#101A33</color>
+    <color name="splash_bottom">#2B2A5C</color>
+    <color name="splash_android12">#1D2347</color>
+    <color name="splash_halo">#2A3563</color>
+</resources>
