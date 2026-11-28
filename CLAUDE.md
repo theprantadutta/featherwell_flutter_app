@@ -94,6 +94,7 @@ Nothing iOS-specific has run on a device or simulator yet; a macOS session shoul
 - Google sign-in on iOS is NOT configured yet: add the `REVERSED_CLIENT_ID` from `GoogleService-Info.plist` as a URL scheme (CFBundleURLTypes) and `GIDClientID` in Info.plist, then test it on a simulator.
 - App Store rule 4.8: an app that offers Google sign-in must also offer Sign in with Apple. Add it (firebase_auth Apple provider + the Sign in with Apple capability + Apple enabled in Firebase Auth) before submitting to the App Store; the backend already accepts any Firebase provider.
 - Push on iOS: enable the Push Notifications capability and the remote-notification background mode, upload an APNs auth key in Firebase → Cloud Messaging, then check a real push on a device (simulators can't receive FCM).
+- Website (backend repo, `src/Featherwell.Api/wwwroot`): its screenshots are Android placeholders. Capture iPhone and iPad screens on the simulators and replace the files in `wwwroot/public/images/screens/` (same names), switch the marketing page's "App Store / Coming soon" button to the real link, and use https://featherwell.pranta.dev/marketing and /support as the App Store Connect Marketing and Support URLs.
 - Review accounts for App Store review: emails in the backend's `tools/manage-test-users.cs`, passwords in its gitignored `test-users.local.md`.
 
 ## Devices
