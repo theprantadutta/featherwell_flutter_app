@@ -126,9 +126,15 @@ class _FeatherwellSplashState extends State<FeatherwellSplash>
     setState(() => _system = system);
     _resolved.complete();
     _intro.duration = Duration(milliseconds: system ? 1300 : 900);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.removeNativeSplash) FlutterNativeSplash.remove();
-      _intro.forward();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (widget.removeNativeSplash) {
+        FlutterNativeSplash.remove();
+        // The first frames rasterize slowly; hold the native-matching frame
+        // until they're on screen so the crossfade plays in full.
+        await WidgetsBinding.instance.endOfFrame;
+        await WidgetsBinding.instance.endOfFrame;
+      }
+      if (mounted) unawaited(_intro.forward());
     });
   }
 
