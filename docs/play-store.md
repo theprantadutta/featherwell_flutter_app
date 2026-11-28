@@ -51,8 +51,10 @@ Featherwell is free to play with optional ads and optional purchases (Remove Ads
 
 - App icon 512×512: `docs/store/google-play-icon-512.png`
 - Feature graphic 1024×500: `docs/store/google-play-feature-graphic-1024x500.png`
-- Phone screenshots (2–8, 9:16, min 1080 px): capture on the A24 at 1080×2340. Suggested set: a level mid-flock, level complete with the full song, Home map, Daily Song music box, Birdbook, wardrobe, a night board, Blossom Grove sleepy birds.
-- 7" and 10" tablet screenshots: capture on the Tab A9 (light and dark).
+- Screenshots: raw captures go to `screenshots/` (A24, 1080×2340) and `tablet_screenshots/` (Tab A9, 800×1340), named `NN-name.png`.
+  - Build: `flutter build apk --release` (no debug ribbon, real backend), install on both, sign in as John Doe (premium, so no ad cards). `tool/shot.sh phone|tablet 01-home` captures. One UI ignores Android's demo mode, so the resize step crops the status and gesture bars instead.
+  - Play sizes: `python tool/store_screenshots.py` → `play_store_screenshots/` (1080×1920) and `tablet_play_store_screenshots/{7-inch-1080x1920,10-inch-1440x2560}/`. Raw A24 shots are 2.17:1, past Play's 2:1 limit, so upload the fitted ones (the margins extend the screen's edge pixels). Play takes up to 8 per device type; pick the best 8.
+  - Shot list (12): 01 Home map, 02 a meadow level mid-flock, 03 a flock singing and flying off, 04 level complete with the full song, 05 Blossom Grove sleepy birds (night), 06 Autumn Woods eggs, 07 Daily Song music box, 08 Daily leaderboard, 09 Birdbook, 10 a bird fact card, 11 wardrobe with outfits on, 12 Settings with bold silhouettes and reduce motion.
 
 ## App content answers
 
