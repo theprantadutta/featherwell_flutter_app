@@ -74,6 +74,7 @@ final class PurchaseController extends ChangeNotifier {
   bool _started = false;
   bool _available = false;
   bool _restoring = false;
+  bool _productsLoaded = false;
   bool _reconciling = false;
   int _restoredCount = 0;
   Map<String, StoreProduct> _products = const {};
@@ -128,7 +129,8 @@ final class PurchaseController extends ChangeNotifier {
     if (!_available) return;
     try {
       final list = await _billing.fetchProducts(ProductIds.all);
-      _products = {for (final p in list) p.id: p};
+      _products = {for (final p in list) if (p.displayPrice.isNotEmpty) p.id: p};
+      _productsLoaded = true;
       notifyListeners();
     } on Object {
       // Offline or not listed yet: fallback prices stay.
@@ -143,6 +145,11 @@ final class PurchaseController extends ChangeNotifier {
     }
     if (_entitlements().containsAll(entitlementsFor(productId))) {
       _events.add(PurchaseDelivered(productId, restored: true));
+      return;
+    }
+    if (_productsLoaded && !_products.containsKey(productId)) {
+      // Not created in Play Console / App Store Connect yet: don't open an empty sheet.
+      _fail(productId, 'unavailable:not_listed');
       return;
     }
     unawaited(_analytics.log('purchase_start', {'product_id': productId}));

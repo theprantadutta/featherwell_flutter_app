@@ -208,4 +208,16 @@ void main() {
     expect(h.controller.priceOf(ProductIds.removeAds), '€2.29');
     expect(h.controller.bundleSaves(), contains('2.37'));
   });
+
+  test('products the store lists without a price keep the fallback and never open a sheet',
+      () async {
+    final h = _Harness();
+    h.billing.products = const [StoreProduct(id: 'remove_ads', displayPrice: '')];
+    await h.controller.start();
+    expect(h.controller.priceOf(ProductIds.removeAds), r'$1.99');
+    await h.controller.buy(ProductIds.removeAds);
+    await _drain();
+    expect(h.billing.requested, isEmpty);
+    expect((h.events.last as PurchaseFailed).reason, 'unavailable:not_listed');
+  });
 }

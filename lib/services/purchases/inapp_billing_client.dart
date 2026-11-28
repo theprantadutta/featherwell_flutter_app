@@ -34,7 +34,12 @@ final class InappBillingClient implements BillingClient {
         .fetchProducts<iap.ProductCommon>(skus: ids, type: iap.ProductQueryType.InApp)
         .timeout(const Duration(seconds: 10));
     return [
+      // Play Billing 8+ returns unknown SKUs as NOT_FOUND products with no price.
       for (final p in products)
+        if (p.displayPrice.isNotEmpty &&
+            (p is! iap.ProductAndroid ||
+                p.productStatusAndroid == null ||
+                p.productStatusAndroid == iap.ProductStatusAndroid.Ok))
         StoreProduct(
           id: p.id,
           displayPrice: p.displayPrice,

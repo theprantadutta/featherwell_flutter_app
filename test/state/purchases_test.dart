@@ -1,6 +1,7 @@
 import 'package:featherwell_flutter_app/data/cosmetics/catalog.dart';
 import 'package:featherwell_flutter_app/data/purchases/products.dart';
 import 'package:featherwell_flutter_app/services/analytics/analytics_service.dart';
+import 'package:featherwell_flutter_app/services/purchases/billing_client.dart';
 import 'package:featherwell_flutter_app/services/purchases/purchase_controller.dart';
 import 'package:featherwell_flutter_app/services/purchases/receipt_verifier.dart';
 import 'package:featherwell_flutter_app/state/account.dart';
@@ -88,9 +89,13 @@ void main() {
 
   test('the Store state shows store prices and busy purchases', () async {
     final (c, billing, _) = _container();
+    billing.products = const [
+      StoreProduct(id: 'pack_party', displayPrice: '₹89.00', price: 89, currency: 'INR'),
+    ];
     expect(c.read(storeStateProvider).prices[ProductIds.packParty], r'$0.99');
-    billing.products = const [];
     await c.read(purchaseControllerProvider).start();
+    await _drain();
+    expect(c.read(storeStateProvider).prices[ProductIds.packParty], '₹89.00');
     expect(c.read(storeStateProvider).available, isTrue);
     await c.read(purchaseControllerProvider).buy(ProductIds.packParty);
     expect(c.read(storeStateProvider).busy, {ProductIds.packParty});
