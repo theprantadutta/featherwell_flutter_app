@@ -2091,6 +2091,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One quick song keeps your streak alive.'**
   String get reminderStreakBody2;
+
+  /// Toast after a purchase is delivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! {item} is yours.'**
+  String storeThanks(String item);
+
+  /// Toast when the store reports a deferred payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchase is pending. It unlocks as soon as the payment clears.'**
+  String get storePending;
+
+  /// Toast when a purchase fails.
+  ///
+  /// In en, this message translates to:
+  /// **'That purchase didn\'t go through.'**
+  String get storeFailed;
+
+  /// Toast when billing can't connect.
+  ///
+  /// In en, this message translates to:
+  /// **'The store isn\'t available right now. Please try again later.'**
+  String get storeUnavailable;
+
+  /// Toast when the store doesn't list the product yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This item isn\'t available yet. Please try again later.'**
+  String get storeItemUnavailable;
+
+  /// Toast after Restore finds purchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchases are restored.'**
+  String get storeRestored;
+
+  /// Toast when Restore finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchases to restore for this store account.'**
+  String get storeNothingToRestore;
+
+  /// Toast when Restore fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the store. Please try again.'**
+  String get storeRestoreFailed;
 }
 
 class _AppLocalizationsDelegate

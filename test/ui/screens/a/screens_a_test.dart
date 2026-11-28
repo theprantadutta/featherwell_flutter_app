@@ -273,11 +273,11 @@ void main() {
     expect(container.read(appStoreProvider).snapshot.levels, hasLength(20));
   });
 
-  testWidgets('store purchase buttons go straight to the purchase', (tester) async {
+  testWidgets('store purchase buttons say when the store is unavailable', (tester) async {
     await _pump(tester, location: Routes.store, size: _sizes.last);
     await tester.tap(find.textContaining('Remove Ads ·').first);
     await _settle(tester, seconds: 0.6);
-    expect(find.text('Coming soon'), findsOneWidget);
+    expect(find.textContaining("The store isn't available"), findsOneWidget);
   });
 
   testWidgets('store footer links open the privacy policy and terms',

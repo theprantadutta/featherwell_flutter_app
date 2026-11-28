@@ -6,6 +6,7 @@ import 'analytics.dart';
 import 'daily.dart';
 import 'economy.dart';
 import 'progress.dart';
+import 'purchases.dart';
 import 'reminders/reminders_controller.dart';
 import 'settings.dart';
 import 'store.dart';
@@ -38,7 +39,9 @@ final class DataEraser {
       ..invalidate(birdbookProvider)
       ..invalidate(wardrobeProvider)
       ..invalidate(hintAllowanceProvider)
-      ..invalidate(dailyProvider);
+      ..invalidate(dailyProvider)
+      // Store purchases come back with Restore (or the next launch's store check).
+      ..invalidate(entitlementsProvider);
     return result;
   }
 }

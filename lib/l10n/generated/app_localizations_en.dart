@@ -1214,4 +1214,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderStreakBody2 => 'One quick song keeps your streak alive.';
+
+  @override
+  String storeThanks(String item) {
+    return 'Thank you! $item is yours.';
+  }
+
+  @override
+  String get storePending =>
+      'Your purchase is pending. It unlocks as soon as the payment clears.';
+
+  @override
+  String get storeFailed => 'That purchase didn\'t go through.';
+
+  @override
+  String get storeUnavailable =>
+      'The store isn\'t available right now. Please try again later.';
+
+  @override
+  String get storeItemUnavailable =>
+      'This item isn\'t available yet. Please try again later.';
+
+  @override
+  String get storeRestored => 'Your purchases are restored.';
+
+  @override
+  String get storeNothingToRestore =>
+      'No purchases to restore for this store account.';
+
+  @override
+  String get storeRestoreFailed =>
+      'Couldn\'t reach the store. Please try again.';
 }

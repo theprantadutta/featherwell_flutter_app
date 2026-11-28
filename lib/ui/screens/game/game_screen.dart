@@ -53,7 +53,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../../services/ads/ad_service.dart';
 import '../../../state/ads.dart';
-import '../../../state/purchases_stub.dart';
+import '../../../state/purchases.dart';
 import '../../ads/level_end_ad.dart';
 import '../../ads/rewarded.dart';
 import 'frame_stats.dart';

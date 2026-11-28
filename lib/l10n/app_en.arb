@@ -1578,5 +1578,43 @@
   "reminderStreakBody2": "One quick song keeps your streak alive.",
   "@reminderStreakBody2": {
     "description": "Streak-at-risk reminder body."
+  },
+  "storeThanks": "Thank you! {item} is yours.",
+  "@storeThanks": {
+    "description": "Toast after a purchase is delivered.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "Remove Ads"
+      }
+    }
+  },
+  "storePending": "Your purchase is pending. It unlocks as soon as the payment clears.",
+  "@storePending": {
+    "description": "Toast when the store reports a deferred payment."
+  },
+  "storeFailed": "That purchase didn't go through.",
+  "@storeFailed": {
+    "description": "Toast when a purchase fails."
+  },
+  "storeUnavailable": "The store isn't available right now. Please try again later.",
+  "@storeUnavailable": {
+    "description": "Toast when billing can't connect."
+  },
+  "storeItemUnavailable": "This item isn't available yet. Please try again later.",
+  "@storeItemUnavailable": {
+    "description": "Toast when the store doesn't list the product yet."
+  },
+  "storeRestored": "Your purchases are restored.",
+  "@storeRestored": {
+    "description": "Toast after Restore finds purchases."
+  },
+  "storeNothingToRestore": "No purchases to restore for this store account.",
+  "@storeNothingToRestore": {
+    "description": "Toast when Restore finds nothing."
+  },
+  "storeRestoreFailed": "Couldn't reach the store. Please try again.",
+  "@storeRestoreFailed": {
+    "description": "Toast when Restore fails."
   }
 }

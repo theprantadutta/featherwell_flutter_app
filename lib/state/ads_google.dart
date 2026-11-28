@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/ads/ad_service.dart';
 import '../services/ads/google_ad_service.dart';
 import 'analytics.dart';
-import 'purchases_stub.dart';
+import 'purchases.dart';
 
 /// The real ad service; `ad_load_stats` flushes whenever the app is hidden.
 AdService createGoogleAds(Ref ref) {

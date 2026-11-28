@@ -6,7 +6,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../state/account.dart';
-import '../../../state/purchases_stub.dart';
 import '../../../state/settings.dart';
 import '../../common/content_width.dart';
 import '../../common/felt_snack.dart';
@@ -22,6 +21,7 @@ import '../../felt/felt_toggle.dart';
 import '../../felt/svg_icon.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
+import '../store/purchase_feedback.dart';
 import 'delete_data_sheet.dart';
 import '../../../state/reminders/reminders_controller.dart';
 
@@ -149,14 +149,7 @@ class SettingsScreen extends ConsumerWidget {
                     _Row(
                       icon: 'restore',
                       label: l10n.settingsRestore,
-                      onTap: () async {
-                        final purchases = ref.read(purchaseActionsProvider);
-                        if (!purchases.available) {
-                          showFeltSnack(context, l10n.settingsComingSoon);
-                          return;
-                        }
-                        await purchases.restore();
-                      },
+                      onTap: () => restorePurchases(context, ref),
                     ),
                     _Row(
                       icon: 'shield',

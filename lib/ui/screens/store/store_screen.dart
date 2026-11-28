@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,10 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../common/content_width.dart';
 
 import '../../../data/cosmetics/catalog.dart';
+import '../../../data/purchases/products.dart';
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../services/purchases/purchase_controller.dart';
+import '../../../state/analytics.dart';
 import '../../../state/economy.dart';
-import '../../../state/purchases_stub.dart';
+import '../../../state/purchases.dart';
 import '../../birds/bird_preview.dart';
 import '../../common/felt_snack.dart';
 import '../../common/links.dart';
@@ -20,27 +25,60 @@ import '../../felt/pills.dart';
 import '../../felt/svg_icon.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import 'purchase_feedback.dart';
 
 /// Store (19): Remove Ads, the Supporter Bundle and three outfit packs.
-class StoreScreen extends ConsumerWidget {
+class StoreScreen extends ConsumerStatefulWidget {
   const StoreScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StoreScreen> createState() => _StoreScreenState();
+}
+
+class _StoreScreenState extends ConsumerState<StoreScreen> {
+  StreamSubscription<PurchaseEvent>? _events;
+
+  @override
+  void initState() {
+    super.initState();
+    final controller = ref.read(purchaseControllerProvider);
+    _events = controller.events.listen((event) {
+      if (!mounted) return;
+      final message = purchaseMessage(AppLocalizations.of(context), event);
+      if (message != null) showFeltSnack(context, message);
+    });
+    unawaited(ref.read(analyticsProvider).log('store_viewed'));
+    unawaited(controller.loadProducts());
+  }
+
+  @override
+  void dispose() {
+    unawaited(_events?.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final c = FeltColors.of(context);
     final text = FeltTextStyles.of(context);
     final feathers = ref.watch(walletProvider);
-    final wardrobe = ref.watch(wardrobeProvider);
-    final purchases = ref.read(purchaseActionsProvider);
+    final owned = ref.watch(entitlementsProvider);
+    final store = ref.watch(storeStateProvider);
+    final controller = ref.read(purchaseControllerProvider);
 
-    Future<void> act(Future<void> Function() action) async {
-      if (!purchases.available) {
-        showFeltSnack(context, l10n.storeComingSoon);
+    void buy(String productId) {
+      if (!store.available) {
+        showFeltSnack(context, l10n.storeUnavailable);
         return;
       }
-      await action();
+      unawaited(controller.buy(productId));
     }
+
+    final bundleOwned = owned.containsAll(ProductIds.bundleContents);
+    // Buying the bundle on top of a pack would charge again for it; buy the rest singly.
+    final showBundle =
+        bundleOwned || owned.intersection(ProductIds.bundleContents).isEmpty;
 
     return Scaffold(
       backgroundColor: c.bg,
@@ -86,16 +124,32 @@ class StoreScreen extends ConsumerWidget {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        FeltButton(
-                          label: l10n.storeRemoveAdsButton(DisplayPrices.removeAds),
-                          expand: true,
-                          onPressed: () => act(purchases.buyRemoveAds),
-                        ),
+                        if (owned.contains(ProductIds.removeAds))
+                          Center(
+                            child: Text(l10n.storeOwned,
+                                style: text.label.copyWith(color: c.success)),
+                          )
+                        else
+                          FeltButton(
+                            label: l10n.storeRemoveAdsButton(
+                                store.prices[ProductIds.removeAds]!),
+                            expand: true,
+                            busy: store.busy.contains(ProductIds.removeAds),
+                            onPressed: () => buy(ProductIds.removeAds),
+                          ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  _BundleCard(onBuy: () => act(purchases.buyBundle)),
+                  if (showBundle) ...[
+                    const SizedBox(height: 14),
+                    _BundleCard(
+                      price: store.prices[ProductIds.supporterBundle]!,
+                      saves: store.bundleSaves,
+                      owned: bundleOwned,
+                      busy: store.busy.contains(ProductIds.supporterBundle),
+                      onBuy: () => buy(ProductIds.supporterBundle),
+                    ),
+                  ],
                   Padding(
                     padding: const EdgeInsets.fromLTRB(6, 22, 6, 10),
                     child: Text(l10n.storeOutfitPacks, style: text.headline),
@@ -116,14 +170,16 @@ class StoreScreen extends ConsumerWidget {
                         body: body,
                         tint: tint,
                         species: species,
-                        owned: wardrobe.packs.contains(pack),
-                        onBuy: () => act(() => purchases.buyPack(pack)),
+                        price: store.prices[ProductIds.forPack(pack)]!,
+                        owned: owned.contains(ProductIds.forPack(pack)),
+                        busy: store.busy.contains(ProductIds.forPack(pack)),
+                        onBuy: () => buy(ProductIds.forPack(pack)),
                       ),
                     ),
                   const SizedBox(height: 4),
                   Center(
                     child: TextButton.icon(
-                      onPressed: () => act(purchases.restore),
+                      onPressed: () => restorePurchases(context, ref),
                       icon: SvgIcon('restore', size: 20, color: c.secondary),
                       label: Text(l10n.storeRestore,
                           style: text.label.copyWith(color: c.secondary, fontSize: 16)),
@@ -189,7 +245,17 @@ class _LegalLinks extends StatelessWidget {
 }
 
 class _BundleCard extends StatelessWidget {
-  const _BundleCard({required this.onBuy});
+  const _BundleCard({
+    required this.price,
+    required this.saves,
+    required this.owned,
+    required this.busy,
+    required this.onBuy,
+  });
+  final String price;
+  final String saves;
+  final bool owned;
+  final bool busy;
   final VoidCallback onBuy;
 
   @override
@@ -209,7 +275,7 @@ class _BundleCard extends StatelessWidget {
               color: c.success,
               borderRadius: BorderRadius.circular(Radii.pill),
             ),
-            child: Text(l10n.storeBestValue(DisplayPrices.bundleSaves),
+            child: Text(l10n.storeBestValue(saves),
                 style: text.label.copyWith(color: c.onSecondary)),
           ),
           const SizedBox(height: 8),
@@ -217,12 +283,16 @@ class _BundleCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(l10n.storeBundleBody, style: text.bodyS.copyWith(color: c.inkMuted)),
           const SizedBox(height: 12),
-          FeltButton(
-            label: DisplayPrices.bundle,
-            variant: FeltButtonVariant.secondary,
-            expand: true,
-            onPressed: onBuy,
-          ),
+          if (owned)
+            Center(child: Text(l10n.storeOwned, style: text.label.copyWith(color: c.success)))
+          else
+            FeltButton(
+              label: price,
+              variant: FeltButtonVariant.secondary,
+              expand: true,
+              busy: busy,
+              onPressed: onBuy,
+            ),
         ],
       ),
     );
@@ -236,7 +306,9 @@ class _PackCard extends StatelessWidget {
     required this.body,
     required this.tint,
     required this.species,
+    required this.price,
     required this.owned,
+    required this.busy,
     required this.onBuy,
   });
 
@@ -245,7 +317,9 @@ class _PackCard extends StatelessWidget {
   final String body;
   final Color tint;
   final List<Species> species;
+  final String price;
   final bool owned;
+  final bool busy;
   final VoidCallback onBuy;
 
   @override
@@ -298,9 +372,10 @@ class _PackCard extends StatelessWidget {
           owned
               ? Text(l10n.storeOwned, style: text.label.copyWith(color: c.success))
               : FeltButton(
-                  label: DisplayPrices.pack,
+                  label: price,
                   size: FeltButtonSize.small,
                   variant: FeltButtonVariant.secondary,
+                  busy: busy,
                   onPressed: onBuy,
                 ),
         ],

@@ -22,6 +22,7 @@ class FeltButton extends StatelessWidget {
     this.onPressDown,
     this.expand = false,
     this.reduceMotion = false,
+    this.busy = false,
   });
 
   final String label;
@@ -34,6 +35,9 @@ class FeltButton extends StatelessWidget {
   final VoidCallback? onPressDown;
   final bool expand;
   final bool reduceMotion;
+
+  /// Waiting on something (a store sheet): a spinner replaces the label, taps are ignored.
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
@@ -62,8 +66,8 @@ class FeltButton extends StatelessWidget {
     final hPad = small ? 18.0 : 26.0;
 
     return FeltPressable(
-      onPressed: onPressed,
-      onPressDown: onPressDown,
+      onPressed: busy ? null : onPressed,
+      onPressDown: busy ? null : onPressDown,
       reduceMotion: reduceMotion,
       semanticLabel: label,
       builder: (context, depth) {
@@ -95,6 +99,12 @@ class FeltButton extends StatelessWidget {
                   mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    if (busy)
+                      SizedBox.square(
+                        dimension: small ? 18 : 22,
+                        child: CircularProgressIndicator(strokeWidth: 2.5, color: ink),
+                      )
+                    else ...[
                     if (icon != null) ...[
                       SvgIcon(icon!, size: 22, color: ink),
                       const SizedBox(width: 8),
@@ -108,6 +118,7 @@ class FeltButton extends StatelessWidget {
                                 .copyWith(color: ink)),
                       ),
                     ),
+                    ],
                   ],
                 ),
               ),

@@ -15,7 +15,7 @@ import 'state/analytics.dart';
 import 'state/autopilot.dart';
 import 'state/level_catalog.dart';
 import 'state/progress.dart';
-import 'state/purchases_stub.dart';
+import 'state/purchases.dart';
 import 'firebase_options.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'state/ads.dart';
