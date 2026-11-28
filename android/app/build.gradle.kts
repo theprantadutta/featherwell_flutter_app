@@ -16,7 +16,8 @@ android {
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~"
     }
 
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 and current AndroidX need API 37 to compile (targetSdk unchanged).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
