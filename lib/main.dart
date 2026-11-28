@@ -123,9 +123,13 @@ class _FeatherwellAppState extends ConsumerState<FeatherwellApp> {
     _reportProperties();
     unawaited(_startReminders());
     _lifecycle = AppLifecycleListener(onResume: () => unawaited(ref.read(remindersProvider).reschedule()));
+    // Starts billing now (unfinished purchases are delivered at launch) and reconciles on every resume.
+    final purchases = ref.read(purchaseControllerProvider);
+    _purchaseLifecycle = AppLifecycleListener(onResume: purchases.onResumed);
   }
 
   late final AppLifecycleListener _lifecycle;
+  late final AppLifecycleListener _purchaseLifecycle;
 
   /// Taps open the reminder's screen; every open replans the schedule.
   Future<void> _startReminders() async {
@@ -144,6 +148,7 @@ class _FeatherwellAppState extends ConsumerState<FeatherwellApp> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _purchaseLifecycle.dispose();
     _router.routerDelegate.removeListener(_onRoute);
     super.dispose();
   }
