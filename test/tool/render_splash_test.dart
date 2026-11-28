@@ -102,15 +102,20 @@ void main() {
                     Rect.fromLTWH((200 - w) / 2, (80 - h) / 2, w, h));
               }),
               '$res/drawable$night-$dpi/splash_branding.png');
-          if (!dark) {
-            await _save(
-                await _paint(const Size(240, 240), s, (c) {
-                  const w = SplashLayout.systemBirdWidth;
-                  const h = w * 142 / 170;
-                  _drawSvg(c, mark, Rect.fromLTWH((240 - w) / 2, (240 - h) / 2, w, h));
-                }),
-                '$res/drawable-$dpi/splash_icon.png');
-          }
+          await _save(
+              await _paint(const Size.square(SplashLayout.systemCanvas), s, (c) {
+                const center = Offset(SplashLayout.systemCanvas / 2, SplashLayout.systemCanvas / 2);
+                final glow = dark ? SplashLayout.glowDark : SplashLayout.glowLight;
+                c.drawCircle(
+                    center,
+                    SplashLayout.systemGlowRadius,
+                    Paint()
+                      ..shader = ui.Gradient.radial(center, SplashLayout.systemGlowRadius,
+                          [glow, glow.withValues(alpha: 0)]));
+                const w = SplashLayout.systemBirdWidth;
+                _drawSvg(c, mark, Rect.fromCenter(center: center, width: w, height: w * 142 / 170));
+              }),
+              '$res/drawable$night-$dpi/splash_icon.png');
         }
         final suffix = dark ? 'Dark' : '';
         for (final s in [1, 2, 3]) {

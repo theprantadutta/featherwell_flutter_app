@@ -247,29 +247,30 @@ class _FeatherwellSplashState extends State<FeatherwellSplash>
     );
   }
 
-  /// Android 12+'s system splash: flat sky and the haloed icon, fading out.
-  List<Widget> _systemFrame(Size size, bool dark, double opacity) => [
-        Positioned.fill(
-          child: Opacity(
-            opacity: opacity,
-            child: ColoredBox(
-                color: dark ? SplashLayout.android12Dark : SplashLayout.android12Light),
-          ),
+  /// Android 12+'s system splash: flat sky and the icon's soft glow, fading out.
+  List<Widget> _systemFrame(Size size, bool dark, double opacity) {
+    final glow = dark ? SplashLayout.glowDark : SplashLayout.glowLight;
+    return [
+      Positioned.fill(
+        child: Opacity(
+          opacity: opacity,
+          child: ColoredBox(
+              color: dark ? SplashLayout.android12Dark : SplashLayout.android12Light),
         ),
-        Positioned.fromRect(
-          rect: Rect.fromCenter(
-              center: size.center(Offset.zero),
-              width: SplashLayout.systemHalo,
-              height: SplashLayout.systemHalo),
-          child: Opacity(
-            opacity: opacity,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: dark ? SplashLayout.haloDark : SplashLayout.haloLight,
-              ),
+      ),
+      Positioned.fromRect(
+        rect: Rect.fromCircle(
+            center: size.center(Offset.zero), radius: SplashLayout.systemGlowRadius),
+        child: Opacity(
+          opacity: opacity,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(colors: [glow, glow.withValues(alpha: 0)]),
             ),
           ),
         ),
-      ];
+      ),
+    ];
+  }
 }

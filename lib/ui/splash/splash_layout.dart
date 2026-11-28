@@ -20,15 +20,17 @@ abstract final class SplashLayout {
   static const darkTop = Color(0xFF101A33);
   static const darkBottom = Color(0xFF2B2A5C);
 
-  /// Android 12+ system splash: flat background, haloed icon, branding.
+  /// Android 12+ system splash: flat background, icon with a baked-in glow
+  /// (no icon background, so the maker's mask shape never shows), branding.
   static const android12Light = Color(0xFFE3EFFC);
   static const android12Dark = Color(0xFF1D2347);
-  static const haloLight = Color(0xFFF8FBFF);
-  static const haloDark = Color(0xFF2A3563);
+  static const glowLight = Color(0xD9FFFFFF);
+  static const glowDark = Color(0x8C3E5190);
 
-  /// The system icon canvas is 240 dp with the halo a 160 dp circle.
-  static const systemHalo = 160.0;
-  static const systemBirdWidth = 104.0;
+  /// The system icon canvas is 288 dp; only a 192 dp circle shows.
+  static const systemCanvas = 288.0;
+  static const systemGlowRadius = 88.0;
+  static const systemBirdWidth = 120.0;
 
   /// Android 12+ branding image: 200×80 dp, wordmark 150 dp wide.
   static const brandingSize = Size(200, 80);
