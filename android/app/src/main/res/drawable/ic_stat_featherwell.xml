@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon: alpha-only white silhouette, 24dp canvas, artwork inside the 22dp live area. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFFFF">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M5.6,12.4 a6.9,6.9 0 1,0 13.8,0 a6.9,6.9 0 1,0 -13.8,0 Z M13.9,10.3 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M2.2,6.6 L7.6,10.4 L6.6,13.8 L3.7,15.6 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M18.9,9.9 L22,11.7 L18.9,13.6 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M10.1,18.4 h1.9 v3.4 h-1.9 Z M13.1,18.4 h1.9 v3.4 h-1.9 Z" />
+</vector>
