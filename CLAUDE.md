@@ -54,6 +54,7 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 - Tap guards: level-complete buttons 900 ms, intro card 500 ms, 0.7 s curtain before the video. UMP fails closed and runs only between levels (Home, level complete). Events: `rewarded_offer`, `level_end_ad`, `ad_load_stats`, `ad_revenue`.
 - Device checks: `--dart-define=ADS_FORCE_LEVEL_END=true` (debug/profile only) skips the after-level caps when an ad is loaded.
 - IAP: `remove_ads` $1.99, `pack_knits` / `pack_blooms` / `pack_party` $0.99, `supporter_bundle` $2.99 (all of them). Regional price tiers. Restore covers bundle contents.
+- IAP flow (`lib/services/purchases/`, flutter_inapp_purchase): verify → deliver → finish. Unverified receipts are delivered and queued in the outbox (`kind = purchase`) until Phase 11's `POST purchases/verify`; a rejected one delivers nothing and stays unacknowledged on Android; pending payments never deliver until they clear (reconciled on every resume). Entitlements live in Drift; packs also unlock in the wardrobe. The bundle hides once part of it is owned. Store setup: `docs/store-setup.md`.
 - Cosmetics: 6 shapes × colorways and stitched patterns (about 30 items); owned once, equipped per species; never cover a crest, ear tufts or tail.
 
 ## Notifications
