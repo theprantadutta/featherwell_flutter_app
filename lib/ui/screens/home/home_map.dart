@@ -259,8 +259,8 @@ final class HomeScene {
     final side = (g.width - g.pathSpan) / 2;
     final reach = side + g.pathSpan * (g.width > 700 ? 0.36 : 0.46);
     var leftFirst = rnd.nextBool();
-    for (var y = band.top + 300; y < band.bottom - 60; y += 300 + rnd.nextDouble() * 110) {
-      for (final left in [leftFirst, if (g.width > 700 || rnd.nextDouble() < 0.2) !leftFirst]) {
+    for (var y = band.top + 300; y < band.bottom - 60; y += 330 + rnd.nextDouble() * 130) {
+      for (final left in [leftFirst, if (rnd.nextDouble() < (g.width > 700 ? 0.3 : 0.2)) !leftFirst]) {
         _mound(left: left, y: y, reach: reach * (0.8 + rnd.nextDouble() * 0.25), p: p, b: b, rnd: rnd);
       }
       leftFirst = !leftFirst;
@@ -320,7 +320,7 @@ final class HomeScene {
         color,
         color,
         color.withValues(alpha: 0),
-      ], [0, 0.5, 1]);
+      ], [0, 0.42, 1]);
     final farPaint = body(p.far);
     final nearPaint = body(p.mid);
     final m = (x0 + x1) / 2;
