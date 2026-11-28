@@ -117,8 +117,30 @@ final class HomeScene {
 
   BiomePalette _palette(Biome b) {
     final t = biomeTokens[b.name]!;
-    return night ? t.night : t.day;
+    if (night) return t.night;
+    return b == Biome.meadow ? _skyTealHills(t.day) : t.day;
   }
+
+  /// Daytime meadow hills in sky teal on Home (owner's choice); leaves stay green.
+  static BiomePalette _skyTealHills(BiomePalette p) => BiomePalette(
+        skyTop: p.skyTop,
+        skyBottom: p.skyBottom,
+        orb: p.orb,
+        orb2: p.orb2,
+        cloud: p.cloud,
+        far: const Color(0xFFA6DEE3),
+        far2: const Color(0xFF95D4DB),
+        mid: const Color(0xFF7CC6CF),
+        near: const Color(0xFF63B5C1),
+        trunk: p.trunk,
+        trunk2: p.trunk2,
+        leaf: p.leaf,
+        leaf2: p.leaf2,
+        accent: p.accent,
+        accent2: p.accent2,
+        stitch: const Color(0xFFE6F7F8),
+        glow: p.glow,
+      );
 
   void _build(Set<Species> discovered) {
     final g = geometry;
