@@ -48,6 +48,7 @@ final class AppSnapshot {
     this.dailies = const {},
     this.hintsUsedOn = const {},
     this.giftsClaimed = const {},
+    this.entitlements = const {},
   });
 
   final Settings settings;
@@ -66,6 +67,9 @@ final class AppSnapshot {
   /// One-time gifts and flags already given (e.g. 'level5', 'intro:twigs').
   final Set<String> giftsClaimed;
 
+  /// Store purchases this device knows about (product IDs; the bundle adds all four).
+  final Set<String> entitlements;
+
   AppSnapshot copyWith({
     Settings? settings,
     int? currentLevel,
@@ -78,6 +82,7 @@ final class AppSnapshot {
     Map<String, DailyRecord>? dailies,
     Map<String, int>? hintsUsedOn,
     Set<String>? giftsClaimed,
+    Set<String>? entitlements,
   }) =>
       AppSnapshot(
         settings: settings ?? this.settings,
@@ -91,6 +96,7 @@ final class AppSnapshot {
         dailies: dailies ?? this.dailies,
         hintsUsedOn: hintsUsedOn ?? this.hintsUsedOn,
         giftsClaimed: giftsClaimed ?? this.giftsClaimed,
+        entitlements: entitlements ?? this.entitlements,
       );
 }
 
@@ -109,6 +115,10 @@ abstract interface class AppStore {
   void saveDaily(DailyRecord record);
   void saveHintsUsed(String date, int count);
   void saveGift(String key);
+  void saveEntitlement(String productId);
+
+  /// Queues a store receipt in the sync outbox for server verification.
+  void queueReceipt(Map<String, Object?> receipt);
 
   /// Deletes every saved row ("Delete my data"); the snapshot returns to a fresh install.
   Future<void> eraseAll();
@@ -121,6 +131,7 @@ final class MemoryAppStore implements AppStore {
   @override
   AppSnapshot snapshot;
   final List<(int, String, String?)> ledger = [];
+  final List<Map<String, Object?>> receipts = [];
 
   void _set(AppSnapshot Function(AppSnapshot s) change) => snapshot = change(snapshot);
 
@@ -166,8 +177,14 @@ final class MemoryAppStore implements AppStore {
   void saveGift(String key) =>
       _set((s) => s.copyWith(giftsClaimed: {...s.giftsClaimed, key}));
   @override
+  void saveEntitlement(String productId) =>
+      _set((s) => s.copyWith(entitlements: {...s.entitlements, productId}));
+  @override
+  void queueReceipt(Map<String, Object?> receipt) => receipts.add(receipt);
+  @override
   Future<void> eraseAll() async {
     ledger.clear();
+    receipts.clear();
     snapshot = const AppSnapshot();
   }
 }

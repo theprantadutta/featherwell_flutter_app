@@ -99,6 +99,15 @@ class Gifts extends Table {
   Set<Column> get primaryKey => {key};
 }
 
+/// Store purchases delivered on this device (product IDs; restorable from the store).
+class Entitlements extends Table {
+  TextColumn get productId => text()();
+  DateTimeColumn get grantedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {productId};
+}
+
 /// Changes waiting for the optional backend (cloud save, leaderboards).
 class SyncOutbox extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -120,18 +129,19 @@ class SyncOutbox extends Table {
   HintAllowance,
   Gifts,
   SyncOutbox,
+  Entitlements,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
         onUpgrade: (m, from, to) async {
-          // Add a step per schema version here (from < 2: ...).
+          if (from < 2) await m.createTable(entitlements);
         },
       );
 }

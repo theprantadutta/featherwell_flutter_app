@@ -209,4 +209,47 @@ void main() {
     expect(s.settings.music, isTrue);
     await store.close();
   });
+
+  test('entitlements and purchase receipts round-trip and are erased', () async {
+    var store = await openStore();
+    store
+      ..saveEntitlement('remove_ads')
+      ..saveEntitlement('pack_party')
+      ..queueReceipt({'product_id': 'remove_ads', 'receipt_data': 'token'});
+    await store.flush();
+    final outbox = await store.db.select(store.db.syncOutbox).get();
+    expect(outbox.single.kind, 'purchase');
+    expect(jsonDecode(outbox.single.payload), {'product_id': 'remove_ads', 'receipt_data': 'token'});
+    store = await reopen(store);
+    expect(store.snapshot.entitlements, {'remove_ads', 'pack_party'});
+    await store.eraseAll();
+    store = await reopen(store);
+    expect(store.snapshot.entitlements, isEmpty);
+    await store.close();
+  });
+
+  test('a version 1 database upgrades to 2 and keeps its data', () async {
+    var store = await openStore();
+    store
+      ..saveGift('level5')
+      ..addFeathers(40, reason: 'daily');
+    await store.close();
+
+    // Turn the file back into schema 1: no entitlements table.
+    final v1 = NativeDatabase(file, setup: (raw) {
+      raw.execute('DROP TABLE IF EXISTS entitlements');
+      raw.execute('PRAGMA user_version = 1');
+    });
+    store = await DriftAppStore.open(executor: v1);
+    expect(store.snapshot.giftsClaimed, {'level5'});
+    expect(store.snapshot.feathers, 40);
+    expect(store.snapshot.entitlements, isEmpty);
+    store.saveEntitlement('pack_knits');
+    await store.close();
+
+    store = await openStore();
+    expect(store.snapshot.entitlements, {'pack_knits'});
+    expect(store.snapshot.giftsClaimed, {'level5'});
+    await store.close();
+  });
 }

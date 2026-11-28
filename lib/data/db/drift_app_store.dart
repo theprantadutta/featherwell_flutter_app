@@ -95,6 +95,9 @@ final class DriftAppStore implements AppStore {
         for (final r in await db.select(db.hintAllowance).get()) r.date: r.used,
       },
       giftsClaimed: {for (final r in await db.select(db.gifts).get()) r.key},
+      entitlements: {
+        for (final r in await db.select(db.entitlements).get()) r.productId,
+      },
     );
   }
 
@@ -112,6 +115,7 @@ final class DriftAppStore implements AppStore {
     Map<String, DailyRecord>? dailies,
     Map<String, int>? hintsUsedOn,
     Set<String>? giftsClaimed,
+    Set<String>? entitlements,
   }) {
     final s = _snapshot;
     _snapshot = AppSnapshot(
@@ -126,6 +130,7 @@ final class DriftAppStore implements AppStore {
       dailies: dailies ?? s.dailies,
       hintsUsedOn: hintsUsedOn ?? s.hintsUsedOn,
       giftsClaimed: giftsClaimed ?? s.giftsClaimed,
+      entitlements: entitlements ?? s.entitlements,
     );
   }
 
@@ -304,6 +309,17 @@ final class DriftAppStore implements AppStore {
     _write('gift', () =>
         db.into(db.gifts).insertOnConflictUpdate(GiftsCompanion.insert(key: key)));
   }
+
+  @override
+  void saveEntitlement(String productId) {
+    _update(entitlements: {..._snapshot.entitlements, productId});
+    _write('entitlement', () => db.into(db.entitlements).insertOnConflictUpdate(
+        EntitlementsCompanion.insert(productId: productId, grantedAt: DateTime.now())));
+  }
+
+  @override
+  void queueReceipt(Map<String, Object?> receipt) =>
+      _write('receipt', () => _outbox('purchase', receipt));
 }
 
 String encodeArrangement(List<(Species, int)> arrangement) =>
