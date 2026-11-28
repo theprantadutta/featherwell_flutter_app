@@ -117,6 +117,11 @@ class _FeatherwellSplashState extends State<FeatherwellSplash>
         }
       }
     }
+    // Decode the scene before the native splash goes, so the first animated
+    // frame already has it (otherwise the crossfade's start is lost).
+    if (widget.removeNativeSplash) {
+      await _precache().timeout(const Duration(seconds: 1), onTimeout: () {});
+    }
     if (!mounted) return;
     setState(() => _system = system);
     _resolved.complete();
@@ -125,6 +130,26 @@ class _FeatherwellSplashState extends State<FeatherwellSplash>
       if (widget.removeNativeSplash) FlutterNativeSplash.remove();
       _intro.forward();
     });
+  }
+
+  static Future<void> _precache() async {
+    try {
+      await Future.wait([
+        for (final path in const [
+          'assets/brand/mark.svg',
+          'assets/brand/splash_scene_light.svg',
+          'assets/brand/splash_scene_dark.svg',
+          'assets/brand/wordmark-light.svg',
+          'assets/brand/wordmark-dark.svg',
+        ])
+          () {
+            final loader = SvgAssetLoader(path);
+            return svg.cache.putIfAbsent(loader.cacheKey(null), () => loader.loadBytes(null));
+          }(),
+      ]);
+    } on Object {
+      // A missing asset just draws late.
+    }
   }
 
   Future<void> _run() async {
