@@ -91,6 +91,10 @@ Nothing iOS-specific has run on a device or simulator yet; a macOS session shoul
 - Hand-off: the first Flutter frame must match the native launch screen exactly (no jump in the bird or wordmark), then the hop and fade.
 - App icon: light, dark and tinted (Home Screen → Edit → Customize).
 - Still unverified on iOS: ATT prompt and UMP consent order, AdMob test ads, StoreKit sandbox purchases and restore, local notifications permission and taps, edge-to-edge safe areas, audio session mixing.
+- Google sign-in on iOS is NOT configured yet: add the `REVERSED_CLIENT_ID` from `GoogleService-Info.plist` as a URL scheme (CFBundleURLTypes) and `GIDClientID` in Info.plist, then test it on a simulator.
+- App Store rule 4.8: an app that offers Google sign-in must also offer Sign in with Apple. Add it (firebase_auth Apple provider + the Sign in with Apple capability + Apple enabled in Firebase Auth) before submitting to the App Store; the backend already accepts any Firebase provider.
+- Push on iOS: enable the Push Notifications capability and the remote-notification background mode, upload an APNs auth key in Firebase → Cloud Messaging, then check a real push on a device (simulators can't receive FCM).
+- Review accounts for App Store review: emails in the backend's `tools/manage-test-users.cs`, passwords in its gitignored `test-users.local.md`.
 
 ## Devices
 - Galaxy A24 and Galaxy Tab A9 are attached via adb for testing and profiling.
