@@ -1480,5 +1480,103 @@
   "settingsPrivacyChoicesSub": "Change how ads use your data",
   "@settingsPrivacyChoicesSub": {
     "description": "Settings privacy choices subtitle."
+  },
+  "reminderAskTitle": "Want a gentle nudge?",
+  "@reminderAskTitle": {
+    "description": "Title of the soft notification permission prompt."
+  },
+  "reminderAskBody": "We can let you know when a new Daily Song is ready. Never more than a few times a week.",
+  "@reminderAskBody": {
+    "description": "Body of the soft notification permission prompt."
+  },
+  "reminderAskYes": "Remind me",
+  "@reminderAskYes": {
+    "description": "Accepts the soft prompt and shows the system notification prompt."
+  },
+  "reminderAskNo": "Not now",
+  "@reminderAskNo": {
+    "description": "Declines the soft notification prompt."
+  },
+  "settingsReminders": "Reminders",
+  "@settingsReminders": {
+    "description": "Settings toggle for local reminders."
+  },
+  "settingsRemindersSubtitle": "Daily Song and streak nudges",
+  "@settingsRemindersSubtitle": {
+    "description": "Subtitle under the Reminders toggle."
+  },
+  "settingsRemindersBlocked": "Turn on notifications for Featherwell in your phone's settings.",
+  "@settingsRemindersBlocked": {
+    "description": "Toast when reminders are on but the system permission is off."
+  },
+  "reminderDayOneTitle": "Your birds miss you",
+  "@reminderDayOneTitle": {
+    "description": "Day-after-install reminder title."
+  },
+  "reminderDayOneBody1": "A new flock is waiting on the branch.",
+  "@reminderDayOneBody1": {
+    "description": "Day-after-install reminder body."
+  },
+  "reminderDayOneBody2": "Sort a few birds and hear the song grow.",
+  "@reminderDayOneBody2": {
+    "description": "Day-after-install reminder body."
+  },
+  "reminderDayOneBody3": "Your next level is ready when you are.",
+  "@reminderDayOneBody3": {
+    "description": "Day-after-install reminder body."
+  },
+  "reminderComeBackTitle": "The birds are waiting",
+  "@reminderComeBackTitle": {
+    "description": "Come-back reminder title before the Daily Song unlocks."
+  },
+  "reminderComeBackBody1": "Level {level} is ready when you are.",
+  "@reminderComeBackBody1": {
+    "description": "Come-back reminder body naming the next level.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderComeBackBody2": "A new flock is waiting on the branch.",
+  "@reminderComeBackBody2": {
+    "description": "Come-back reminder body."
+  },
+  "reminderComeBackBody3": "Sort a few birds and hear the song grow.",
+  "@reminderComeBackBody3": {
+    "description": "Come-back reminder body."
+  },
+  "reminderDailyTitle": "Today's Daily Song is ready",
+  "@reminderDailyTitle": {
+    "description": "Daily Song reminder title."
+  },
+  "reminderDailyBody1": "Collect today's melody for your music box.",
+  "@reminderDailyBody1": {
+    "description": "Daily Song reminder body."
+  },
+  "reminderDailyBody2": "A fresh puzzle and a new tune are waiting.",
+  "@reminderDailyBody2": {
+    "description": "Daily Song reminder body."
+  },
+  "reminderDailyBody3": "Your birds have a new song to sing today.",
+  "@reminderDailyBody3": {
+    "description": "Daily Song reminder body."
+  },
+  "reminderStreakTitle": "Your {streak}-day streak ends tonight",
+  "@reminderStreakTitle": {
+    "description": "Streak-at-risk reminder title.",
+    "placeholders": {
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderStreakBody1": "Play today's Daily Song to keep it going.",
+  "@reminderStreakBody1": {
+    "description": "Streak-at-risk reminder body."
+  },
+  "reminderStreakBody2": "One quick song keeps your streak alive.",
+  "@reminderStreakBody2": {
+    "description": "Streak-at-risk reminder body."
   }
 }

@@ -16,6 +16,7 @@ final class Settings {
     this.haptics = true,
     this.reduceMotion = false,
     this.boldSilhouettes = false,
+    this.reminders = true,
   });
 
   final ThemeChoice theme;
@@ -25,6 +26,9 @@ final class Settings {
   final bool reduceMotion;
   final bool boldSilhouettes;
 
+  /// Local reminders (they also need the OS permission).
+  final bool reminders;
+
   Settings copyWith({
     ThemeChoice? theme,
     bool? music,
@@ -32,6 +36,7 @@ final class Settings {
     bool? haptics,
     bool? reduceMotion,
     bool? boldSilhouettes,
+    bool? reminders,
   }) =>
       Settings(
         theme: theme ?? this.theme,
@@ -40,6 +45,7 @@ final class Settings {
         haptics: haptics ?? this.haptics,
         reduceMotion: reduceMotion ?? this.reduceMotion,
         boldSilhouettes: boldSilhouettes ?? this.boldSilhouettes,
+        reminders: reminders ?? this.reminders,
       );
 }
 
@@ -58,6 +64,7 @@ class SettingsNotifier extends Notifier<Settings> {
       ('haptics', before.haptics, state.haptics),
       ('reduce_motion', before.reduceMotion, state.reduceMotion),
       ('bold_silhouettes', before.boldSilhouettes, state.boldSilhouettes),
+      ('reminders', before.reminders, state.reminders),
     ]) {
       if (old != now) {
         unawaited(ref.read(analyticsProvider).settingsChanged(setting: name, value: now));

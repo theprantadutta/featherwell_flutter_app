@@ -1139,4 +1139,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPrivacyChoicesSub => 'Change how ads use your data';
+
+  @override
+  String get reminderAskTitle => 'Want a gentle nudge?';
+
+  @override
+  String get reminderAskBody =>
+      'We can let you know when a new Daily Song is ready. Never more than a few times a week.';
+
+  @override
+  String get reminderAskYes => 'Remind me';
+
+  @override
+  String get reminderAskNo => 'Not now';
+
+  @override
+  String get settingsReminders => 'Reminders';
+
+  @override
+  String get settingsRemindersSubtitle => 'Daily Song and streak nudges';
+
+  @override
+  String get settingsRemindersBlocked =>
+      'Turn on notifications for Featherwell in your phone\'s settings.';
+
+  @override
+  String get reminderDayOneTitle => 'Your birds miss you';
+
+  @override
+  String get reminderDayOneBody1 => 'A new flock is waiting on the branch.';
+
+  @override
+  String get reminderDayOneBody2 => 'Sort a few birds and hear the song grow.';
+
+  @override
+  String get reminderDayOneBody3 => 'Your next level is ready when you are.';
+
+  @override
+  String get reminderComeBackTitle => 'The birds are waiting';
+
+  @override
+  String reminderComeBackBody1(int level) {
+    return 'Level $level is ready when you are.';
+  }
+
+  @override
+  String get reminderComeBackBody2 => 'A new flock is waiting on the branch.';
+
+  @override
+  String get reminderComeBackBody3 =>
+      'Sort a few birds and hear the song grow.';
+
+  @override
+  String get reminderDailyTitle => 'Today\'s Daily Song is ready';
+
+  @override
+  String get reminderDailyBody1 =>
+      'Collect today\'s melody for your music box.';
+
+  @override
+  String get reminderDailyBody2 => 'A fresh puzzle and a new tune are waiting.';
+
+  @override
+  String get reminderDailyBody3 => 'Your birds have a new song to sing today.';
+
+  @override
+  String reminderStreakTitle(int streak) {
+    return 'Your $streak-day streak ends tonight';
+  }
+
+  @override
+  String get reminderStreakBody1 =>
+      'Play today\'s Daily Song to keep it going.';
+
+  @override
+  String get reminderStreakBody2 => 'One quick song keeps your streak alive.';
 }

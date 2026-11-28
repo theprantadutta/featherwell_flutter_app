@@ -40,7 +40,7 @@ Screen views: `home`, `game`, `daily`, `daily_game`, `birdbook`, `species`, `war
 
 User properties: `highest_level`, `biome`, `bold_silhouettes`, `reduce_motion`, `has_remove_ads`.
 
-## GA4 setup the owner does once (Admin → Custom definitions)
+## GA4 custom definitions (created 2026-11-28, property 565830637)
 
 Each param needs a custom definition before it shows in reports, and it only collects from the day it's created, so create these before release.
 
@@ -48,7 +48,9 @@ Custom dimensions (event scope): `biome`, `reason`, `source`, `kind`, `species`,
 
 Custom metrics (event scope): `level`, `attempt`, `moves`, `min_moves`, `stars`, `seconds`, `seconds_to_first_move`, `undos`, `hints`, `moves_undone`, `streak`, `amount`, `price`, `feathers`, `levels`.
 
-Custom dimensions (user scope): `highest_level`, `biome`, `bold_silhouettes`, `reduce_motion`, `has_remove_ads`.
+Custom dimensions (user scope): `highest_level`, `biome` (named "user biome", since display names must be unique), `bold_silhouettes`, `reduce_motion`, `has_remove_ads`.
+
+All 35 exist in GA4 (metrics use the Standard unit). A new param needs its own definition before it shows in reports.
 
 GA4 allows 50 event-scoped custom dimensions and 50 custom metrics on a standard property, so this leaves room for the ad events.
 

@@ -23,6 +23,7 @@ import '../../felt/svg_icon.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import 'delete_data_sheet.dart';
+import '../../../state/reminders/reminders_controller.dart';
 
 final _packageInfoProvider =
     FutureProvider<PackageInfo>((ref) => PackageInfo.fromPlatform());
@@ -75,6 +76,22 @@ class SettingsScreen extends ConsumerWidget {
                         (v) => settings.copyWith(sound: v)),
                     toggleRow('haptics', l10n.haptics, settings.haptics,
                         (v) => settings.copyWith(haptics: v)),
+                    _Row(
+                      icon: 'calendar',
+                      label: l10n.settingsReminders,
+                      hint: l10n.settingsRemindersSubtitle,
+                      trailing: FeltToggle(
+                        value: settings.reminders,
+                        semanticLabel: l10n.settingsReminders,
+                        reduceMotion: reduce,
+                        onChanged: (v) async {
+                          final ok = await ref.read(remindersProvider).setEnabled(v);
+                          if (!ok && context.mounted) {
+                            showFeltSnack(context, l10n.settingsRemindersBlocked);
+                          }
+                        },
+                      ),
+                    ),
                   ]),
                   _Section(l10n.settingsLook),
                   _Group(children: [

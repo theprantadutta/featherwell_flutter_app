@@ -58,6 +58,10 @@ dependencies:
   google_mobile_ads: ^9.2.0
   app_tracking_transparency: ^2.0.7
   flutter_native_splash: 2.4.8
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+  app_settings: ^9.0.1
+  flutter_inapp_purchase: 11.6.0
 
 dev_dependencies:
   flutter_test:

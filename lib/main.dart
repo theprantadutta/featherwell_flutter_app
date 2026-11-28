@@ -27,6 +27,9 @@ import 'ui/routing/screen_names.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/theme/licenses.dart';
 import 'ui/splash/featherwell_splash.dart';
+import 'services/analytics/game_events.dart';
+import 'services/notifications/notification_service.dart';
+import 'state/reminders/reminders_controller.dart';
 
 Future<void> main() async {
   // The native splash stays up through startup; FeatherwellSplash takes over on the first frame.
@@ -52,6 +55,8 @@ Future<void> main() async {
       appStoreProvider.overrideWithValue(store),
       analyticsProvider.overrideWithValue(analytics),
       adsProvider.overrideWith(createGoogleAds),
+      notificationsProvider.overrideWithValue(
+          kAutopilot ? const NoNotifications() : DeviceNotifications()),
     ],
     child: FeatherwellApp(
       splash: true,
@@ -116,10 +121,29 @@ class _FeatherwellAppState extends ConsumerState<FeatherwellApp> {
     _router.routerDelegate.addListener(_onRoute);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onRoute());
     _reportProperties();
+    unawaited(_startReminders());
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(ref.read(remindersProvider).reschedule()));
+  }
+
+  late final AppLifecycleListener _lifecycle;
+
+  /// Taps open the reminder's screen; every open replans the schedule.
+  Future<void> _startReminders() async {
+    final notes = ref.read(notificationsProvider);
+    await notes.init(_openFromNotification);
+    final launch = await notes.launchTap();
+    if (launch != null && mounted) _openFromNotification(launch);
+    await ref.read(remindersProvider).reschedule();
+  }
+
+  void _openFromNotification(NoteTap tap) {
+    unawaited(ref.read(analyticsProvider).pushOpened(type: tap.type));
+    _router.go(tap.screen == 'daily' ? Routes.daily : Routes.home);
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _router.routerDelegate.removeListener(_onRoute);
     super.dispose();
   }

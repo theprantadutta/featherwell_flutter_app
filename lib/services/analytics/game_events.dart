@@ -132,6 +132,14 @@ extension GameEvents on AnalyticsService {
 
   /// Levels completed on the install day; sent once, on a later day.
   Future<void> day0Levels({required int levels}) => log('day0_levels', {'levels': levels});
+
+  /// The soft ask's result: [outcome] is granted, denied or later.
+  Future<void> notificationPermission({required String outcome, required String source}) =>
+      log('notification_permission', {'outcome': outcome, 'source': source});
+
+  /// A tapped reminder; [kind] is local until push arrives with the backend.
+  Future<void> pushOpened({required String type, String kind = 'local'}) =>
+      log('push_opened', {'type': type, 'kind': kind});
 }
 
 double _round(double seconds) => (seconds * 10).roundToDouble() / 10;

@@ -6,6 +6,7 @@ import 'analytics.dart';
 import 'daily.dart';
 import 'economy.dart';
 import 'progress.dart';
+import 'reminders/reminders_controller.dart';
 import 'settings.dart';
 import 'store.dart';
 
@@ -27,6 +28,7 @@ final class DataEraser {
       // Offline or failed: Phase 10 queues the deletion to retry once online; local data goes regardless.
       if (result == AccountDeletionResult.failed) result = AccountDeletionResult.queued;
     }
+    await _ref.read(remindersProvider).cancelAll();
     await _ref.read(appStoreProvider).eraseAll();
     _ref
       ..invalidate(settingsProvider)

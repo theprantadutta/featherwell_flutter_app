@@ -59,6 +59,8 @@ import '../../ads/rewarded.dart';
 import 'frame_stats.dart';
 import 'game_ads.dart';
 import 'level_complete_sheet.dart';
+import '../../common/reminder_ask.dart';
+import '../../../state/reminders/reminders_controller.dart';
 import 'pause_sheet.dart';
 
 /// Space reserved above and below the tree (public for tests).
@@ -750,6 +752,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
           );
     }
     ref.read(adActionsProvider).warmUp();
+    unawaited(ref.read(remindersProvider).reschedule());
     final spec = ref.read(motionSpecProvider).value!;
     final l10n = AppLocalizations.of(context);
     final basePay = feathers;
@@ -783,7 +786,14 @@ class _GameScreenState extends ConsumerState<GameScreen>
     final outMs = _reduceMotion ? 160 : uiClipDurationMs(spec, 'modal-out');
     await Future<void>.delayed(Duration(milliseconds: outMs.round() + 20));
     if (!mounted) return;
-    if (!kAutopilot && (choice == 'home' || choice == 'next')) {
+    // The reminder soft ask at a good moment replaces this clear's ad slot.
+    final asked = !kAutopilot &&
+        (choice == 'home' || choice == 'next') &&
+        (widget.daily || (stars == 3 && _level.id >= 5)) &&
+        await maybeAskForReminders(context, ref,
+            source: widget.daily ? 'daily_song' : 'three_stars', reduceMotion: _reduceMotion);
+    if (!mounted) return;
+    if (!kAutopilot && !asked && (choice == 'home' || choice == 'next')) {
       await runLevelEndAd(context, ref,
           daily: widget.daily,
           levelId: _level.id,

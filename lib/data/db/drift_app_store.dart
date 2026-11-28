@@ -322,6 +322,7 @@ Map<String, String> _settingsTo(Settings s) => {
       'haptics': '${s.haptics}',
       'reduceMotion': '${s.reduceMotion}',
       'boldSilhouettes': '${s.boldSilhouettes}',
+      'reminders': '${s.reminders}',
     };
 
 Settings _settingsFrom(Map<String, String> kv) {
@@ -335,5 +336,6 @@ Settings _settingsFrom(Map<String, String> kv) {
     haptics: flag('haptics', d.haptics),
     reduceMotion: flag('reduceMotion', d.reduceMotion),
     boldSilhouettes: flag('boldSilhouettes', d.boldSilhouettes),
+    reminders: flag('reminders', d.reminders),
   );
 }

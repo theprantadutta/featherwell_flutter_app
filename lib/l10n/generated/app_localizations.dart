@@ -1959,6 +1959,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change how ads use your data'**
   String get settingsPrivacyChoicesSub;
+
+  /// Title of the soft notification permission prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Want a gentle nudge?'**
+  String get reminderAskTitle;
+
+  /// Body of the soft notification permission prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'We can let you know when a new Daily Song is ready. Never more than a few times a week.'**
+  String get reminderAskBody;
+
+  /// Accepts the soft prompt and shows the system notification prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get reminderAskYes;
+
+  /// Declines the soft notification prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get reminderAskNo;
+
+  /// Settings toggle for local reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settingsReminders;
+
+  /// Subtitle under the Reminders toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Song and streak nudges'**
+  String get settingsRemindersSubtitle;
+
+  /// Toast when reminders are on but the system permission is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications for Featherwell in your phone\'s settings.'**
+  String get settingsRemindersBlocked;
+
+  /// Day-after-install reminder title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your birds miss you'**
+  String get reminderDayOneTitle;
+
+  /// Day-after-install reminder body.
+  ///
+  /// In en, this message translates to:
+  /// **'A new flock is waiting on the branch.'**
+  String get reminderDayOneBody1;
+
+  /// Day-after-install reminder body.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort a few birds and hear the song grow.'**
+  String get reminderDayOneBody2;
+
+  /// Day-after-install reminder body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next level is ready when you are.'**
+  String get reminderDayOneBody3;
+
+  /// Come-back reminder title before the Daily Song unlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'The birds are waiting'**
+  String get reminderComeBackTitle;
+
+  /// Come-back reminder body naming the next level.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level} is ready when you are.'**
+  String reminderComeBackBody1(int level);
+
+  /// Come-back reminder body.
+  ///
+  /// In en, this message translates to:
+  /// **'A new flock is waiting on the branch.'**
+  String get reminderComeBackBody2;
+
+  /// Come-back reminder body.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort a few birds and hear the song grow.'**
+  String get reminderComeBackBody3;
+
+  /// Daily Song reminder title.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Daily Song is ready'**
+  String get reminderDailyTitle;
+
+  /// Daily Song reminder body.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect today\'s melody for your music box.'**
+  String get reminderDailyBody1;
+
+  /// Daily Song reminder body.
+  ///
+  /// In en, this message translates to:
+  /// **'A fresh puzzle and a new tune are waiting.'**
+  String get reminderDailyBody2;
+
+  /// Daily Song reminder body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your birds have a new song to sing today.'**
+  String get reminderDailyBody3;
+
+  /// Streak-at-risk reminder title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {streak}-day streak ends tonight'**
+  String reminderStreakTitle(int streak);
+
+  /// Streak-at-risk reminder body.
+  ///
+  /// In en, this message translates to:
+  /// **'Play today\'s Daily Song to keep it going.'**
+  String get reminderStreakBody1;
+
+  /// Streak-at-risk reminder body.
+  ///
+  /// In en, this message translates to:
+  /// **'One quick song keeps your streak alive.'**
+  String get reminderStreakBody2;
 }
 
 class _AppLocalizationsDelegate
