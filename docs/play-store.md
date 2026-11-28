@@ -1,0 +1,100 @@
+# Google Play release kit
+
+Everything Play Console asks for, ready to paste. In-app products: `docs/store-setup.md`. Art: `docs/store/`.
+
+## App details
+
+- App name (30 max): **Featherwell: Bird Sort Puzzle**
+- Package: `com.pranta.featherwell`
+- Default language: English (United States)
+- App or game: Game. Category: **Puzzle**. Tags: Puzzle, Relaxing, Casual, Offline, Sorting.
+- Free, contains ads, offers in-app purchases.
+- Contact email: prantadutta1997@gmail.com. Website: https://featherwell.pranta.dev (serves `app-ads.txt` once the backend is live; pranta.dev already does).
+- Privacy policy: https://legal.pranta.dev/featherwell/privacy
+
+## Short description (80 max)
+
+Sort the birds, build the song. A calm, cozy bird sort puzzle you can play offline.
+
+## Full description (4000 max)
+
+Featherwell is a gentle bird sort puzzle where every flock you complete adds an instrument to the song.
+
+Tap a branch to lift its birds, tap another to move them. Gather four of a kind and they sing, then fly away. Clear every branch and the whole tree plays together.
+
+RELAX, NO PRESSURE
+• No timers, no lives, no fail screens. Undo is free and unlimited.
+• Plays fully offline, anywhere.
+• Every level is proven solvable, so you're never stuck on a trick.
+
+A SONG THAT GROWS WITH YOU
+• Each species is an instrument: flute, harp, glockenspiel, marimba, strings and clarinet.
+• Complete flocks to layer the melody, bar by bar.
+• The Daily Song turns the order you solve it in into your own little music box.
+
+150 LEVELS ACROSS THREE BIOMES
+• Sunny Meadow, Blossom Grove and Autumn Woods, by day and by night.
+• New twists arrive gently: thin twigs, sleepy birds that wake when their neighbors sing, and eggs that hatch the moment they're free.
+
+COLLECT AND DRESS UP
+• Fill your Birdbook with real bird facts.
+• Earn feathers and dress every bird in beanies, scarves, flower crowns and party hats.
+
+MADE WITH CARE
+• Bold silhouettes and reduce-motion options for comfortable play.
+• Light and dark themes that follow your device.
+• Hints when you want them, a Daily Song every day and a streak to keep.
+
+Featherwell is free to play with optional ads and optional purchases (Remove Ads and outfit packs). Nothing you buy affects puzzle difficulty.
+
+## Graphics
+
+- App icon 512×512: `docs/store/google-play-icon-512.png`
+- Feature graphic 1024×500: `docs/store/google-play-feature-graphic-1024x500.png`
+- Phone screenshots (2–8, 9:16, min 1080 px): capture on the A24 at 1080×2340. Suggested set: a level mid-flock, level complete with the full song, Home map, Daily Song music box, Birdbook, wardrobe, a night board, Blossom Grove sleepy birds.
+- 7" and 10" tablet screenshots: capture on the Tab A9 (light and dark).
+
+## App content answers
+
+- **Privacy policy:** URL above.
+- **Ads:** Yes, the app contains ads (AdMob rewarded and rewarded interstitial).
+- **App access:** All functionality is available without special access (no login).
+- **Content rating (IARC questionnaire):** Puzzle game; no violence, no fear, no sexual content, no profanity, no controlled substances, no gambling or simulated gambling, no user-generated content, no user-to-user communication (none in v1), no location sharing. Contains ads and in-app purchases. Expected rating: Everyone / PEGI 3.
+- **Target audience:** 13+ and up (general audience, not designed for children). Answer "No" to "appeals to children". Not in the Families program.
+- **News app:** No. **COVID-19 tracing:** No. **Government app:** No.
+- **Financial features:** None.
+- **Health:** None.
+- **Advertising ID:** Yes, used for advertising and analytics (AdMob, Firebase). The manifest keeps `com.google.android.gms.permission.AD_ID` (merged from the SDKs).
+
+## Data safety form
+
+Data is encrypted in transit (HTTPS). Users can request deletion (Settings → Delete my data, the data deletion form on the listing, or email). No data is sold.
+
+| Data type | Collected | Shared | Purpose | Optional | Source |
+|---|---|---|---|---|---|
+| Device or other IDs (advertising ID, Firebase installation/app instance ID) | Yes | Yes (Google, for ads) | Advertising, Analytics, Fraud prevention | No | AdMob, Firebase |
+| App interactions (levels, hints, screens) | Yes | No | Analytics, App functionality | No | Firebase Analytics |
+| Crash logs | Yes | No | App functionality (stability) | No | Crashlytics |
+| Diagnostics (performance, ad load stats) | Yes | No | Analytics, App functionality | No | Firebase |
+| Approximate location (derived from IP by the ads SDK) | Yes | Yes (Google, for ads) | Advertising | No | AdMob |
+| Purchase history | Yes | No | App functionality (restore, verification) | No | Play Billing, our backend (Phase 11) |
+| User IDs (anonymous account id) | Phase 11 | No | App functionality (cloud save, leaderboard) | Yes | Firebase Auth, our backend |
+| Other app activity: push token + time zone | Phase 11 | No | App functionality (reminders) | Yes | FCM, our backend |
+
+Not collected: name, email, phone, address, precise location, contacts, photos, files, messages, health, financial info, web history, audio.
+
+Update the form when Phase 11 ships cloud save, leaderboards and push (the last two rows become "Yes").
+
+## Data deletion
+
+- In-app: Settings → Delete my data.
+- Web form: the Google Form linked from the listing (owner creates it; link only on the Play listing, never in the app).
+
+## Release checklist
+
+1. Bump `version:` in `pubspec.yaml` (build number must increase every upload).
+2. `./tool/release_android.sh` builds the signed, obfuscated bundle, uploads Dart symbols to Crashlytics and verifies the upload key signature.
+3. Upload `build/app/outputs/bundle/release/app-release.aab` to the Internal testing track first, then Closed testing.
+4. Play App Signing: accept Google-managed signing on first upload. Upload key certificate: `C:\android-keys\featherwell\upload_certificate.pem`.
+5. After Play App Signing is on, add the **app signing key** SHA-1/SHA-256 (Play Console → App integrity) to Firebase Project settings → Android app, alongside the upload key's (needed later for Google sign-in).
+6. Release notes: "First release of Featherwell. Sort the birds, build the song."
