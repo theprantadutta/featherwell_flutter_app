@@ -14,6 +14,10 @@ import '../progress.dart';
 import '../settings.dart';
 import 'reminder_plan.dart';
 
+/// Debug/profile only: `--dart-define=REMINDER_TEST_IN=30` adds a Daily Song reminder 30 s out.
+const kReminderTestSeconds =
+    bool.fromEnvironment('dart.vm.product') ? 0 : int.fromEnvironment('REMINDER_TEST_IN');
+
 /// Overridden in main.dart with [DeviceNotifications].
 final notificationsProvider = Provider<LocalNotifications>((ref) => const NoNotifications());
 
@@ -113,6 +117,15 @@ final class RemindersController {
     final l10n = _strings();
     await _notes.replaceAll([
       for (final r in plan) _note(r, l10n, progress.current),
+      if (kReminderTestSeconds > 0)
+        LocalNote(
+          id: 99,
+          at: when.add(const Duration(seconds: kReminderTestSeconds)),
+          title: l10n.reminderDailyTitle,
+          body: l10n.reminderDailyBody1,
+          screen: 'daily',
+          type: 'daily_song',
+        ),
     ]);
   }
 
