@@ -40,7 +40,12 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 ## Brand and colors
 - Brand kit: launcher icons, native + Flutter hand-off splash, notification icon `ic_stat_featherwell`, logo, store art in `docs/store/`.
 - Light mode is pale sky `#EAF4FF` with white cards and navy ink `#1B2A4A` (owner chose it over the kit's cream). The same sky is the splash, adaptive icon and app icon background; dark stays navy. `tokens.dart`'s light palette overrides the design package: after `tool/import_design.dart`, re-apply it.
-- Regenerating icons/splash: `dart run flutter_launcher_icons` and `flutter_native_splash:create`, then revert their edits to `ios/Runner.xcodeproj/project.pbxproj` and `ios/Runner/Info.plist` (they break a build setting and reformat the plist).
+- Regenerating icons: `dart run flutter_launcher_icons`, then revert its edits to `ios/Runner.xcodeproj/project.pbxproj` and `ios/Runner/Info.plist` (it breaks a build setting and reformats the plist).
+- Native splash is hand-authored; never run `flutter_native_splash:create` (the package stays only for `preserve`/`remove`). Sources: `assets/brand/splash_scene_{light,dark}.svg` (360×720 dp scene: clouds, sun or moon and stars, felt branch) plus `mark.svg` and the wordmarks, placed by `lib/ui/splash/splash_layout.dart`. Render every native asset after a change: `flutter test test/tool/render_splash_test.dart --dart-define=RENDER_SPLASH=true` (add `--dart-define=SPLASH_MOCKS=<dir>` for phone/iPad previews).
+  - Android ≤11: `drawable/launch_background.xml` = gradient (`values[-night]/splash_colors.xml`) + centered `splash_scene.png` (`drawable[-night]-*dpi`, tablets `drawable-sw600dp-*` at 1.5×).
+  - Android 12+: `values[-night]-v31/styles.xml`, flat `splash_android12` color, `splash_icon` (bird in a 240 dp canvas) on a `splash_halo` circle, `splash_branding` wordmark.
+  - iOS: `LaunchScreen.storyboard` = `LaunchBackground` gradient stretched full-bleed + `LaunchScene` centered at natural size (iPad idiom 1.5×), light/dark via asset-catalog appearances.
+  - `FeatherwellSplash` draws the same layers at the same positions, so its first frame matches the native one; on Android 12+ (SDK from the `featherwell/platform` channel in `MainActivity`) it starts as the system splash and crossfades into the scene.
 
 ## Audience and legal
 - General audience: full Firebase Analytics, Crashlytics and AdMob (personalized ads with Google UMP consent; ATT on iOS). Not directed at children under 13; never add kids-mode restrictions.
@@ -72,6 +77,14 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 - Firebase Analytics + Crashlytics behind `AnalyticsService`. `level_abandon` on backgrounding; `level_open_no_move` for zero-move exits.
 - Every event and the GA4 custom definitions: `docs/analytics.md`. Check new names with `EventNames.problem` (Firebase silently reserves some, e.g. `app_update`, `error`). Autopilot builds send nothing.
 - Crashlytics collects in profile/release only. Release builds use `--obfuscate --split-debug-info=build/symbols`, then `firebase crashlytics:symbols:upload` (see docs/analytics.md).
+
+## Checking iOS on macOS
+Nothing iOS-specific has run on a device or simulator yet; a macOS session should check it before release.
+- Setup: `cd ios && pod install`, open `ios/Runner.xcworkspace` once to let Xcode settle signing (team, bundle id), copy the gitignored `GoogleService-Info.plist` into `ios/Runner/`, then `flutter run -d <id>`. List simulators: `xcrun simctl list devices available`.
+- Launch screen: iOS caches it per install. Delete the app (or `xcrun simctl erase <id>` with the simulator shut down) before each check, then cold-launch. Check an iPhone SE, a Pro Max and an iPad, in light and dark (`xcrun simctl ui booted appearance dark|light`). The scene must stay centered and uncropped where it matters (bird, branch, wordmark), with the gradient full-bleed; compare with the mocks from `render_splash_test.dart`.
+- Hand-off: the first Flutter frame must match the native launch screen exactly (no jump in the bird or wordmark), then the hop and fade.
+- App icon: light, dark and tinted (Home Screen → Edit → Customize).
+- Still unverified on iOS: ATT prompt and UMP consent order, AdMob test ads, StoreKit sandbox purchases and restore, local notifications permission and taps, edge-to-edge safe areas, audio session mixing.
 
 ## Devices
 - Galaxy A24 and Galaxy Tab A9 are attached via adb for testing and profiling.
