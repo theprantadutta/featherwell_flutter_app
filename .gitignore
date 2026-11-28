@@ -84,3 +84,6 @@ tool/.cache/
 
 # Owner's ad ID worksheet (copied into code)
 ad_ids.txt
+
+# Crashlytics symbol tool cache
+.crashlytics/

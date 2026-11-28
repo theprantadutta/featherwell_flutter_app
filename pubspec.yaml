@@ -62,6 +62,12 @@ dependencies:
   timezone: ^0.11.2
   app_settings: ^9.0.1
   flutter_inapp_purchase: 11.6.0
+  http: ^1.6.0
+  firebase_auth: ^7.1.0
+  google_sign_in: ^7.2.0
+  flutter_secure_storage: ^11.2.0
+  firebase_messaging: ^17.1.0
+  flutter_timezone: ^5.1.1
 
 dev_dependencies:
   flutter_test:
