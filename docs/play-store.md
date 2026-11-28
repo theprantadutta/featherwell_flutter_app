@@ -14,7 +14,7 @@ Everything Play Console asks for, ready to paste. In-app products: `docs/store-s
 
 ## Short description (80 max)
 
-Sort the birds, build the song. A calm, cozy bird sort puzzle you can play offline.
+Sort the birds, build the song. A calm bird sort puzzle you can play offline.
 
 ## Full description (4000 max)
 
