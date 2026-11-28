@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/cosmetics/catalog.dart';
 import '../engine/model/species.dart';
+import 'remote_state.dart';
 import 'settings.dart';
 
 /// Best result per campaign level, tagged with the level set it was earned on.
@@ -49,9 +52,13 @@ final class AppSnapshot {
     this.hintsUsedOn = const {},
     this.giftsClaimed = const {},
     this.entitlements = const {},
+    this.settingsUpdatedAt,
   });
 
   final Settings settings;
+
+  /// When settings last changed on this device (last-write-wins against the server).
+  final DateTime? settingsUpdatedAt;
   final int currentLevel;
   final Map<int, LevelRecord> levels;
   final int feathers;
@@ -83,6 +90,7 @@ final class AppSnapshot {
     Map<String, int>? hintsUsedOn,
     Set<String>? giftsClaimed,
     Set<String>? entitlements,
+    DateTime? settingsUpdatedAt,
   }) =>
       AppSnapshot(
         settings: settings ?? this.settings,
@@ -97,6 +105,7 @@ final class AppSnapshot {
         hintsUsedOn: hintsUsedOn ?? this.hintsUsedOn,
         giftsClaimed: giftsClaimed ?? this.giftsClaimed,
         entitlements: entitlements ?? this.entitlements,
+        settingsUpdatedAt: settingsUpdatedAt ?? this.settingsUpdatedAt,
       );
 }
 
@@ -117,8 +126,23 @@ abstract interface class AppStore {
   void saveGift(String key);
   void saveEntitlement(String productId);
 
-  /// Queues a store receipt in the sync outbox for server verification.
+  /// Queues a store receipt (`sync/push` domain `purchase`) for server verification.
   void queueReceipt(Map<String, Object?> receipt);
+
+  /// Queues one cloud-save op for [domain] (e.g. `streak`); the store adds the op id and time.
+  void queueSync(String domain, Map<String, Object?> data);
+
+  /// Queues a Daily Song result for `POST daily/{puzzle_id}/result`.
+  void queueDailyResult(DailyRecord record);
+
+  /// Oldest pending outbox items first.
+  Future<List<OutboxItem>> pendingOutbox({int limit = 200});
+
+  /// Removes items the server accepted or rejected for good.
+  Future<void> removeOutbox(Iterable<int> ids);
+
+  /// Applies already-merged server state without queueing anything back.
+  Future<void> applyRemote(AppSnapshot merged);
 
   /// Deletes every saved row ("Delete my data"); the snapshot returns to a fresh install.
   Future<void> eraseAll();
@@ -132,33 +156,51 @@ final class MemoryAppStore implements AppStore {
   AppSnapshot snapshot;
   final List<(int, String, String?)> ledger = [];
   final List<Map<String, Object?>> receipts = [];
+  final List<OutboxItem> outbox = [];
+  var _nextId = 1;
 
   void _set(AppSnapshot Function(AppSnapshot s) change) => snapshot = change(snapshot);
 
+  void _queue(String kind, Map<String, Object?> payload) =>
+      outbox.add(OutboxItem(id: _nextId++, kind: kind, payload: payload));
+
   @override
-  void saveSettings(Settings settings) => _set((s) => s.copyWith(settings: settings));
+  void saveSettings(Settings settings) {
+    final now = DateTime.now().toUtc();
+    _set((s) => s.copyWith(settings: settings, settingsUpdatedAt: now));
+    _queue('preferences', SyncOps.op(SyncOps.preferences(settings), now));
+  }
   @override
   void saveCurrentLevel(int id) => _set((s) => s.copyWith(currentLevel: id));
   @override
-  void saveLevel(int id, LevelRecord record) =>
-      _set((s) => s.copyWith(levels: {...s.levels, id: record}));
+  void saveLevel(int id, LevelRecord record) {
+    _set((s) => s.copyWith(levels: {...s.levels, id: record}));
+    if (SyncOps.syncsLevel(id)) _queue('progress', SyncOps.op(SyncOps.progress(id, record)));
+  }
   @override
   void addFeathers(int delta, {required String reason, String? ref}) {
     ledger.add((delta, reason, ref));
     _set((s) => s.copyWith(feathers: s.feathers + delta));
+    for (final d in SyncOps.feathers(delta, reason, ref)) {
+      _queue('feathers', SyncOps.op(d));
+    }
   }
   @override
-  void saveDiscovered(Species species) =>
-      _set((s) => s.copyWith(discovered: {...s.discovered, species}));
+  void saveDiscovered(Species species) {
+    _set((s) => s.copyWith(discovered: {...s.discovered, species}));
+    _queue('birdbook', SyncOps.op({'species': species.name}));
+  }
   @override
-  void saveOwnedItem(String itemId) =>
-      _set((s) => s.copyWith(ownedItems: {...s.ownedItems, itemId}));
+  void saveOwnedItem(String itemId) {
+    _set((s) => s.copyWith(ownedItems: {...s.ownedItems, itemId}));
+    _queue('cosmetic', SyncOps.op({'item_id': itemId, 'source': 'feathers'}));
+  }
   @override
   void saveOwnedPack(OutfitPack pack) =>
       _set((s) => s.copyWith(ownedPacks: {...s.ownedPacks, pack}));
   @override
-  void saveEquipped(Species species, AccessorySlot slot, String? itemId) =>
-      _set((s) {
+  void saveEquipped(Species species, AccessorySlot slot, String? itemId) {
+    _set((s) {
         final per = {...?s.equipped[species]};
         if (itemId == null) {
           per.remove(slot);
@@ -167,9 +209,13 @@ final class MemoryAppStore implements AppStore {
         }
         return s.copyWith(equipped: {...s.equipped, species: per});
       });
+    _queue('equip', SyncOps.op({'species': species.name, 'slot': slot.name, 'item_id': itemId}));
+  }
   @override
-  void saveDaily(DailyRecord record) =>
-      _set((s) => s.copyWith(dailies: {...s.dailies, record.puzzleId: record}));
+  void saveDaily(DailyRecord record) {
+    _set((s) => s.copyWith(dailies: {...s.dailies, record.puzzleId: record}));
+    queueDailyResult(record);
+  }
   @override
   void saveHintsUsed(String date, int count) =>
       _set((s) => s.copyWith(hintsUsedOn: {...s.hintsUsedOn, date: count}));
@@ -180,14 +226,88 @@ final class MemoryAppStore implements AppStore {
   void saveEntitlement(String productId) =>
       _set((s) => s.copyWith(entitlements: {...s.entitlements, productId}));
   @override
-  void queueReceipt(Map<String, Object?> receipt) => receipts.add(receipt);
+  void queueReceipt(Map<String, Object?> receipt) {
+    receipts.add(receipt);
+    _queue('purchase', SyncOps.op(receipt));
+  }
+  @override
+  void queueSync(String domain, Map<String, Object?> data) => _queue(domain, SyncOps.op(data));
+  @override
+  void queueDailyResult(DailyRecord record) => _queue(dailyResultKind, SyncOps.dailyResult(record));
+  @override
+  Future<List<OutboxItem>> pendingOutbox({int limit = 200}) async => outbox.take(limit).toList();
+  @override
+  Future<void> removeOutbox(Iterable<int> ids) async {
+    final gone = ids.toSet();
+    outbox.removeWhere((i) => gone.contains(i.id));
+  }
+  @override
+  Future<void> applyRemote(AppSnapshot merged) async => snapshot = merged;
   @override
   Future<void> eraseAll() async {
     ledger.clear();
     receipts.clear();
+    outbox.clear();
     snapshot = const AppSnapshot();
   }
 }
 
 /// Overridden in main() with the loaded Drift store.
 final appStoreProvider = Provider<AppStore>((ref) => MemoryAppStore());
+
+/// Builds outbox payloads in the shape `docs/api-contract.md` defines.
+abstract final class SyncOps {
+  static final _random = Random.secure();
+
+  /// A random id the server uses to make every op idempotent.
+  static String newId() =>
+      List.generate(16, (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+
+  static Map<String, Object?> op(Map<String, Object?> data, [DateTime? at]) => {
+        'op_id': newId(),
+        'client_ts': (at ?? DateTime.now()).toUtc().toIso8601String(),
+        'data': data,
+      };
+
+  /// Campaign levels only; showcase and developer levels stay local.
+  static bool syncsLevel(int id) => id >= 1 && id < 900;
+
+  static Map<String, Object?> progress(int id, LevelRecord r) => {
+        'level_id': id,
+        'level_set_version': r.levelSetVersion,
+        'stars': r.stars,
+        'best_moves': r.bestMoves,
+      };
+
+  static Map<String, Object?> preferences(Settings s) => {
+        'music': s.music,
+        'sound': s.sound,
+        'haptics': s.haptics,
+        'bold_silhouettes': s.boldSilhouettes,
+        'reduce_motion': s.reduceMotion,
+        'reminders': s.reminders,
+        'theme': s.theme.name,
+      };
+
+  /// Ledger events; the server caps one event at 2000 either way, so big deltas split.
+  static List<Map<String, Object?>> feathers(int delta, String reason, String? ref) {
+    final events = <Map<String, Object?>>[];
+    var left = delta;
+    final r = reason.length > 32 ? reason.substring(0, 32) : reason;
+    while (left != 0) {
+      final part = left.abs() > 2000 ? 2000 * left.sign : left;
+      events.add({'event_id': newId(), 'amount': part, 'reason': r, 'source_ref': ?ref});
+      left -= part;
+    }
+    return events;
+  }
+
+  static Map<String, Object?> dailyResult(DailyRecord r) => {
+        'puzzle_id': r.puzzleId,
+        'moves': r.moves,
+        'duration_ms': r.durationMs,
+        'arrangement': [
+          for (final (s, bar) in r.arrangement) [s.name, bar],
+        ],
+      };
+}

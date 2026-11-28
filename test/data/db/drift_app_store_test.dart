@@ -161,10 +161,14 @@ void main() {
       ));
     await store.flush();
     final rows = await store.db.select(store.db.syncOutbox).get();
-    expect(rows.map((r) => r.kind), ['level', 'settings', 'feathers', 'daily']);
+    expect(rows.map((r) => r.kind), ['progress', 'preferences', 'feathers', 'daily_result']);
     final level = jsonDecode(rows.first.payload) as Map<String, dynamic>;
-    expect(level, containsPair('levelId', 3));
-    expect(level, containsPair('stars', 2));
+    expect(level['op_id'], isA<String>());
+    expect(level['client_ts'], isA<String>());
+    expect(level['data'], containsPair('level_id', 3));
+    expect(level['data'], containsPair('stars', 2));
+    final daily = jsonDecode(rows.last.payload) as Map<String, dynamic>;
+    expect(daily, containsPair('puzzle_id', '2027-01-01'));
     await store.close();
   });
 
@@ -219,7 +223,9 @@ void main() {
     await store.flush();
     final outbox = await store.db.select(store.db.syncOutbox).get();
     expect(outbox.single.kind, 'purchase');
-    expect(jsonDecode(outbox.single.payload), {'product_id': 'remove_ads', 'receipt_data': 'token'});
+    final op = jsonDecode(outbox.single.payload) as Map<String, dynamic>;
+    expect(op['op_id'], isA<String>());
+    expect(op['data'], {'product_id': 'remove_ads', 'receipt_data': 'token'});
     store = await reopen(store);
     expect(store.snapshot.entitlements, {'remove_ads', 'pack_party'});
     await store.eraseAll();

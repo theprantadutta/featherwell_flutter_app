@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../engine/model/species.dart';
+import '../../state/remote_state.dart';
 import '../../state/settings.dart';
 import '../../state/store.dart';
 import '../cosmetics/catalog.dart';
@@ -43,6 +44,10 @@ final class DriftAppStore implements AppStore {
   static Future<AppSnapshot> _load(AppDatabase db) async {
     final settingsRows = await db.select(db.settingsEntries).get();
     final kv = {for (final r in settingsRows) r.key: r.value};
+    DateTime? settingsAt;
+    for (final r in settingsRows) {
+      if (settingsAt == null || r.updatedAt.isAfter(settingsAt)) settingsAt = r.updatedAt;
+    }
     final meta = {
       for (final r in await db.select(db.meta).get()) r.key: r.value,
     };
@@ -66,6 +71,7 @@ final class DriftAppStore implements AppStore {
     }
     return AppSnapshot(
       settings: _settingsFrom(kv),
+      settingsUpdatedAt: settingsAt?.toUtc(),
       currentLevel: meta[_metaCurrentLevel] ?? 1,
       levels: levels,
       feathers: total,
@@ -116,10 +122,12 @@ final class DriftAppStore implements AppStore {
     Map<String, int>? hintsUsedOn,
     Set<String>? giftsClaimed,
     Set<String>? entitlements,
+    DateTime? settingsUpdatedAt,
   }) {
     final s = _snapshot;
     _snapshot = AppSnapshot(
       settings: settings ?? s.settings,
+      settingsUpdatedAt: settingsUpdatedAt ?? s.settingsUpdatedAt,
       currentLevel: currentLevel ?? s.currentLevel,
       levels: levels ?? s.levels,
       feathers: feathers ?? s.feathers,
@@ -169,22 +177,22 @@ final class DriftAppStore implements AppStore {
             createdAt: DateTime.now(),
           ));
 
+  Future<void> _op(String domain, Map<String, Object?> data, [DateTime? at]) =>
+      _outbox(domain, SyncOps.op(data, at));
+
   // AppStore.
 
   @override
   void saveSettings(Settings settings) {
-    _update(settings: settings);
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
+    _update(settings: settings, settingsUpdatedAt: now);
     _write('settings', () => db.transaction(() async {
           for (final e in _settingsTo(settings).entries) {
             await db.into(db.settingsEntries).insertOnConflictUpdate(
                 SettingsEntriesCompanion.insert(
                     key: e.key, value: e.value, updatedAt: now));
           }
-          await _outbox('settings', {
-            ..._settingsTo(settings),
-            'updatedAt': now.toUtc().toIso8601String(),
-          });
+          await _op('preferences', SyncOps.preferences(settings), now);
         }));
   }
 
@@ -208,12 +216,7 @@ final class DriftAppStore implements AppStore {
                 levelSetVersion: record.levelSetVersion,
                 updatedAt: now,
               ));
-          await _outbox('level', {
-            'levelId': id,
-            'stars': record.stars,
-            'bestMoves': record.bestMoves,
-            'levelSetVersion': record.levelSetVersion,
-          });
+          if (SyncOps.syncsLevel(id)) await _op('progress', SyncOps.progress(id, record));
         }));
   }
 
@@ -227,23 +230,29 @@ final class DriftAppStore implements AppStore {
               delta: delta, reason: reason, ref: Value(ref), at: now));
           await db.into(db.meta).insertOnConflictUpdate(
               MetaCompanion.insert(key: _metaFeathers, value: total));
-          await _outbox('feathers', {'delta': delta, 'reason': reason, 'ref': ref});
+          for (final event in SyncOps.feathers(delta, reason, ref)) {
+            await _op('feathers', event);
+          }
         }));
   }
 
   @override
   void saveDiscovered(Species species) {
     _update(discovered: {..._snapshot.discovered, species});
-    _write('birdbook', () => db.into(db.birdbook).insertOnConflictUpdate(
-        BirdbookCompanion.insert(
-            species: Value(species.index), discoveredAt: DateTime.now())));
+    _write('birdbook', () async {
+      await db.into(db.birdbook).insertOnConflictUpdate(
+          BirdbookCompanion.insert(species: Value(species.index), discoveredAt: DateTime.now()));
+      await _op('birdbook', {'species': species.name});
+    });
   }
 
   @override
   void saveOwnedItem(String itemId) {
     _update(ownedItems: {..._snapshot.ownedItems, itemId});
-    _write('owned item', () => db.into(db.cosmeticsOwned)
-        .insertOnConflictUpdate(CosmeticsOwnedCompanion.insert(itemId: itemId)));
+    _write('owned item', () async {
+      await db.into(db.cosmeticsOwned).insertOnConflictUpdate(CosmeticsOwnedCompanion.insert(itemId: itemId));
+      await _op('cosmetic', {'item_id': itemId, 'source': 'feathers'});
+    });
   }
 
   @override
@@ -273,6 +282,7 @@ final class DriftAppStore implements AppStore {
             CosmeticsEquippedCompanion.insert(
                 species: species.index, slot: slot.name, itemId: itemId));
       }
+      await _op('equip', {'species': species.name, 'slot': slot.name, 'item_id': itemId});
     });
   }
 
@@ -288,11 +298,7 @@ final class DriftAppStore implements AppStore {
                 arrangement: encodeArrangement(record.arrangement),
                 completedAt: record.completedAt,
               ));
-          await _outbox('daily', {
-            'puzzleId': record.puzzleId,
-            'moves': record.moves,
-            'durationMs': record.durationMs,
-          });
+          await _outbox(dailyResultKind, SyncOps.dailyResult(record));
         }));
   }
 
@@ -319,7 +325,102 @@ final class DriftAppStore implements AppStore {
 
   @override
   void queueReceipt(Map<String, Object?> receipt) =>
-      _write('receipt', () => _outbox('purchase', receipt));
+      _write('receipt', () => _op('purchase', receipt));
+
+  @override
+  void queueSync(String domain, Map<String, Object?> data) =>
+      _write('sync $domain', () => _op(domain, data));
+
+  @override
+  void queueDailyResult(DailyRecord record) =>
+      _write('daily result', () => _outbox(dailyResultKind, SyncOps.dailyResult(record)));
+
+  @override
+  Future<List<OutboxItem>> pendingOutbox({int limit = 200}) async {
+    await _queue;
+    final rows = await (db.select(db.syncOutbox)
+          ..orderBy([(t) => OrderingTerm.asc(t.id)])
+          ..limit(limit))
+        .get();
+    return [
+      for (final r in rows)
+        OutboxItem(id: r.id, kind: r.kind, payload: jsonDecode(r.payload) as Map<String, Object?>),
+    ];
+  }
+
+  @override
+  Future<void> removeOutbox(Iterable<int> ids) async {
+    final list = ids.toList();
+    if (list.isEmpty) return;
+    await _queue;
+    await (db.delete(db.syncOutbox)..where((t) => t.id.isIn(list))).go();
+  }
+
+  @override
+  Future<void> applyRemote(AppSnapshot merged) {
+    final before = _snapshot;
+    _snapshot = merged;
+    final now = DateTime.now();
+    final done = _queue.then((_) => db.transaction(() async {
+          for (final e in merged.levels.entries) {
+            final old = before.levels[e.key];
+            final r = e.value;
+            if (old != null && old.stars == r.stars && old.bestMoves == r.bestMoves &&
+                old.levelSetVersion == r.levelSetVersion) {
+              continue;
+            }
+            await db.into(db.levelProgress).insertOnConflictUpdate(LevelProgressCompanion.insert(
+                levelId: Value(e.key),
+                stars: r.stars,
+                bestMoves: r.bestMoves,
+                levelSetVersion: r.levelSetVersion,
+                updatedAt: now));
+          }
+          if (merged.currentLevel != before.currentLevel) {
+            await db.into(db.meta).insertOnConflictUpdate(
+                MetaCompanion.insert(key: _metaCurrentLevel, value: merged.currentLevel));
+          }
+          if (merged.settingsUpdatedAt != before.settingsUpdatedAt) {
+            final at = merged.settingsUpdatedAt ?? now;
+            for (final e in _settingsTo(merged.settings).entries) {
+              await db.into(db.settingsEntries).insertOnConflictUpdate(
+                  SettingsEntriesCompanion.insert(key: e.key, value: e.value, updatedAt: at));
+            }
+          }
+          final delta = merged.feathers - before.feathers;
+          if (delta != 0) {
+            await db.into(db.featherLedger).insert(FeatherLedgerCompanion.insert(
+                delta: delta, reason: 'cloud_sync', ref: const Value(null), at: now));
+            await db.into(db.meta).insertOnConflictUpdate(
+                MetaCompanion.insert(key: _metaFeathers, value: merged.feathers));
+          }
+          for (final s in merged.discovered.difference(before.discovered)) {
+            await db.into(db.birdbook).insertOnConflictUpdate(
+                BirdbookCompanion.insert(species: Value(s.index), discoveredAt: now));
+          }
+          for (final id in merged.ownedItems.difference(before.ownedItems)) {
+            await db.into(db.cosmeticsOwned).insertOnConflictUpdate(CosmeticsOwnedCompanion.insert(itemId: id));
+          }
+          for (final p in merged.ownedPacks.difference(before.ownedPacks)) {
+            await db.into(db.packsOwned).insertOnConflictUpdate(PacksOwnedCompanion.insert(pack: p.name));
+          }
+          for (final e in merged.equipped.entries) {
+            for (final slot in e.value.entries) {
+              if (before.equipped[e.key]?[slot.key] == slot.value) continue;
+              await db.into(db.cosmeticsEquipped).insertOnConflictUpdate(CosmeticsEquippedCompanion.insert(
+                  species: e.key.index, slot: slot.key.name, itemId: slot.value));
+            }
+          }
+          for (final id in merged.entitlements.difference(before.entitlements)) {
+            await db.into(db.entitlements).insertOnConflictUpdate(
+                EntitlementsCompanion.insert(productId: id, grantedAt: now));
+          }
+        }));
+    _queue = done.catchError((Object e, StackTrace st) {
+      developer.log('apply remote failed: $e', name: 'featherwell.store', error: e, stackTrace: st);
+    });
+    return _queue;
+  }
 }
 
 String encodeArrangement(List<(Species, int)> arrangement) =>

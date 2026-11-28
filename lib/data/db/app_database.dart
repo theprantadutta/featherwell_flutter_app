@@ -135,13 +135,15 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
         onUpgrade: (m, from, to) async {
           if (from < 2) await m.createTable(entitlements);
+          // Pre-release outbox rows used an older payload shape the API never accepted.
+          if (from < 3) await delete(syncOutbox).go();
         },
       );
 }
