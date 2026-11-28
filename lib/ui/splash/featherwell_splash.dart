@@ -223,7 +223,7 @@ class _FeatherwellSplashState extends State<FeatherwellSplash>
                     child: SvgPicture.asset(scene, fit: BoxFit.fill),
                   ),
                 ),
-                if (system && cross < 1) ..._systemFrame(size, dark, 1 - cross),
+                if (system && cross < 1) ..._systemFrame(size, dark, 1 - cross, word),
                 if (system && reduce) ...[
                   birdAt(sysBird, 1 - cross),
                   birdAt(birdRect, cross),
@@ -248,7 +248,7 @@ class _FeatherwellSplashState extends State<FeatherwellSplash>
   }
 
   /// Android 12+'s system splash: flat sky and the icon's soft glow, fading out.
-  List<Widget> _systemFrame(Size size, bool dark, double opacity) {
+  List<Widget> _systemFrame(Size size, bool dark, double opacity, String word) {
     final glow = dark ? SplashLayout.glowDark : SplashLayout.glowLight;
     return [
       Positioned.fill(
@@ -269,6 +269,17 @@ class _FeatherwellSplashState extends State<FeatherwellSplash>
               gradient: RadialGradient(colors: [glow, glow.withValues(alpha: 0)]),
             ),
           ),
+        ),
+      ),
+      Positioned.fromRect(
+        rect: Rect.fromCenter(
+          center: Offset(size.width / 2, size.height - SplashLayout.brandingCenterFromBottom),
+          width: SplashLayout.brandingWordmarkWidth,
+          height: SplashLayout.brandingWordmarkWidth * 128 / 583.82,
+        ),
+        child: Opacity(
+          opacity: opacity,
+          child: SvgPicture.asset(word, fit: BoxFit.fill),
         ),
       ),
     ];

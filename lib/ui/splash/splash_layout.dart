@@ -35,4 +35,8 @@ abstract final class SplashLayout {
   /// Android 12+ branding image: 200×80 dp, wordmark 150 dp wide.
   static const brandingSize = Size(200, 80);
   static const brandingWordmarkWidth = 150.0;
+
+  /// Where Android draws the branding (measured on a Galaxy Tab A9): its
+  /// center sits this far above the bottom edge.
+  static const brandingCenterFromBottom = 104.0;
 }
