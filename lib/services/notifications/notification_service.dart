@@ -62,6 +62,9 @@ abstract interface class LocalNotifications {
 
   /// Replaces every pending reminder with [notes].
   Future<void> replaceAll(List<LocalNote> notes);
+
+  /// Shows one notification right away (a push that arrived while the app is open).
+  Future<void> showNow({required String title, required String body, required NoteTap tap});
   Future<void> cancelAll();
   Future<void> openSystemSettings();
 }
@@ -79,6 +82,8 @@ final class NoNotifications implements LocalNotifications {
   Future<bool> requestPermission() async => false;
   @override
   Future<void> replaceAll(List<LocalNote> notes) async {}
+  @override
+  Future<void> showNow({required String title, required String body, required NoteTap tap}) async {}
   @override
   Future<void> cancelAll() async {}
   @override
@@ -195,6 +200,22 @@ final class DeviceNotifications implements LocalNotifications {
       }
     } on Object catch (e) {
       debugPrint('Scheduling reminders failed: $e');
+    }
+  }
+
+  @override
+  Future<void> showNow({required String title, required String body, required NoteTap tap}) async {
+    if (!_ready || (title.isEmpty && body.isEmpty)) return;
+    try {
+      await _plugin.show(
+        id: 9000,
+        title: title,
+        body: body,
+        notificationDetails: _details,
+        payload: jsonEncode({'screen': tap.screen, 'type': tap.type}),
+      );
+    } on Object catch (e) {
+      debugPrint('Showing a push failed: $e');
     }
   }
 

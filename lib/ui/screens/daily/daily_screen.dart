@@ -30,6 +30,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../birdbook/screen_header.dart';
 import 'daily_names.dart';
+import 'leaderboard_card.dart';
 import 'music_box.dart';
 
 /// Today's Daily Song, the streak, and the collected melodies (music box).
@@ -117,6 +118,11 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: _StreakCard(today: today, daily: daily, streak: streak),
             ),
+            if (unlocked && repo != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: LeaderboardCard(puzzleId: dailyPuzzleId(today)),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
               child: Row(

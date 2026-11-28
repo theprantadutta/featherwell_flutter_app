@@ -34,6 +34,8 @@ final class FakeNotifications implements LocalNotifications {
   @override
   Future<void> replaceAll(List<LocalNote> notes) async => scheduled = notes;
   @override
+  Future<void> showNow({required String title, required String body, required NoteTap tap}) async {}
+  @override
   Future<void> cancelAll() async {
     cancels++;
     scheduled = [];

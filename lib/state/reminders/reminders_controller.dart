@@ -51,6 +51,9 @@ final class RemindersController {
     return !now.isBefore(declines.first.add(_retryAfter));
   }
 
+  /// Runs when the OS permission is granted (server pushes register then).
+  final List<void Function()> onGranted = [];
+
   /// "Remind me" shows the OS prompt; "Not now" waits at least 7 days.
   Future<bool> answerAsk({required bool accepted, required String source, DateTime? now}) async {
     final when = now ?? DateTime.now();
@@ -66,6 +69,9 @@ final class RemindersController {
     unawaited(analytics.notificationPermission(outcome: granted ? 'granted' : 'denied', source: source));
     if (granted) {
       _ref.read(settingsProvider.notifier).update((s) => s.copyWith(reminders: true));
+      for (final f in onGranted) {
+        f();
+      }
       await reschedule(now: when);
     }
     return granted;
@@ -92,6 +98,9 @@ final class RemindersController {
         await _notes.openSystemSettings();
         return false;
       }
+    }
+    for (final f in onGranted) {
+      f();
     }
     await reschedule();
     return true;

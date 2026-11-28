@@ -33,6 +33,25 @@ final class DailyState {
     return streakOn(yesterday);
   }
 
+  /// The longest run of consecutive days ever played (or saved).
+  int bestStreak() {
+    final days = {
+      for (final id in {...records.keys, ...saved}) ?DateTime.tryParse(id),
+    };
+    var best = 0;
+    for (final d in days) {
+      if (days.contains(DateTime(d.year, d.month, d.day - 1))) continue;
+      var n = 0;
+      var day = d;
+      while (days.contains(day)) {
+        n++;
+        day = DateTime(day.year, day.month, day.day + 1);
+      }
+      if (n > best) best = n;
+    }
+    return best;
+  }
+
   /// Consecutive days played, ending today or yesterday (a streak survives
   /// until a full day is missed).
   int streakOn(DateTime today) {
@@ -74,6 +93,13 @@ class DailyNotifier extends Notifier<DailyState> {
     if (!kAutopilot) ref.read(appStoreProvider).saveDaily(record);
     var paid = FeatherRules.daily;
     final streak = state.streakOn(today);
+    if (!kAutopilot) {
+      ref.read(appStoreProvider).queueSync('streak', {
+        'current': streak,
+        'best': state.bestStreak(),
+        'last_puzzle_id': record.puzzleId,
+      });
+    }
     unawaited(ref.read(analyticsProvider).dailyComplete(
         puzzleId: record.puzzleId,
         moves: record.moves,
