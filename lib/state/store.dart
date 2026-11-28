@@ -260,6 +260,12 @@ abstract final class SyncOps {
   static final _random = Random.secure();
 
   /// A random id the server uses to make every op idempotent.
+  /// A stable feather event id for seeding an account from this device; the API caps ids at 64.
+  static String mergeEventId(String toUid, String installId, int index) {
+    String cut(String s, int n) => s.length > n ? s.substring(0, n) : s;
+    return 'm-${cut(toUid, 32)}-${cut(installId, 20)}-$index';
+  }
+
   static String newId() =>
       List.generate(16, (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
 

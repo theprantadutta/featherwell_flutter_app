@@ -151,7 +151,7 @@ class SyncEngine {
     final installId = await _ref.read(installIdProvider.future);
     final events = SyncOps.feathers(s.feathers, 'device_merge', null);
     for (var i = 0; i < events.length; i++) {
-      store.queueSync('feathers', {...events[i], 'event_id': 'merge-$toUid-$installId-$i'});
+      store.queueSync('feathers', {...events[i], 'event_id': SyncOps.mergeEventId(toUid, installId, i)});
     }
     await run(forcePull: true);
   }

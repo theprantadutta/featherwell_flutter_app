@@ -270,6 +270,13 @@ void main() {
     });
   });
 
+  test('seeding feather ids stay within the 64-character API limit', () {
+    final uid = 'A' * 128;
+    final install = 'f' * 32;
+    expect(SyncOps.mergeEventId(uid, install, 12).length, lessThanOrEqualTo(64));
+    expect(SyncOps.mergeEventId('abc', install, 0), SyncOps.mergeEventId('abc', install, 0));
+  });
+
   group('merge', () {
     const local = AppSnapshot(
       levels: {
