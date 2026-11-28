@@ -305,6 +305,9 @@ final class PurchaseController extends ChangeNotifier {
             'currency': ?product?.currency,
           }));
         }
+      case VerifyOutcome.pending:
+        // Rechecked on the next resume's reconcile; nothing delivered meanwhile.
+        return;
       case VerifyOutcome.rejected:
         _rejected.add(key);
         // iOS replays unfinished transactions forever; Android refunds unacknowledged ones.

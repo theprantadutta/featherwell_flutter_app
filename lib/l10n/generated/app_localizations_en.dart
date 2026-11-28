@@ -1250,4 +1250,136 @@ class AppLocalizationsEn extends AppLocalizations {
   String homeBiomeUnlocks(int level) {
     return 'Unlocks at level $level';
   }
+
+  @override
+  String get accountSignInGoogle => 'Sign in with Google';
+
+  @override
+  String get accountSignInGoogleSub =>
+      'Keep your progress safe and play on any device';
+
+  @override
+  String get accountSignInEmail => 'Sign in with email';
+
+  @override
+  String accountSignedInAs(String name) {
+    return 'Signed in as $name';
+  }
+
+  @override
+  String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountSignOutSub => 'Progress on this device stays';
+
+  @override
+  String get accountUsername => 'Leaderboard name';
+
+  @override
+  String get accountOffline => 'Online features are offline right now';
+
+  @override
+  String get accountConnecting => 'Connecting…';
+
+  @override
+  String get accountSignedIn =>
+      'Signed in. Your progress is saved to your account.';
+
+  @override
+  String get accountSignInCanceled => 'Sign-in canceled';
+
+  @override
+  String get accountSignInFailed => 'Couldn\'t sign in. Please try again.';
+
+  @override
+  String get accountSignInOffline =>
+      'You\'re offline. Try again when you\'re connected.';
+
+  @override
+  String get accountWrongCredentials => 'That email and password don’t match.';
+
+  @override
+  String get accountSignedOut => 'Signed out';
+
+  @override
+  String get emailSignInTitle => 'Sign in with email';
+
+  @override
+  String get emailSignInBody =>
+      'For accounts we created for you. New players can use Google.';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get emailSignInButton => 'Sign in';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get usernameTitle => 'Your leaderboard name';
+
+  @override
+  String get usernameHint =>
+      '3 to 20 letters, digits or _, starting with a letter';
+
+  @override
+  String get usernameTaken => 'That name is taken. Try another.';
+
+  @override
+  String get usernameInvalid => 'That name won\'t work. Try another.';
+
+  @override
+  String get usernameSaved => 'Name saved';
+
+  @override
+  String get leaderboardTitle => 'Today\'s leaderboard';
+
+  @override
+  String leaderboardPlayers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count players',
+      one: '1 player',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get leaderboardEmpty => 'Be the first to finish today’s song.';
+
+  @override
+  String get leaderboardOffline =>
+      'Connect to the internet to see how others did.';
+
+  @override
+  String get leaderboardYou => 'You';
+
+  @override
+  String leaderboardMoves(int moves) {
+    return '$moves moves';
+  }
+
+  @override
+  String get leaderboardEditName => 'Change name';
+
+  @override
+  String get updateAvailable => 'A new version of Featherwell is ready.';
+
+  @override
+  String get updateRequired => 'Please update Featherwell to keep playing.';
+
+  @override
+  String get updateButton => 'Update';
+
+  @override
+  String get updateLater => 'Later';
 }

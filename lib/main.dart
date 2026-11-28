@@ -8,6 +8,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'data/db/drift_app_store.dart';
+import 'services/auth/auth_gateway.dart';
+import 'services/auth/secret_store.dart';
+import 'services/push/push_messaging.dart';
+import 'state/online.dart';
+import 'state/session.dart';
+import 'state/sync.dart';
+import 'ui/common/app_update_banner.dart';
 import 'services/analytics/analytics_service.dart';
 import 'services/analytics/firebase_analytics_service.dart';
 import 'services/crash/crash_reporting.dart';
@@ -57,6 +64,12 @@ Future<void> main() async {
       adsProvider.overrideWith(createGoogleAds),
       notificationsProvider.overrideWithValue(
           kAutopilot ? const NoNotifications() : DeviceNotifications()),
+      // Autopilot runs stay offline: no accounts, no pushes.
+      if (!kAutopilot) ...[
+        authGatewayProvider.overrideWithValue(FirebaseAuthGateway()),
+        secretStoreProvider.overrideWithValue(const SecureSecretStore()),
+        pushProvider.overrideWithValue(FirebasePush()),
+      ],
     ],
     child: FeatherwellApp(
       splash: true,
@@ -122,7 +135,14 @@ class _FeatherwellAppState extends ConsumerState<FeatherwellApp> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _onRoute());
     _reportProperties();
     unawaited(_startReminders());
-    _lifecycle = AppLifecycleListener(onResume: () => unawaited(ref.read(remindersProvider).reschedule()));
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        unawaited(ref.read(remindersProvider).reschedule());
+        unawaited(ref.read(onlineProvider).onResumed());
+      },
+      // Upload what's queued before the OS may stop the app.
+      onPause: () => unawaited(ref.read(syncEngineProvider).run(pull: false)),
+    );
     // Starts billing now (unfinished purchases are delivered at launch) and reconciles on every resume.
     final purchases = ref.read(purchaseControllerProvider);
     _purchaseLifecycle = AppLifecycleListener(onResume: purchases.onResumed);
@@ -138,6 +158,9 @@ class _FeatherwellAppState extends ConsumerState<FeatherwellApp> {
     final launch = await notes.launchTap();
     if (launch != null && mounted) _openFromNotification(launch);
     await ref.read(remindersProvider).reschedule();
+    // The background session never blocks play; pushes tap through the same way as reminders.
+    await ref.read(onlineProvider).start(onTap: _openFromNotification);
+    ref.listenManual(progressProvider, (_, _) => ref.read(syncEngineProvider).kick());
   }
 
   void _openFromNotification(NoteTap tap) {
@@ -210,6 +233,7 @@ class _FeatherwellAppState extends ConsumerState<FeatherwellApp> {
         child: Stack(
           children: [
             Positioned.fill(child: child ?? const SizedBox.shrink()),
+            const Positioned.fill(child: AppUpdateBanner()),
             if (_splash)
               Positioned.fill(
                 child: FeatherwellSplash(

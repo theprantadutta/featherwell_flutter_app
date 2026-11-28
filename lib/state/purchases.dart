@@ -6,19 +6,26 @@ import '../data/purchases/products.dart';
 import '../services/purchases/billing_client.dart';
 import '../services/purchases/inapp_billing_client.dart';
 import '../services/purchases/purchase_controller.dart';
+import '../services/purchases/api_receipt_verifier.dart';
 import '../services/purchases/receipt_verifier.dart';
 import 'analytics.dart';
 import 'autopilot.dart';
 import 'economy.dart';
+import 'session.dart';
 import 'store.dart';
 
 /// The real store; tests override it with a fake.
 final billingClientProvider = Provider<BillingClient>(
     (ref) => kAutopilot ? const UnavailableBillingClient() : InappBillingClient());
 
-/// Phase 11 swaps in the backend's `POST purchases/verify`.
-final receiptVerifierProvider =
-    Provider<ReceiptVerifier>((ref) => const LocalReceiptVerifier());
+/// The backend's `POST purchases/verify` once signed in; local-only in tests and autopilot.
+final receiptVerifierProvider = Provider<ReceiptVerifier>((ref) {
+  if (ref.read(authGatewayProvider) == null) return const LocalReceiptVerifier();
+  return ApiReceiptVerifier(
+    api: ref.read(apiClientProvider),
+    online: () => ref.read(sessionProvider).online,
+  );
+});
 
 /// Store purchases owned on this device; packs also unlock in the wardrobe.
 class EntitlementsNotifier extends Notifier<Set<String>> {

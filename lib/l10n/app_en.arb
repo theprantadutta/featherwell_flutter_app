@@ -1625,5 +1625,172 @@
         "type": "int"
       }
     }
+  },
+  "accountSignInGoogle": "Sign in with Google",
+  "@accountSignInGoogle": {
+    "description": "Settings row: link progress to a Google account."
+  },
+  "accountSignInGoogleSub": "Keep your progress safe and play on any device",
+  "@accountSignInGoogleSub": {
+    "description": "Hint under Sign in with Google."
+  },
+  "accountSignInEmail": "Sign in with email",
+  "@accountSignInEmail": {
+    "description": "Smaller Settings row for review/test accounts."
+  },
+  "accountSignedInAs": "Signed in as {name}",
+  "@accountSignedInAs": {
+    "description": "Settings row title once signed in.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSignOut": "Sign out",
+  "@accountSignOut": {
+    "description": "Settings row: sign out of Google or email."
+  },
+  "accountSignOutSub": "Progress on this device stays",
+  "@accountSignOutSub": {
+    "description": "Hint under Sign out."
+  },
+  "accountUsername": "Leaderboard name",
+  "@accountUsername": {
+    "description": "Settings row: the player name on leaderboards."
+  },
+  "accountOffline": "Online features are offline right now",
+  "@accountOffline": {
+    "description": "Settings hint when the API is unreachable."
+  },
+  "accountConnecting": "Connecting…",
+  "@accountConnecting": {
+    "description": "Settings hint while the background sign-in runs."
+  },
+  "accountSignedIn": "Signed in. Your progress is saved to your account.",
+  "@accountSignedIn": {
+    "description": "Toast after signing in."
+  },
+  "accountSignInCanceled": "Sign-in canceled",
+  "@accountSignInCanceled": {
+    "description": "Toast when the player closes the Google picker."
+  },
+  "accountSignInFailed": "Couldn't sign in. Please try again.",
+  "@accountSignInFailed": {
+    "description": "Toast for a failed sign-in."
+  },
+  "accountSignInOffline": "You're offline. Try again when you're connected.",
+  "@accountSignInOffline": {
+    "description": "Toast when sign-in needs a connection."
+  },
+  "accountWrongCredentials": "That email and password don’t match.",
+  "@accountWrongCredentials": {
+    "description": "Error in the email sign-in sheet."
+  },
+  "accountSignedOut": "Signed out",
+  "@accountSignedOut": {
+    "description": "Toast after signing out."
+  },
+  "emailSignInTitle": "Sign in with email",
+  "@emailSignInTitle": {
+    "description": "Email sign-in sheet title."
+  },
+  "emailSignInBody": "For accounts we created for you. New players can use Google.",
+  "@emailSignInBody": {
+    "description": "Email sign-in sheet explanation."
+  },
+  "emailLabel": "Email",
+  "@emailLabel": {
+    "description": "Email field label."
+  },
+  "passwordLabel": "Password",
+  "@passwordLabel": {
+    "description": "Password field label."
+  },
+  "emailSignInButton": "Sign in",
+  "@emailSignInButton": {
+    "description": "Email sign-in sheet confirm button."
+  },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Generic cancel."
+  },
+  "commonSave": "Save",
+  "@commonSave": {
+    "description": "Generic save."
+  },
+  "usernameTitle": "Your leaderboard name",
+  "@usernameTitle": {
+    "description": "Username sheet title."
+  },
+  "usernameHint": "3 to 20 letters, digits or _, starting with a letter",
+  "@usernameHint": {
+    "description": "Username rules."
+  },
+  "usernameTaken": "That name is taken. Try another.",
+  "@usernameTaken": {
+    "description": "Username error: taken."
+  },
+  "usernameInvalid": "That name won't work. Try another.",
+  "@usernameInvalid": {
+    "description": "Username error: invalid or filtered."
+  },
+  "usernameSaved": "Name saved",
+  "@usernameSaved": {
+    "description": "Toast after saving a username."
+  },
+  "leaderboardTitle": "Today's leaderboard",
+  "@leaderboardTitle": {
+    "description": "Daily screen leaderboard card title."
+  },
+  "leaderboardPlayers": "{count, plural, =1{1 player} other{{count} players}}",
+  "@leaderboardPlayers": {
+    "description": "Players count on the leaderboard.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardEmpty": "Be the first to finish today’s song.",
+  "@leaderboardEmpty": {
+    "description": "Leaderboard empty state."
+  },
+  "leaderboardOffline": "Connect to the internet to see how others did.",
+  "@leaderboardOffline": {
+    "description": "Leaderboard offline state."
+  },
+  "leaderboardYou": "You",
+  "@leaderboardYou": {
+    "description": "Marks the player row on the leaderboard."
+  },
+  "leaderboardMoves": "{moves} moves",
+  "@leaderboardMoves": {
+    "description": "Moves on a leaderboard row.",
+    "placeholders": {
+      "moves": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardEditName": "Change name",
+  "@leaderboardEditName": {
+    "description": "Tooltip on the leaderboard name button."
+  },
+  "updateAvailable": "A new version of Featherwell is ready.",
+  "@updateAvailable": {
+    "description": "Soft update banner text."
+  },
+  "updateRequired": "Please update Featherwell to keep playing.",
+  "@updateRequired": {
+    "description": "Hard update screen text."
+  },
+  "updateButton": "Update",
+  "@updateButton": {
+    "description": "Update button."
+  },
+  "updateLater": "Later",
+  "@updateLater": {
+    "description": "Dismiss the soft update banner."
   }
 }

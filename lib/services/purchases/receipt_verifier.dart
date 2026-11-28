@@ -9,6 +9,9 @@ enum VerifyOutcome {
   /// queue the receipt, finish.
   transient,
 
+  /// A deferred payment the store hasn't settled: don't deliver or finish yet.
+  pending,
+
   /// The backend looked and said no: deliver nothing. On Android it stays
   /// unacknowledged so Play refunds it; on iOS it's finished so StoreKit
   /// stops replaying it.
@@ -46,12 +49,12 @@ final class ReceiptPayload {
     );
   }
 
+  /// The `purchases/verify` body (also the `purchase` sync op's data).
   Map<String, Object?> toJson() => {
         'platform': platform,
         'product_id': productId,
-        'transaction_id': transactionId,
-        'receipt_data': receiptData,
-        'purchase_token': purchaseToken,
+        if (platform == 'android') 'purchase_token': purchaseToken ?? receiptData,
+        if (platform != 'android') 'signed_transaction': receiptData,
       };
 }
 

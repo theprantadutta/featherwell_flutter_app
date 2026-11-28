@@ -22,6 +22,10 @@ import '../../felt/svg_icon.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../store/purchase_feedback.dart';
+import '../../../services/auth/auth_gateway.dart';
+import '../../../state/online.dart';
+import '../../../state/session.dart';
+import 'account_sheets.dart';
 import 'delete_data_sheet.dart';
 import '../../../state/reminders/reminders_controller.dart';
 
@@ -146,6 +150,7 @@ class SettingsScreen extends ConsumerWidget {
                   ]),
                   _Section(l10n.settingsAccount),
                   _Group(children: [
+                    ..._accountRows(context, ref, l10n, reduce),
                     _Row(
                       icon: 'restore',
                       label: l10n.settingsRestore,
@@ -192,6 +197,93 @@ class SettingsScreen extends ConsumerWidget {
       )),
     );
   }
+}
+
+/// Google and email sign-in, the leaderboard name and sign-out (Settings → Account).
+List<Widget> _accountRows(BuildContext context, WidgetRef ref, AppLocalizations l10n, bool reduce) {
+  final session = ref.watch(sessionProvider);
+  final user = session.user;
+  if (ref.read(authGatewayProvider) == null) return const [];
+  final status = switch (session.status) {
+    SessionStatus.offline => l10n.accountOffline,
+    SessionStatus.starting => l10n.accountConnecting,
+    SessionStatus.online => null,
+  };
+  if (session.signedIn) {
+    final name = user!.displayName?.isNotEmpty == true ? user.displayName! : (user.email ?? user.username);
+    return [
+      _Row(icon: 'person', label: l10n.accountSignedInAs(name), hint: user.email),
+      _Row(
+        icon: 'star',
+        label: l10n.accountUsername,
+        hint: user.username,
+        onTap: () => _editName(context, ref, l10n, reduce),
+      ),
+      _Row(
+        icon: 'back',
+        label: l10n.accountSignOut,
+        hint: l10n.accountSignOutSub,
+        onTap: session.busy ? null : () => _signOut(context, ref, l10n),
+      ),
+    ];
+  }
+  return [
+    _Row(
+      icon: 'person',
+      label: l10n.accountSignInGoogle,
+      hint: status ?? l10n.accountSignInGoogleSub,
+      onTap: session.busy ? null : () => _signInGoogle(context, ref, l10n),
+    ),
+    _Row(
+      icon: 'mail',
+      label: l10n.accountSignInEmail,
+      onTap: session.busy ? null : () => _signInEmail(context, ref, l10n, reduce),
+    ),
+    if (session.online)
+      _Row(
+        icon: 'star',
+        label: l10n.accountUsername,
+        hint: user!.username,
+        onTap: () => _editName(context, ref, l10n, reduce),
+      ),
+  ];
+}
+
+void _toastFor(BuildContext context, AppLocalizations l10n, SignInOutcome outcome) {
+  final message = switch (outcome) {
+    SignInOutcome.linked || SignInOutcome.switched => l10n.accountSignedIn,
+    SignInOutcome.canceled => l10n.accountSignInCanceled,
+    SignInOutcome.offline => l10n.accountSignInOffline,
+    SignInOutcome.wrongCredentials || SignInOutcome.failed => l10n.accountSignInFailed,
+  };
+  showFeltSnack(context, message);
+}
+
+Future<void> _signInGoogle(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+  final outcome = await ref.read(sessionProvider.notifier).signInWithGoogle();
+  if (context.mounted) _toastFor(context, l10n, outcome);
+}
+
+Future<void> _signInEmail(BuildContext context, WidgetRef ref, AppLocalizations l10n, bool reduce) async {
+  final outcome = await showFeltModal<SignInOutcome>(
+    context,
+    reduceMotion: reduce,
+    barrierDismissible: true,
+    builder: (_) => EmailSignInSheet(reduceMotion: reduce),
+  );
+  if (outcome != null && context.mounted) _toastFor(context, l10n, outcome);
+}
+
+Future<void> _editName(BuildContext context, WidgetRef ref, AppLocalizations l10n, bool reduce) async {
+  if (await editUsername(context, ref, reduceMotion: reduce) && context.mounted) {
+    showFeltSnack(context, l10n.usernameSaved);
+  }
+}
+
+Future<void> _signOut(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+  final online = ref.read(onlineProvider);
+  await ref.read(sessionProvider.notifier).signOut(beforeSignOut: online.unregisterPushToken);
+  if (context.mounted) showFeltSnack(context, l10n.accountSignedOut);
 }
 
 /// Confirm, erase everything (online account first), then start fresh at level 1.

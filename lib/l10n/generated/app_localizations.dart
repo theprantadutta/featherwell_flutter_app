@@ -2145,6 +2145,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlocks at level {level}'**
   String homeBiomeUnlocks(int level);
+
+  /// Settings row: link progress to a Google account.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get accountSignInGoogle;
+
+  /// Hint under Sign in with Google.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your progress safe and play on any device'**
+  String get accountSignInGoogleSub;
+
+  /// Smaller Settings row for review/test accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with email'**
+  String get accountSignInEmail;
+
+  /// Settings row title once signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String accountSignedInAs(String name);
+
+  /// Settings row: sign out of Google or email.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountSignOut;
+
+  /// Hint under Sign out.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress on this device stays'**
+  String get accountSignOutSub;
+
+  /// Settings row: the player name on leaderboards.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard name'**
+  String get accountUsername;
+
+  /// Settings hint when the API is unreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Online features are offline right now'**
+  String get accountOffline;
+
+  /// Settings hint while the background sign-in runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get accountConnecting;
+
+  /// Toast after signing in.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in. Your progress is saved to your account.'**
+  String get accountSignedIn;
+
+  /// Toast when the player closes the Google picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in canceled'**
+  String get accountSignInCanceled;
+
+  /// Toast for a failed sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign in. Please try again.'**
+  String get accountSignInFailed;
+
+  /// Toast when sign-in needs a connection.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Try again when you\'re connected.'**
+  String get accountSignInOffline;
+
+  /// Error in the email sign-in sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'That email and password don’t match.'**
+  String get accountWrongCredentials;
+
+  /// Toast after signing out.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out'**
+  String get accountSignedOut;
+
+  /// Email sign-in sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with email'**
+  String get emailSignInTitle;
+
+  /// Email sign-in sheet explanation.
+  ///
+  /// In en, this message translates to:
+  /// **'For accounts we created for you. New players can use Google.'**
+  String get emailSignInBody;
+
+  /// Email field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// Password field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// Email sign-in sheet confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get emailSignInButton;
+
+  /// Generic cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// Generic save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commonSave;
+
+  /// Username sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your leaderboard name'**
+  String get usernameTitle;
+
+  /// Username rules.
+  ///
+  /// In en, this message translates to:
+  /// **'3 to 20 letters, digits or _, starting with a letter'**
+  String get usernameHint;
+
+  /// Username error: taken.
+  ///
+  /// In en, this message translates to:
+  /// **'That name is taken. Try another.'**
+  String get usernameTaken;
+
+  /// Username error: invalid or filtered.
+  ///
+  /// In en, this message translates to:
+  /// **'That name won\'t work. Try another.'**
+  String get usernameInvalid;
+
+  /// Toast after saving a username.
+  ///
+  /// In en, this message translates to:
+  /// **'Name saved'**
+  String get usernameSaved;
+
+  /// Daily screen leaderboard card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s leaderboard'**
+  String get leaderboardTitle;
+
+  /// Players count on the leaderboard.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 player} other{{count} players}}'**
+  String leaderboardPlayers(int count);
+
+  /// Leaderboard empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first to finish today’s song.'**
+  String get leaderboardEmpty;
+
+  /// Leaderboard offline state.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to see how others did.'**
+  String get leaderboardOffline;
+
+  /// Marks the player row on the leaderboard.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get leaderboardYou;
+
+  /// Moves on a leaderboard row.
+  ///
+  /// In en, this message translates to:
+  /// **'{moves} moves'**
+  String leaderboardMoves(int moves);
+
+  /// Tooltip on the leaderboard name button.
+  ///
+  /// In en, this message translates to:
+  /// **'Change name'**
+  String get leaderboardEditName;
+
+  /// Soft update banner text.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version of Featherwell is ready.'**
+  String get updateAvailable;
+
+  /// Hard update screen text.
+  ///
+  /// In en, this message translates to:
+  /// **'Please update Featherwell to keep playing.'**
+  String get updateRequired;
+
+  /// Update button.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateButton;
+
+  /// Dismiss the soft update banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
 }
 
 class _AppLocalizationsDelegate

@@ -18,6 +18,9 @@ final class _FakeAccount implements AccountService {
     calls++;
     return result;
   }
+
+  @override
+  Future<bool> retryPendingDeletion() async => true;
 }
 
 ProviderContainer _container(AccountService account) {
@@ -46,7 +49,7 @@ void main() {
   });
 
   test('offline: the deletion is queued and local data still goes', () async {
-    final c = _container(_FakeAccount(AccountDeletionResult.failed));
+    final c = _container(_FakeAccount(AccountDeletionResult.queued));
     expect(await c.read(dataEraserProvider).eraseEverything(), AccountDeletionResult.queued);
     expect(c.read(appStoreProvider).snapshot.feathers, 0);
   });
