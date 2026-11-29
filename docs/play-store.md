@@ -53,8 +53,9 @@ Featherwell is free to play with optional ads and optional purchases (Remove Ads
 - Feature graphic 1024×500: `docs/store/google-play-feature-graphic-1024x500.png`
 - Screenshots: raw captures go to `screenshots/` (A24, 1080×2340) and `tablet_screenshots/` (Tab A9, 800×1340), named `NN-name.png`.
   - Build: `flutter build apk --release` (no debug ribbon, real backend), install on both, sign in as John Doe (premium, so no ad cards). `tool/shot.sh phone|tablet 01-home` captures. One UI ignores Android's demo mode, so the resize step crops the status and gesture bars instead.
-  - Play sizes: `python tool/store_screenshots.py` → `play_store_screenshots/` (1080×1920) and `tablet_play_store_screenshots/{7-inch-1080x1920,10-inch-1440x2560}/`. Raw A24 shots are 2.17:1, past Play's 2:1 limit, so upload the fitted ones (each margin takes its edge's background color). Play takes up to 8 per device type; pick the best 8.
-  - Shot list (12): 01 Home map, 02 a meadow level mid-flock, 03 a flock singing and flying off, 04 level complete with the full song, 05 Blossom Grove sleepy birds (night), 06 Autumn Woods eggs, 07 Daily Song music box, 08 Daily leaderboard, 09 Birdbook, 10 a bird fact card, 11 wardrobe with outfits on, 12 Settings with bold silhouettes and reduce motion.
+  - Marketing frames: `python tool/store_screenshots.py` turns each raw capture into a store image (brand row, Fredoka headline, Nunito subline, the capture on a stitched felt card with a perched bird, biome-tinted sky) → `play_store_screenshots/` (1080×1920) and `tablet_play_store_screenshots/{7-inch-1080x1920,10-inch-1440x2560}/`. Copy lives in `CAPTIONS`, keyed by the file name after the number (`NN-<key>.png`); a capture without a caption is skipped. Status and gesture bars are cropped first. Light theme only, mid-game levels only (owner).
+  - Scripted play for exact moments: `dart run tool/solve_level.dart <level|yyyy-MM-dd>` prints the branches and a shortest solution; on the Tab A9 branch i sits at y = 310 + 105·i (even left, odd right).
+  - Tablet set (12): 01 home-autumn, 02 board-eggs, 03 flock-song, 04 board-blossom, 05 eggs-intro, 06 daily-board, 07 level-complete, 08 daily-leaderboard, 09 map-blossom, 10 birdbook, 11 bird-fact, 12 wardrobe. Play takes 8: 01, 03, 02, 08, 07, 11, 12, 09.
 
 ## App content answers
 
