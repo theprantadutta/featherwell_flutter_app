@@ -20,6 +20,8 @@ import 'services/analytics/firebase_analytics_service.dart';
 import 'services/crash/crash_reporting.dart';
 import 'state/analytics.dart';
 import 'state/autopilot.dart';
+import 'state/daily.dart';
+import 'state/economy.dart';
 import 'state/level_catalog.dart';
 import 'state/progress.dart';
 import 'state/purchases.dart';
@@ -160,7 +162,15 @@ class _FeatherwellAppState extends ConsumerState<FeatherwellApp> {
     await ref.read(remindersProvider).reschedule();
     // The background session never blocks play; pushes tap through the same way as reminders.
     await ref.read(onlineProvider).start(onTap: _openFromNotification);
-    ref.listenManual(progressProvider, (_, _) => ref.read(syncEngineProvider).kick());
+    // Every change that queues an upload wakes sync (a kick only pushes, so a pull's reload can't loop).
+    void kick(_, _) => ref.read(syncEngineProvider).kick();
+    ref
+      ..listenManual(progressProvider, kick)
+      ..listenManual(dailyProvider, kick)
+      ..listenManual(walletProvider, kick)
+      ..listenManual(wardrobeProvider, kick)
+      ..listenManual(birdbookProvider, kick)
+      ..listenManual(settingsProvider, kick);
   }
 
   void _openFromNotification(NoteTap tap) {

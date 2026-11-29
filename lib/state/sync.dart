@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/account/account_service.dart';
 import '../services/api/api_client.dart';
+import 'leaderboard.dart';
 import 'refresh.dart';
 import 'remote_state.dart';
 import 'session.dart';
@@ -98,6 +99,8 @@ class SyncEngine {
         if (r.ok || r.permanent) {
           await store.removeOutbox([i.id]);
           r.ok ? pushed++ : dropped++;
+          // The player's new rank shows as soon as the server has the result.
+          if (r.ok) _ref.invalidate(leaderboardProvider(p['puzzle_id'] as String));
         } else {
           kept++;
           break;
