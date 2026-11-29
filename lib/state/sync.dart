@@ -164,6 +164,8 @@ class SyncEngine {
       a.ownedItems.length == b.ownedItems.length &&
       a.ownedPacks.length == b.ownedPacks.length &&
       a.entitlements.length == b.entitlements.length &&
+      a.cloudStreak?.current == b.cloudStreak?.current &&
+      a.cloudStreak?.lastPuzzleId == b.cloudStreak?.lastPuzzleId &&
       mapEquals(a.levels.map((k, v) => MapEntry(k, '${v.stars}/${v.bestMoves}/${v.levelSetVersion}')),
           b.levels.map((k, v) => MapEntry(k, '${v.stars}/${v.bestMoves}/${v.levelSetVersion}'))) &&
       mapEquals(

@@ -44,7 +44,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final _scroll = ScrollController();
-  bool _scrolled = false;
+  int? _scrolledFor;
   bool _musicStarted = false;
   Biome? _travelTo;
   Timer? _travelTimer;
@@ -166,11 +166,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           bottomPad: media.padding.bottom + 250,
         );
         final scene = _sceneFor(geometry, night, current);
-        if (!_scrolled) {
-          _scrolled = true;
+        final first = _scrolledFor == null;
+        // A cloud pull or account switch can move the current level by many; follow it.
+        if (first || (current - _scrolledFor!).abs() > 1) {
+          _scrolledFor = current;
           WidgetsBinding.instance.addPostFrameCallback((_) {
             _scrollTo(geometry.scrollOffsetFor(current, viewport));
-            _maybeTravel(biome, geometry, viewport);
+            if (first) _maybeTravel(biome, geometry, viewport);
           });
         }
         return Stack(

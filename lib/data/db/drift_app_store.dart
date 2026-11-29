@@ -14,6 +14,9 @@ import 'app_database.dart';
 
 const _metaCurrentLevel = 'current_level';
 const _metaFeathers = 'feathers';
+const _metaStreakCurrent = 'cloud_streak_current';
+const _metaStreakBest = 'cloud_streak_best';
+const _metaStreakLast = 'cloud_streak_last';
 
 /// SQLite persistence behind every notifier. The snapshot is loaded once;
 /// each save updates it immediately and writes in the background, never
@@ -104,7 +107,16 @@ final class DriftAppStore implements AppStore {
       entitlements: {
         for (final r in await db.select(db.entitlements).get()) r.productId,
       },
+      cloudStreak: _streakFrom(meta),
     );
+  }
+
+  // The last day is stored as yyyymmdd because meta values are integers.
+  static CloudStreak? _streakFrom(Map<String, int> meta) {
+    final last = meta[_metaStreakLast];
+    if (last == null) return null;
+    final id = '${last ~/ 10000}-${(last ~/ 100 % 100).toString().padLeft(2, '0')}-${(last % 100).toString().padLeft(2, '0')}';
+    return CloudStreak(current: meta[_metaStreakCurrent] ?? 0, best: meta[_metaStreakBest] ?? 0, lastPuzzleId: id);
   }
 
   // Snapshot helpers.
@@ -385,6 +397,13 @@ final class DriftAppStore implements AppStore {
             for (final e in _settingsTo(merged.settings).entries) {
               await db.into(db.settingsEntries).insertOnConflictUpdate(
                   SettingsEntriesCompanion.insert(key: e.key, value: e.value, updatedAt: at));
+            }
+          }
+          final streak = merged.cloudStreak;
+          final last = int.tryParse(streak?.lastPuzzleId.replaceAll('-', '') ?? '');
+          if (streak != null && last != null && streak != before.cloudStreak) {
+            for (final (key, value) in [(_metaStreakCurrent, streak.current), (_metaStreakBest, streak.best), (_metaStreakLast, last)]) {
+              await db.into(db.meta).insertOnConflictUpdate(MetaCompanion.insert(key: key, value: value));
             }
           }
           final delta = merged.feathers - before.feathers;

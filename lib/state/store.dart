@@ -38,6 +38,14 @@ final class DailyRecord {
 }
 
 /// Everything persisted, loaded once at startup.
+/// The account's Daily Song streak as the server last reported it (survives reinstalls).
+final class CloudStreak {
+  const CloudStreak({required this.current, required this.best, required this.lastPuzzleId});
+  final int current;
+  final int best;
+  final String lastPuzzleId;
+}
+
 final class AppSnapshot {
   const AppSnapshot({
     this.settings = const Settings(),
@@ -53,6 +61,7 @@ final class AppSnapshot {
     this.giftsClaimed = const {},
     this.entitlements = const {},
     this.settingsUpdatedAt,
+    this.cloudStreak,
   });
 
   final Settings settings;
@@ -76,6 +85,7 @@ final class AppSnapshot {
 
   /// Store purchases this device knows about (product IDs; the bundle adds all four).
   final Set<String> entitlements;
+  final CloudStreak? cloudStreak;
 
   AppSnapshot copyWith({
     Settings? settings,
@@ -87,6 +97,7 @@ final class AppSnapshot {
     Set<OutfitPack>? ownedPacks,
     Map<Species, Map<AccessorySlot, String>>? equipped,
     Map<String, DailyRecord>? dailies,
+    CloudStreak? cloudStreak,
     Map<String, int>? hintsUsedOn,
     Set<String>? giftsClaimed,
     Set<String>? entitlements,
@@ -106,6 +117,7 @@ final class AppSnapshot {
         giftsClaimed: giftsClaimed ?? this.giftsClaimed,
         entitlements: entitlements ?? this.entitlements,
         settingsUpdatedAt: settingsUpdatedAt ?? this.settingsUpdatedAt,
+        cloudStreak: cloudStreak ?? this.cloudStreak,
       );
 }
 

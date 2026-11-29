@@ -11,13 +11,16 @@ import 'rules/feathers.dart';
 import 'store.dart';
 
 final class DailyState {
-  const DailyState({this.records = const {}, this.saved = const {}});
+  const DailyState({this.records = const {}, this.saved = const {}, this.cloud});
 
   /// Collected Daily Songs by puzzle id ('yyyy-MM-dd').
   final Map<String, DailyRecord> records;
 
   /// Missed days kept in the streak by a rewarded "streak saver".
   final Set<String> saved;
+
+  /// The server's streak, so a reinstall or a new device carries it on.
+  final CloudStreak? cloud;
 
   bool playedOn(DateTime localDate) =>
       records.containsKey(dailyPuzzleId(localDate));
@@ -33,8 +36,14 @@ final class DailyState {
     return streakOn(yesterday);
   }
 
-  /// The longest run of consecutive days ever played (or saved).
+  /// The longest run of consecutive days ever played (or saved), or the server's best.
   int bestStreak() {
+    final local = _localBest();
+    final cloudBest = cloud?.best ?? 0;
+    return local > cloudBest ? local : cloudBest;
+  }
+
+  int _localBest() {
     final days = {
       for (final id in {...records.keys, ...saved}) ?DateTime.tryParse(id),
     };
@@ -54,15 +63,19 @@ final class DailyState {
 
   /// Consecutive days played, ending today or yesterday (a streak survives
   /// until a full day is missed).
+  /// Joins the server's streak where the local run reaches its last day.
   int streakOn(DateTime today) {
     var day = DateTime(today.year, today.month, today.day);
-    if (!_counts(day)) day = DateTime(day.year, day.month, day.day - 1);
+    if (!_counts(day) && dailyPuzzleId(day) != cloud?.lastPuzzleId) {
+      day = DateTime(day.year, day.month, day.day - 1);
+    }
     var n = 0;
-    while (_counts(day)) {
+    while (true) {
+      if (dailyPuzzleId(day) == cloud?.lastPuzzleId) return n + cloud!.current;
+      if (!_counts(day)) return n;
       n++;
       day = DateTime(day.year, day.month, day.day - 1);
     }
-    return n;
   }
 }
 
@@ -70,7 +83,7 @@ class DailyNotifier extends Notifier<DailyState> {
   @override
   DailyState build() {
     final snapshot = ref.read(appStoreProvider).snapshot;
-    return DailyState(records: snapshot.dailies, saved: {
+    return DailyState(records: snapshot.dailies, cloud: snapshot.cloudStreak, saved: {
       for (final g in snapshot.giftsClaimed)
         if (g.startsWith(_saverKey)) g.substring(_saverKey.length),
     });
@@ -82,14 +95,14 @@ class DailyNotifier extends Notifier<DailyState> {
   void saveStreak(DateTime today) {
     final id = dailyPuzzleId(DateTime(today.year, today.month, today.day - 1));
     ref.read(giftsProvider.notifier).claim('$_saverKey$id', 0);
-    state = DailyState(records: state.records, saved: {...state.saved, id});
+    state = DailyState(records: state.records, saved: {...state.saved, id}, cloud: state.cloud);
   }
 
   /// Stores a finished Daily Song and pays feathers (40, plus 100 on every
   /// 7th consecutive day). Replays of the same day pay nothing.
   int complete(DailyRecord record, DateTime today) {
     if (state.records.containsKey(record.puzzleId)) return 0;
-    state = DailyState(records: {...state.records, record.puzzleId: record}, saved: state.saved);
+    state = DailyState(records: {...state.records, record.puzzleId: record}, saved: state.saved, cloud: state.cloud);
     if (!kAutopilot) ref.read(appStoreProvider).saveDaily(record);
     var paid = FeatherRules.daily;
     final streak = state.streakOn(today);

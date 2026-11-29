@@ -28,6 +28,7 @@ final class RemoteState {
     this.equips = const {},
     this.birdbook = const {},
     this.entitlements = const {},
+    this.streak,
   });
 
   final Map<int, LevelRecord> levels;
@@ -38,6 +39,7 @@ final class RemoteState {
   final Map<Species, Map<AccessorySlot, String>> equips;
   final Set<Species> birdbook;
   final Set<String> entitlements;
+  final CloudStreak? streak;
 
   static RemoteState fromJson(Map<String, dynamic> j) {
     final levels = <int, LevelRecord>{};
@@ -72,7 +74,12 @@ final class RemoteState {
       final item = m['item_id'] as String?;
       if (s != null && slot != null && item != null) (equips[s] ??= {})[slot] = item;
     }
+    final s = j['streak'] as Map<String, dynamic>?;
+    final last = s?['last_puzzle_id'] as String?;
     return RemoteState(
+      streak: s == null || last == null
+          ? null
+          : CloudStreak(current: (s['current'] as num).toInt(), best: (s['best'] as num).toInt(), lastPuzzleId: last),
       levels: levels,
       settings: settings,
       settingsUpdatedAt: DateTime.tryParse(prefs?['client_updated_at'] as String? ?? ''),
@@ -127,6 +134,7 @@ AppSnapshot mergeRemote(AppSnapshot local, RemoteState remote, {required bool ad
     equipped: equipped,
     discovered: {...local.discovered, ...remote.birdbook},
     entitlements: {...local.entitlements, ...remote.entitlements},
+    cloudStreak: remote.streak ?? local.cloudStreak,
     ownedPacks: {
       ...local.ownedPacks,
       for (final e in remote.entitlements) ?packForEntitlement(e),
