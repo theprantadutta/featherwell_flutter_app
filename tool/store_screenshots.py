@@ -12,20 +12,25 @@ JOBS = [
 ]
 
 
+def edge_color(strip: Image.Image) -> tuple[int, int, int]:
+    # Median of an edge strip: the background wins over anything touching the edge.
+    pixels = sorted((strip.getpixel((i, j)) for i in range(strip.width) for j in range(strip.height)), key=sum)
+    return pixels[len(pixels) // 2]
+
+
 def fit(src: Image.Image, size: tuple[int, int]) -> Image.Image:
-    # Scale the capture to fit, then stretch its outermost pixels into the margins.
+    # Scale the capture to fit, then fill each margin with its edge's background color.
     w, h = size
     scale = min(w / src.width, h / src.height)
     shot = src.resize((round(src.width * scale), round(src.height * scale)), Image.LANCZOS)
     x, y = (w - shot.width) // 2, (h - shot.height) // 2
-    canvas = Image.new("RGB", size)
-    canvas.paste(shot, (x, y))
+    canvas = Image.new("RGB", size, edge_color(shot.crop((0, 0, shot.width, 6))))
     if y:
-        canvas.paste(shot.crop((0, 0, shot.width, 1)).resize((shot.width, y)), (x, 0))
-        canvas.paste(shot.crop((0, shot.height - 1, shot.width, shot.height)).resize((shot.width, h - y - shot.height)), (x, y + shot.height))
+        canvas.paste(edge_color(shot.crop((0, shot.height - 6, shot.width, shot.height))), (0, y + shot.height, w, h))
     if x:
-        canvas.paste(shot.crop((0, 0, 1, shot.height)).resize((x, shot.height)), (0, y))
-        canvas.paste(shot.crop((shot.width - 1, 0, shot.width, shot.height)).resize((w - x - shot.width, shot.height)), (x + shot.width, y))
+        canvas.paste(edge_color(shot.crop((0, 0, 6, shot.height))), (0, 0, x, h))
+        canvas.paste(edge_color(shot.crop((shot.width - 6, 0, shot.width, shot.height))), (x + shot.width, 0, w, h))
+    canvas.paste(shot, (x, y))
     return canvas
 
 
