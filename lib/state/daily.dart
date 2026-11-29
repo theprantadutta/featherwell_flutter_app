@@ -25,7 +25,18 @@ final class DailyState {
   bool playedOn(DateTime localDate) =>
       records.containsKey(dailyPuzzleId(localDate));
 
-  bool _counts(DateTime day) => playedOn(day) || saved.contains(dailyPuzzleId(day));
+  /// Played here, kept by a streak saver, or inside the server's streak (other installs).
+  bool countsOn(DateTime day) => playedOn(day) || saved.contains(dailyPuzzleId(day)) || _inCloud(day);
+
+  bool _counts(DateTime day) => countsOn(day);
+
+  bool _inCloud(DateTime day) {
+    final last = DateTime.tryParse(cloud?.lastPuzzleId ?? '');
+    if (last == null) return false;
+    final d = DateTime(day.year, day.month, day.day);
+    final first = DateTime(last.year, last.month, last.day - cloud!.current + 1);
+    return !d.isBefore(first) && !d.isAfter(last);
+  }
 
   /// The streak a saver would keep: today unplayed, yesterday missed, and a
   /// streak ending the day before. 0 when there's nothing to save.
@@ -44,8 +55,11 @@ final class DailyState {
   }
 
   int _localBest() {
+    final last = DateTime.tryParse(cloud?.lastPuzzleId ?? '');
     final days = {
       for (final id in {...records.keys, ...saved}) ?DateTime.tryParse(id),
+      if (last != null)
+        for (var i = 0; i < cloud!.current; i++) DateTime(last.year, last.month, last.day - i),
     };
     var best = 0;
     for (final d in days) {
@@ -63,19 +77,15 @@ final class DailyState {
 
   /// Consecutive days played, ending today or yesterday (a streak survives
   /// until a full day is missed).
-  /// Joins the server's streak where the local run reaches its last day.
   int streakOn(DateTime today) {
     var day = DateTime(today.year, today.month, today.day);
-    if (!_counts(day) && dailyPuzzleId(day) != cloud?.lastPuzzleId) {
-      day = DateTime(day.year, day.month, day.day - 1);
-    }
+    if (!_counts(day)) day = DateTime(day.year, day.month, day.day - 1);
     var n = 0;
-    while (true) {
-      if (dailyPuzzleId(day) == cloud?.lastPuzzleId) return n + cloud!.current;
-      if (!_counts(day)) return n;
+    while (_counts(day)) {
       n++;
       day = DateTime(day.year, day.month, day.day - 1);
     }
+    return n;
   }
 }
 

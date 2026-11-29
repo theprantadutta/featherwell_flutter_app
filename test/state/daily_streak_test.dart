@@ -17,6 +17,15 @@ void main() {
     expect(s.bestStreak(), 18);
   });
 
+  test('days inside the server streak count, so no saver is offered', () {
+    const s = DailyState(cloud: cloud);
+    expect(s.countsOn(DateTime(2026, 11, 28)), isTrue);
+    expect(s.countsOn(DateTime(2026, 11, 17)), isTrue);
+    expect(s.countsOn(DateTime(2026, 11, 16)), isFalse);
+    expect(s.saveableStreak(today), 0);
+    expect(s.saveableStreak(DateTime(2026, 11, 30)), 12);
+  });
+
   test('playing today continues the server streak', () {
     final s = DailyState(records: {'2026-11-29': _played('2026-11-29')}, cloud: cloud);
     expect(s.streakOn(today), 13);

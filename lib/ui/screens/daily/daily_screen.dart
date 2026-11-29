@@ -359,7 +359,7 @@ class _StreakCard extends StatelessWidget {
                 _DayBubble(
                   day: DateTime(monday.year, monday.month, monday.day + i),
                   today: today,
-                  played: daily.playedOn(
+                  played: daily.countsOn(
                       DateTime(monday.year, monday.month, monday.day + i)),
                 ),
             ],
