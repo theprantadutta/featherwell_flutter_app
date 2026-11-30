@@ -1,7 +1,7 @@
 """Builds every app icon source: the felt bluebird, centered, on deep navy with a soft blue glow (owner's pick).
 
 The bird is assembled from the app's own SVG parts (assets/birds/bluebird) and centered by its outline.
-Writes: assets/icon/{app_icon,adaptive_background,adaptive_foreground,web_icon}.png and
+Writes: assets/icon/{app_icon,adaptive_background,adaptive_foreground,adaptive_monochrome,web_icon}.png and
 docs/store/{google-play-icon-512,app-store-icon-1024}.png.
 Then: dart run flutter_launcher_icons -f flutter_launcher_icons.yaml (and revert its pbxproj/Info.plist edits).
 Run: python tool/make_icons.py [--preview out.png]   (needs Pillow and resvg_py)
@@ -79,6 +79,14 @@ def main():
     background(False).convert("RGB").save(ICON / "adaptive_background.png", optimize=True)
     # Adaptive foreground: the bird inside the 66/108 safe zone, transparent around it.
     centered(Image.new("RGBA", (N, N), (0, 0, 0, 0)), bird(650)).save(ICON / "adaptive_foreground.png", optimize=True)
+    # Android 13+ themed icon: the same bird as a single-color silhouette (the system tints it).
+    fg = Image.open(ICON / "adaptive_foreground.png").convert("RGBA")
+    # Dark outlines and eyes become gaps, so the wing, eye and tail still read in one color.
+    lum = fg.convert("L").point(lambda v: max(0, min(255, (v - 70) * 4)))
+    alpha = Image.composite(lum, Image.new("L", fg.size, 0), fg.getchannel("A"))
+    mono = Image.new("RGBA", fg.size, (255, 255, 255, 0))
+    mono.putalpha(alpha)
+    mono.save(ICON / "adaptive_monochrome.png", optimize=True)
     print("icons written")
 
 
