@@ -38,7 +38,15 @@ class LeaderboardCard extends ConsumerWidget {
             children: [
               SvgIcon('star', size: 22, color: c.star),
               const SizedBox(width: 8),
-              Expanded(child: Text(l10n.leaderboardTitle, style: text.title.copyWith(color: c.ink))),
+              // One line on narrow phones: the title shrinks instead of wrapping.
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(l10n.leaderboardTitle, maxLines: 1, style: text.title.copyWith(color: c.ink)),
+                ),
+              ),
+              const SizedBox(width: 8),
               if (board != null && board.players > 0)
                 Text(l10n.leaderboardPlayers(board.players), style: text.caption.copyWith(color: c.inkMuted)),
               if (online)
@@ -142,14 +150,26 @@ class _EntryRow extends StatelessWidget {
             child: Text('${entry.rank}',
                 style: text.headline.copyWith(fontSize: 16, color: medal ?? c.inkMuted)),
           ),
+          // The name shortens first; the "You" tag always stays visible.
           Expanded(
-            child: Text(
-              entry.isMe ? '${entry.username} · ${l10n.leaderboardYou}' : entry.username,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.label.copyWith(color: c.ink, fontSize: 15),
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    entry.username,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.label.copyWith(color: c.ink, fontSize: 15),
+                  ),
+                ),
+                if (entry.isMe) ...[
+                  const SizedBox(width: 6),
+                  Text('· ${l10n.leaderboardYou}', style: text.label.copyWith(color: c.inkMuted, fontSize: 15)),
+                ],
+              ],
             ),
           ),
+          const SizedBox(width: 8),
           Text(l10n.leaderboardMoves(entry.moves), style: text.label.copyWith(color: c.ink)),
           const SizedBox(width: 10),
           SizedBox(
