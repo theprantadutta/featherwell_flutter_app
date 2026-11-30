@@ -2,7 +2,7 @@
 flutter_launcher_icons:
   android: true                     # replaces the default ic_launcher
   ios: true
-  image_path: "assets/icon/app_icon.png"          # 1024, opaque, sunny gold background (tool/make_icons.py)
+  image_path: "assets/icon/app_icon.png"          # 1024, opaque, felt bluebird on navy (tool/make_icons.py)
   min_sdk_android: 21
 
   # Android 8+ adaptive icon. The foreground is already padded to the 66 dp safe zone,
@@ -14,12 +14,12 @@ flutter_launcher_icons:
 
   # iOS
   remove_alpha_ios: true
-  background_color_ios: "#FFC24B"
+  background_color_ios: "#1C2C5A"
   image_path_ios_dark_transparent: "assets/icon/ios_dark.png"       # iOS 18 dark appearance
   image_path_ios_tinted_grayscale: "assets/icon/ios_tinted.png"     # iOS 18 tinted appearance
 
   web:
     generate: true
     image_path: "assets/icon/web_icon.png"
-    background_color: "#FFC24B"
+    background_color: "#1C2C5A"
     theme_color: "#2E8FE6"
