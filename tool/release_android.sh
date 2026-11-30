@@ -29,7 +29,8 @@ done
 
 ANDROID_APP_ID="1:728832664130:android:47563db07e95d7316143db"
 SYMBOLS="build/symbols"
-rm -rf "$SYMBOLS"
+# Keep old symbols: an unchanged Dart build reuses its snapshot and writes none, and these still match it.
+mkdir -p "$SYMBOLS"
 
 if [[ "$TARGET" == appbundle ]]; then
   flutter build appbundle --release --obfuscate --split-debug-info="$SYMBOLS"
