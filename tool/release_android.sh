@@ -41,7 +41,11 @@ else
 fi
 
 # Readable Dart stack traces in Crashlytics need these symbols for this exact build.
-firebase crashlytics:symbols:upload --app="$ANDROID_APP_ID" "$SYMBOLS"
+if [[ -n "$(ls -A "$SYMBOLS" 2>/dev/null)" ]]; then
+  firebase crashlytics:symbols:upload --app="$ANDROID_APP_ID" "$SYMBOLS"
+else
+  echo "no new Dart symbols (unchanged Dart code reuses the last build's snapshot; its symbols are already uploaded)"
+fi
 
 # Prove it's signed with the upload key, not the debug key.
 SIGNER=$(keytool -printcert -jarfile "$ARTIFACT" 2>/dev/null | grep -m1 "Owner:" || true)
