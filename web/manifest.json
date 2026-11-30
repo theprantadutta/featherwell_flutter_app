@@ -3,7 +3,7 @@
     "short_name": "featherwell_flutter_app",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#EAF4FF",
+    "background_color": "#FFC24B",
     "theme_color": "#2E8FE6",
     "description": "A new Flutter project.",
     "orientation": "portrait-primary",
