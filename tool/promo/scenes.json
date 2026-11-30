@@ -1,0 +1,82 @@
+{
+  "music": "assets/audio/autumn",
+  "segments": [
+    {
+      "src": "home113",
+      "a": 0.0,
+      "b": 3.4,
+      "title": "Your forest map",
+      "sub": "150 levels across three biomes"
+    },
+    {
+      "src": "home113",
+      "a": 5.0,
+      "b": 11.0,
+      "title": "Sort the birds",
+      "sub": "Free the eggs and they hatch new birds"
+    },
+    {
+      "src": "grove35",
+      "a": 13.6,
+      "b": 20.0,
+      "title": "Every flock sings",
+      "sub": "Four of a kind join the song"
+    },
+    {
+      "src": "grove35",
+      "a": 32.0,
+      "b": 38.5,
+      "title": "Gentle new twists",
+      "sub": "Sleepy birds wake when their neighbors sing"
+    },
+    {
+      "src": "grove35",
+      "a": 39.5,
+      "b": 45.0,
+      "title": "Build the whole song",
+      "sub": "Flute, harp, glockenspiel, marimba, strings, clarinet"
+    },
+    {
+      "src": "home113",
+      "a": 41.5,
+      "b": 47.0,
+      "title": "Flock after flock",
+      "sub": "Each species adds its own instrument"
+    },
+    {
+      "src": "home113",
+      "a": 55.5,
+      "b": 66.5,
+      "title": "Autumn Woods",
+      "sub": "Calm puzzles by day and by night"
+    },
+    {
+      "src": "home113",
+      "a": 70.5,
+      "b": 75.0,
+      "title": "No timers. No stress.",
+      "sub": "Free undo, no fail screens, plays offline"
+    },
+    {
+      "src": "screens",
+      "a": 3.0,
+      "b": 9.5,
+      "title": "A new song every day",
+      "sub": "Keep your streak, climb the leaderboard"
+    },
+    {
+      "src": "screens",
+      "a": 20.0,
+      "b": 29.0,
+      "title": "Fill your Birdbook",
+      "sub": "Meet every bird, learn real bird facts"
+    },
+    {
+      "src": "screens",
+      "a": 33.5,
+      "b": 49.0,
+      "title": "Dress up your flock",
+      "sub": "Beanies, scarves, flower crowns and more"
+    }
+  ]
+}

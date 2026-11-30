@@ -87,3 +87,7 @@ ad_ids.txt
 
 # Crashlytics symbol tool cache
 .crashlytics/
+
+# Promo recordings (large, re-recordable)
+tool/promo/raw/
+tool/promo/work/
