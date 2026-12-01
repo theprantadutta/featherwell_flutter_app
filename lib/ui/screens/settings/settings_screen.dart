@@ -234,11 +234,18 @@ List<Widget> _accountRows(BuildContext context, WidgetRef ref, AppLocalizations 
       ),
     ];
   }
+  // The account switch and first sync take a few seconds after the Google sheet closes.
+  final spinner = SizedBox(
+    width: 20,
+    height: 20,
+    child: CircularProgressIndicator(strokeWidth: 2.4, color: FeltColors.of(context).inkMuted),
+  );
   return [
     _Row(
       icon: 'person',
       label: l10n.accountSignInGoogle,
-      hint: status ?? l10n.accountSignInGoogleSub,
+      hint: session.busy ? l10n.accountSigningIn : status ?? l10n.accountSignInGoogleSub,
+      trailing: session.busy ? spinner : null,
       onTap: session.busy ? null : () => _signInGoogle(context, ref, l10n),
     ),
     _Row(

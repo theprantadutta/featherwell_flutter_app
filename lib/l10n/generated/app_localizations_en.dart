@@ -1279,6 +1279,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountOffline => 'Online features are offline right now';
 
   @override
+  String get accountSigningIn => 'Signing you in…';
+
+  @override
   String get accountConnecting => 'Connecting…';
 
   @override

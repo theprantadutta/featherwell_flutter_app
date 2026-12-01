@@ -2194,6 +2194,12 @@ abstract class AppLocalizations {
   /// **'Online features are offline right now'**
   String get accountOffline;
 
+  /// Settings hint on the account row while a Google or email sign-in finishes (the account switch and progress sync can take a few seconds).
+  ///
+  /// In en, this message translates to:
+  /// **'Signing you in…'**
+  String get accountSigningIn;
+
   /// Settings hint while the background sign-in runs.
   ///
   /// In en, this message translates to:
