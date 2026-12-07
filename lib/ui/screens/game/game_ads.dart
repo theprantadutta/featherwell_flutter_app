@@ -34,6 +34,8 @@ mixin GameAds<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   void adsOnLevelLoaded() {
     restartsHere = 0;
     _interrupted = false;
+    // Load the end-of-level offers while the player solves, so "Double them" is ready on the card.
+    ref.read(adActionsProvider).preload();
   }
 
   /// "Out of free hints": null if declined on the sheet, else the video outcome.

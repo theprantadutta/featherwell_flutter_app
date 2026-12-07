@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -16,6 +19,7 @@ class JoinsTheSongBanner extends StatefulWidget {
     required this.chipColor,
     required this.chipIcon,
     this.reduceMotion = false,
+    this.hurry = false,
     this.onFinished,
   });
 
@@ -26,10 +30,14 @@ class JoinsTheSongBanner extends StatefulWidget {
   /// Instrument icon name from assets/icons.
   final String chipIcon;
   final bool reduceMotion;
+
+  /// Another banner is waiting: hold only [hurryHoldMs], then hand over.
+  final bool hurry;
   final VoidCallback? onFinished;
 
   static const inMs = 520.0;
   static const holdMs = 1600.0;
+  static const hurryHoldMs = 550.0;
   static const outMs = 280.0;
   static const totalMs = inMs + holdMs + outMs;
   static const reducedFadeMs = 200.0;
@@ -80,8 +88,40 @@ class _JoinsTheSongBannerState extends State<JoinsTheSongBanner>
     Key1(280, 0),
   ]);
 
+  Timer? _hurryTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.hurry) _hurryUp();
+  }
+
+  @override
+  void didUpdateWidget(JoinsTheSongBanner old) {
+    super.didUpdateWidget(old);
+    if (widget.hurry && !old.hurry) _hurryUp();
+  }
+
+  // Skip the rest of the hold once the banner has been readable for [hurryHoldMs].
+  void _hurryUp() {
+    final inMs = widget.reduceMotion ? JoinsTheSongBanner.reducedFadeMs : JoinsTheSongBanner.inMs;
+    final outStart = inMs + JoinsTheSongBanner.holdMs;
+    final readyAt = inMs + JoinsTheSongBanner.hurryHoldMs;
+    final now = _c.value * _total;
+    if (now >= outStart) return;
+    _hurryTimer?.cancel();
+    _hurryTimer = Timer(Duration(milliseconds: math.max(0, readyAt - now).round()), () {
+      if (mounted && _c.value * _total < outStart) {
+        // Setting value cancels the first forward(), so its completion is re-attached here.
+        _c.value = outStart / _total;
+        _c.forward().whenComplete(() => widget.onFinished?.call());
+      }
+    });
+  }
+
   @override
   void dispose() {
+    _hurryTimer?.cancel();
     _c.dispose();
     super.dispose();
   }

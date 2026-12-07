@@ -61,11 +61,23 @@ final class SceneArt {
       canvas.restore();
     }
 
+    // The canopy keeps its size; only the plain shaft below it shortens with the tree.
+    const canopyEnd = 96.0;
+    const trunkTop = 10.0;
+    final art = _trunk.size;
+    final squash = (layout.trunkBottom - trunkTop - canopyEnd) / (art.height - canopyEnd);
+    final top = layout.toScreen(const Offset(TreeMetrics.trunkX - 70, trunkTop));
     canvas.save();
-    final top = layout.toScreen(Offset(TreeMetrics.trunkX - 70,
-        layout.trunkBottom - _trunk.size.height));
     canvas.translate(top.dx, top.dy);
     canvas.scale(layout.scale);
+    canvas.clipRect(Rect.fromLTWH(0, 0, art.width, canopyEnd + 1));
+    canvas.drawPicture(_trunk.picture);
+    canvas.restore();
+    canvas.save();
+    canvas.translate(top.dx, top.dy + canopyEnd * layout.scale);
+    canvas.scale(layout.scale, layout.scale * squash);
+    canvas.translate(0, -canopyEnd);
+    canvas.clipRect(Rect.fromLTWH(0, canopyEnd, art.width, art.height - canopyEnd));
     canvas.drawPicture(_trunk.picture);
     canvas.restore();
     return recorder

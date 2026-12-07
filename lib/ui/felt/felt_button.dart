@@ -23,6 +23,7 @@ class FeltButton extends StatelessWidget {
     this.expand = false,
     this.reduceMotion = false,
     this.busy = false,
+    this.iconBusy = false,
   });
 
   final String label;
@@ -38,6 +39,9 @@ class FeltButton extends StatelessWidget {
 
   /// Waiting on something (a store sheet): a spinner replaces the label, taps are ignored.
   final bool busy;
+
+  /// A small spinner stands in for [icon] (e.g. an ad still loading); the button keeps its exact size.
+  final bool iconBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +110,16 @@ class FeltButton extends StatelessWidget {
                       )
                     else ...[
                     if (icon != null) ...[
-                      SvgIcon(icon!, size: 22, color: ink),
+                      if (iconBusy)
+                        SizedBox.square(
+                          dimension: 22,
+                          child: Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: CircularProgressIndicator(strokeWidth: 2.4, color: ink),
+                          ),
+                        )
+                      else
+                        SvgIcon(icon!, size: 22, color: ink),
                       const SizedBox(width: 8),
                     ],
                     Flexible(

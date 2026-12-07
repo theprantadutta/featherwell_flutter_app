@@ -751,7 +751,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
             levelSetVersion: _catalog!.levelSetVersion,
           );
     }
-    ref.read(adActionsProvider).warmUp();
+    ref.read(adActionsProvider)
+      ..warmUp()
+      ..preload();
     unawaited(ref.read(remindersProvider).reschedule());
     final spec = ref.read(motionSpecProvider).value!;
     final l10n = AppLocalizations.of(context);
@@ -769,9 +771,11 @@ class _GameScreenState extends ConsumerState<GameScreen>
         reduceMotion: _reduceMotion,
         feathers: feathers,
         giftFeathers: gift,
-        onDoubleFeathers: kAutopilot || basePay <= 0
+        // No ads at all (no consent, unsupported): no offer, decided before the card lays out.
+        onDoubleFeathers: kAutopilot || basePay <= 0 || !ref.read(adActionsProvider).enabled
             ? null
             : () => _doubleFeathers(basePay),
+        doubleReady: ref.read(adActionsProvider).rewardedReady,
         title: widget.daily ? l10n.dailySongComplete : null,
         onStarThree: () => ref.read(hapticsProvider).levelComplete(),
         autoNextAfter: kAutopilot && kAutopilotChain
@@ -903,7 +907,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
   }
 
   void _ensureImages(SceneArt art, Size size, BoardLayout layout, double dpr) {
-    final key = (art, size, dpr, layout.scale);
+    // The trunk is baked into the backdrop, so a tree of another height or position needs a new one.
+    final key = (art, size, dpr, layout.scale, layout.origin, layout.designHeight);
     if (key == _imagesKey || _buildingImages) return;
     _buildingImages = true;
     final ppu = layout.scale * dpr;
@@ -1101,7 +1106,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
                 ],
               ),
             ),
-            for (final (species, serial) in _banners)
+            // One banner at a time; the rest wait, and a waiting one makes the current banner hurry.
+            for (final (species, serial) in _banners.take(1))
               Positioned(
                 key: ValueKey(serial),
                 top: top + 12,
@@ -1115,6 +1121,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
                       chipColor: speciesPalettes[species.name]!.main,
                       chipIcon: instrumentIcons[species]!,
                       reduceMotion: reduceMotion,
+                      hurry: _banners.length > 1,
                       onFinished: () => setState(() =>
                           _banners.removeWhere((b) => b.$2 == serial)),
                     ),

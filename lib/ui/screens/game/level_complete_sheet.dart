@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../engine/model/species.dart';
@@ -35,6 +36,7 @@ class LevelCompleteSheet extends StatefulWidget {
     this.feathers = 0,
     this.giftFeathers = 0,
     this.onDoubleFeathers,
+    this.doubleReady,
     this.title,
     this.onHome,
   });
@@ -47,6 +49,9 @@ class LevelCompleteSheet extends StatefulWidget {
 
   /// Plays a rewarded video; true when it paid the feathers again.
   final Future<bool> Function()? onDoubleFeathers;
+
+  /// Whether the rewarded ad behind [onDoubleFeathers] is loaded; null means always ready.
+  final ValueListenable<bool>? doubleReady;
 
   /// Overrides "Level N complete!" (e.g. for the Daily Song).
   final String? title;
@@ -201,20 +206,9 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _featherPill(t, widget.feathers * (_doubled ? 2 : 1)),
-                        if (widget.onDoubleFeathers != null && t >= 2200) ...[
+                        if (widget.onDoubleFeathers != null) ...[
                           const SizedBox(width: 10),
-                          if (_doubled)
-                            Text(l10n.feathersDoubled,
-                                style: text.label.copyWith(color: colors.feather))
-                          else
-                            FeltButton(
-                              label: l10n.doubleFeathers,
-                              icon: 'video',
-                              size: FeltButtonSize.small,
-                              variant: FeltButtonVariant.secondary,
-                              reduceMotion: widget.reduceMotion,
-                              onPressed: nextEnabled && !_doubling ? _double : null,
-                            ),
+                          _doubleSlot(t, l10n, text, colors, nextEnabled),
                         ],
                       ],
                     ),
@@ -298,6 +292,51 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
   }
 
   /// Spec counter-tick from 1250 ms (max 900 ms), then the pill pops.
+  static final ValueListenable<bool> _alwaysReady = ValueNotifier(true);
+
+  // The slot is laid out from the first frame and only fades in, so the row never reflows.
+  Widget _doubleSlot(double t, AppLocalizations l10n, FeltTextStyles text, FeltColors colors, bool nextEnabled) {
+    final shown = ((t - 2200) / 200).clamp(0.0, 1.0);
+    return IgnorePointer(
+      ignoring: shown < 1,
+      child: Opacity(
+        opacity: shown,
+        child: ValueListenableBuilder<bool>(
+          valueListenable: widget.doubleReady ?? _alwaysReady,
+          builder: (context, ready, _) => Stack(
+            alignment: Alignment.center,
+            children: [
+              Visibility(
+                visible: !_doubled,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: FeltButton(
+                  label: l10n.doubleFeathers,
+                  icon: 'video',
+                  iconBusy: !ready || _doubling,
+                  size: FeltButtonSize.small,
+                  variant: FeltButtonVariant.secondary,
+                  reduceMotion: widget.reduceMotion,
+                  onPressed: ready && nextEnabled && !_doubling ? _double : null,
+                ),
+              ),
+              if (_doubled)
+                Positioned.fill(
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(l10n.feathersDoubled, style: text.label.copyWith(color: colors.feather)),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _featherPill(double t, int total) {
     final c = FeltColors.of(context);
     final text = FeltTextStyles.of(context);
@@ -319,7 +358,19 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
           children: [
             SvgIcon('feather', size: 26, color: c.feather),
             const SizedBox(width: 10),
-            Text('+ $shown', style: text.number.copyWith(color: c.ink)),
+            // Sized for the largest number it can show (doubled included), so counting up never reflows the row.
+            Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                Opacity(
+                  opacity: 0,
+                  // Widest digit per place, so the sizer never reads as a second real number.
+                  child: Text('+ ${'${widget.feathers * (widget.onDoubleFeathers != null ? 2 : 1)}'.replaceAll(RegExp(r'\d'), '8')}',
+                      style: text.number),
+                ),
+                Text('+ $shown', style: text.number.copyWith(color: c.ink)),
+              ],
+            ),
           ],
         ),
       ),

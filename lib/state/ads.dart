@@ -71,6 +71,15 @@ final class AdActions {
   /// Starts consent and preloads; safe to call often (between levels, on Home).
   void warmUp() => unawaited(_ads.init());
 
+  /// Refills ads without consent prompts; called when a level opens so the offers at its end are ready.
+  void preload() => _ads.preload();
+
+  /// Whether a rewarded ad is loaded, for offers that should look ready before they're tapped.
+  ValueListenable<bool> get rewardedReady => _ads.rewardedReady;
+
+  /// Ads can be shown at all (consent given, SDK started).
+  bool get enabled => _ads.enabled.value;
+
   void logOffer(String placement, String outcome) => unawaited(_ref
       .read(analyticsProvider)
       .log('rewarded_offer', {'placement': placement, 'outcome': outcome}));

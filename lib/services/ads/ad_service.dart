@@ -17,6 +17,12 @@ abstract interface class AdService {
   bool get rewardedInterstitialAllowed;
   bool get rewardedInterstitialReady;
 
+  /// Refills a missing ad now (skipping any retry backoff) without touching consent, so it is safe mid-level.
+  void preload();
+
+  /// True while a rewarded ad is loaded and waiting, so offers can show it instantly.
+  ValueListenable<bool> get rewardedReady;
+
   /// Wall-clock ms of the last full-screen ad (0 if none this session).
   int get lastFullScreenAdMs;
 
@@ -48,6 +54,10 @@ final class NoAdService implements AdService {
   bool get rewardedInterstitialAllowed => false;
   @override
   bool get rewardedInterstitialReady => false;
+  @override
+  final ValueListenable<bool> rewardedReady = ValueNotifier(false);
+  @override
+  void preload() {}
   @override
   int get lastFullScreenAdMs => 0;
   @override

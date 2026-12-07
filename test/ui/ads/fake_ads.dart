@@ -27,6 +27,11 @@ final class FakeAds implements AdService {
   @override
   int get lastFullScreenAdMs => lastAdMs;
   @override
+  final ValueNotifier<bool> rewardedReady = ValueNotifier(true);
+  int preloads = 0;
+  @override
+  void preload() => preloads++;
+  @override
   Future<RewardedOutcome> showRewardedOrWait({required String placement}) async {
     rewardedShows.add(placement);
     return next;

@@ -41,6 +41,10 @@ final class GoogleAdService implements AdService {
   bool _riLoading = false;
   final _backoff = <String, Duration>{};
   final _retry = <String, Timer>{};
+  final _rewardedReady = ValueNotifier(false);
+
+  @override
+  ValueListenable<bool> get rewardedReady => _rewardedReady;
   final List<Completer<void>> _rewardedWaiters = [];
 
   bool get _mobile => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
@@ -57,7 +61,11 @@ final class GoogleAdService implements AdService {
   @override
   Future<void> init() async {
     if (!_mobile) return;
-    if (_initStarted) return retryConsent();
+    if (_initStarted) {
+      await retryConsent();
+      _topUp();
+      return;
+    }
     _initStarted = true;
     try {
       await MobileAds.instance.updateRequestConfiguration(
@@ -140,6 +148,23 @@ final class GoogleAdService implements AdService {
     if (_enabled.value) unawaited(_preloadAll());
   }
 
+  // Once per level (open and card): skip a pending backoff so ads return as soon as the network does.
+  @override
+  void preload() {
+    if (!_sdkReady) return;
+    for (final format in const ['rewarded', 'rewarded_interstitial']) {
+      _retry.remove(format)?.cancel();
+    }
+    _topUp();
+  }
+
+  // Refill a missing ad now unless a failed load is still backing off.
+  void _topUp() {
+    if (!_enabled.value) return;
+    if (_retry['rewarded']?.isActive != true) _loadRewarded();
+    if (_retry['rewarded_interstitial']?.isActive != true) _loadRewardedInterstitial();
+  }
+
   Future<void> _preloadAll() async {
     _loadRewarded();
     await Future<void>.delayed(_preloadStagger);
@@ -184,6 +209,7 @@ final class GoogleAdService implements AdService {
           _filled('rewarded');
           ad.onPaidEvent = _paid('rewarded', () => _rewardedPlacement);
           _rewarded = ad;
+          _rewardedReady.value = true;
           for (final w in List.of(_rewardedWaiters)) {
             if (!w.isCompleted) w.complete();
           }
@@ -254,6 +280,7 @@ final class GoogleAdService implements AdService {
     final ad = _rewarded;
     if (ad == null) return RewardedOutcome.unavailable;
     _rewarded = null;
+    _rewardedReady.value = false;
     _rewardedPlacement = placement;
     return _show<RewardedAd>((c) => ad.fullScreenContentCallback = c,
         (onEarn) => ad.show(onUserEarnedReward: onEarn), after: _loadRewarded);
