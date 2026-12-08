@@ -9,6 +9,11 @@ import 'billing_client.dart';
 final class InappBillingClient implements BillingClient {
   final iap.FlutterInappPurchase _iap = iap.FlutterInappPurchase.instance;
 
+  // App Store product IDs are unique per developer account, so iOS prefixes the shared IDs with the bundle ID.
+  static const _iosPrefix = 'com.pranta.featherwell.';
+  static String _toStore(String id) => Platform.isIOS ? '$_iosPrefix$id' : id;
+  static String _fromStore(String id) => id.startsWith(_iosPrefix) ? id.substring(_iosPrefix.length) : id;
+
   static final _uuid = RegExp(
       r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
 
@@ -31,7 +36,7 @@ final class InappBillingClient implements BillingClient {
   @override
   Future<List<StoreProduct>> fetchProducts(List<String> ids) async {
     final products = await _iap
-        .fetchProducts<iap.ProductCommon>(skus: ids, type: iap.ProductQueryType.InApp)
+        .fetchProducts<iap.ProductCommon>(skus: [for (final id in ids) _toStore(id)], type: iap.ProductQueryType.InApp)
         .timeout(const Duration(seconds: 10));
     return [
       // Play Billing 8+ returns unknown SKUs as NOT_FOUND products with no price.
@@ -41,7 +46,7 @@ final class InappBillingClient implements BillingClient {
                 p.productStatusAndroid == null ||
                 p.productStatusAndroid == iap.ProductStatusAndroid.Ok))
         StoreProduct(
-          id: p.id,
+          id: _fromStore(p.id),
           displayPrice: p.displayPrice,
           price: p.price,
           currency: p.currency,
@@ -55,7 +60,7 @@ final class InappBillingClient implements BillingClient {
     final token = accountId != null && _uuid.hasMatch(accountId) ? accountId : null;
     try {
       await _iap.requestPurchase(iap.RequestPurchaseProps.inApp((
-        apple: iap.RequestPurchaseIosProps(sku: productId, appAccountToken: token),
+        apple: iap.RequestPurchaseIosProps(sku: _toStore(productId), appAccountToken: token),
         google: iap.RequestPurchaseAndroidProps(
             skus: [productId], obfuscatedAccountId: accountId),
       )));
@@ -88,7 +93,7 @@ final class InappBillingClient implements BillingClient {
   }
 
   StorePurchase _map(iap.Purchase p) => StorePurchase(
-        productId: p.productId,
+        productId: _fromStore(p.productId),
         state: switch (p.purchaseState) {
           iap.PurchaseState.Pending => StorePurchaseState.pending,
           iap.PurchaseState.Purchased => StorePurchaseState.purchased,
@@ -124,7 +129,7 @@ final class InappBillingClient implements BillingClient {
             BillingErrorKind.unavailable,
           _ => BillingErrorKind.other,
         },
-        productId: e.productId ?? fallbackProductId,
+        productId: e.productId != null ? _fromStore(e.productId!) : fallbackProductId,
         code: e.code?.value ?? 'unknown',
       );
 }

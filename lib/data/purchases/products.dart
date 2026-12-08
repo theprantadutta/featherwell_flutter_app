@@ -1,6 +1,7 @@
 import '../cosmetics/catalog.dart';
 
-/// Store product IDs (Play Console and App Store Connect use the same IDs).
+/// Store product IDs. Play uses them as is; App Store Connect prefixes them with `com.pranta.featherwell.`
+/// (product IDs are unique per Apple developer account), mapped in `InappBillingClient`.
 /// All are non-consumable one-time purchases; each one is an entitlement.
 abstract final class ProductIds {
   static const removeAds = 'remove_ads';
