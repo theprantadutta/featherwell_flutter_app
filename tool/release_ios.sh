@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the App Store IPA and upload its Dart symbols to Crashlytics; --upload opens the IPA in Transporter to deliver.
+# Build the App Store IPA and upload its dSYMs to Crashlytics; --upload opens the IPA in Transporter to deliver.
 # Usage: ./tool/release_ios.sh [--upload]
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -32,7 +32,6 @@ for define in AUTOPILOT ADS_FORCE_LEVEL_END REMINDER_ASK_NOW CRASH_TEST SHOT_SEE
   fi
 done
 
-IOS_APP_ID="1:728832664130:ios:e138f0382d3e90856143db"
 SYMBOLS="build/symbols"
 # Keep old symbols: an unchanged Dart build reuses its snapshot and writes none, and these still match it.
 mkdir -p "$SYMBOLS"
@@ -40,11 +39,12 @@ mkdir -p "$SYMBOLS"
 flutter build ipa --release --obfuscate --split-debug-info="$SYMBOLS" --export-options-plist=ios/ExportOptions.plist
 IPA=$(ls build/ios/ipa/*.ipa | head -1)
 
-# Readable Dart stack traces in Crashlytics need these symbols for this exact build (dSYMs upload from the archive step).
-if [[ -n "$(ls -A "$SYMBOLS" 2>/dev/null)" ]]; then
-  firebase crashlytics:symbols:upload --app="$IOS_APP_ID" "$SYMBOLS"
+# Crashlytics reads iOS Dart frames from the archive's dSYMs (App.framework.dSYM); the CLI's symbols:upload is Android-only.
+UPLOAD_SYMBOLS=build/ios/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols
+if [[ -x "$UPLOAD_SYMBOLS" ]]; then
+  "$UPLOAD_SYMBOLS" -gsp ios/Runner/GoogleService-Info.plist -p ios build/ios/archive/Runner.xcarchive/dSYMs
 else
-  echo "no new Dart symbols (unchanged Dart code reuses the last build's snapshot; its symbols are already uploaded)"
+  echo "warning: $UPLOAD_SYMBOLS not found; upload build/ios/archive/Runner.xcarchive/dSYMs to Crashlytics by hand" >&2
 fi
 
 # Prove it's an App Store build: production push and the distribution certificate.

@@ -23,5 +23,5 @@ App Store product IDs are unique per developer account, so iOS uses the shared I
 
 ## Build and upload
 - Signing: Release signs manually (Apple Distribution + profile "Featherwell App Store", so no Xcode account is needed); export with `ios/ExportOptions.plist` (copy in `~/Certificates & Documents/Apple Signing/Featherwell.mobileprovision`).
-- `./tool/release_ios.sh` builds the obfuscated IPA, uploads Dart symbols to Crashlytics (the archive's run script uploads dSYMs) and checks the IPA has production push and a distribution signature. `--upload` opens the IPA in Transporter; press Deliver.
+- `./tool/release_ios.sh` builds the obfuscated IPA, uploads the archive's dSYMs to Crashlytics (that is how iOS Dart frames get symbolicated; `firebase crashlytics:symbols:upload` only handles Android) and checks the IPA has production push and a distribution signature. `--upload` opens the IPA in Transporter; press Deliver.
 - Bump `version:` in `pubspec.yaml` for every upload (the build number must grow).
