@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +23,7 @@ import '../../felt/svg_icon.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../store/purchase_feedback.dart';
+import '../../../services/account/account_service.dart';
 import '../../../services/auth/auth_gateway.dart';
 import '../../../state/online.dart';
 import '../../../state/session.dart';
@@ -240,12 +242,21 @@ List<Widget> _accountRows(BuildContext context, WidgetRef ref, AppLocalizations 
     height: 20,
     child: CircularProgressIndicator(strokeWidth: 2.4, color: FeltColors.of(context).inkMuted),
   );
+  final ios = defaultTargetPlatform == TargetPlatform.iOS;
   return [
+    if (ios)
+      _Row(
+        icon: 'person',
+        label: l10n.accountSignInApple,
+        hint: session.busy ? l10n.accountSigningIn : status ?? l10n.accountSignInGoogleSub,
+        trailing: session.busy ? spinner : null,
+        onTap: session.busy ? null : () => _signInApple(context, ref, l10n),
+      ),
     _Row(
       icon: 'person',
       label: l10n.accountSignInGoogle,
-      hint: session.busy ? l10n.accountSigningIn : status ?? l10n.accountSignInGoogleSub,
-      trailing: session.busy ? spinner : null,
+      hint: ios ? null : (session.busy ? l10n.accountSigningIn : status ?? l10n.accountSignInGoogleSub),
+      trailing: session.busy && !ios ? spinner : null,
       onTap: session.busy ? null : () => _signInGoogle(context, ref, l10n),
     ),
     _Row(
@@ -275,6 +286,11 @@ void _toastFor(BuildContext context, AppLocalizations l10n, SignInOutcome outcom
 
 Future<void> _signInGoogle(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
   final outcome = await ref.read(sessionProvider.notifier).signInWithGoogle();
+  if (context.mounted) _toastFor(context, l10n, outcome);
+}
+
+Future<void> _signInApple(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+  final outcome = await ref.read(sessionProvider.notifier).signInWithApple();
   if (context.mounted) _toastFor(context, l10n, outcome);
 }
 
@@ -310,8 +326,8 @@ Future<void> _deleteData(BuildContext context, WidgetRef ref, bool reduce) async
     builder: (_) => DeleteDataSheet(reduceMotion: reduce),
   );
   if (confirmed != true || !context.mounted) return;
-  await ref.read(dataEraserProvider).eraseEverything();
-  if (!context.mounted) return;
+  final result = await ref.read(dataEraserProvider).eraseEverything();
+  if (!context.mounted || result == AccountDeletionResult.canceled) return;
   showFeltSnack(context, l10n.deleteDataDone);
   context.go(Routes.play);
 }

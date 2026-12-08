@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -31,6 +32,10 @@ abstract interface class AuthGateway {
   Future<AuthUser> signInAnonymously();
   Future<String?> idToken({bool forceRefresh = false});
   Future<SignInOutcome> signInWithGoogle();
+  Future<SignInOutcome> signInWithApple();
+
+  /// Revokes Sign in with Apple tokens before the account is deleted; false if the player backs out.
+  Future<bool> prepareAccountDeletion();
   Future<SignInOutcome> signInWithEmail(String email, String password);
   Future<void> signOut();
 }
@@ -87,6 +92,66 @@ final class FirebaseAuthGateway implements AuthGateway {
     } on FirebaseAuthException catch (e) {
       return e.code == 'network-request-failed' ? SignInOutcome.offline : SignInOutcome.failed;
     }
+  }
+
+  AppleAuthProvider get _apple => AppleAuthProvider()
+    ..addScope('email')
+    ..addScope('name');
+
+  @override
+  Future<SignInOutcome> signInWithApple() async {
+    try {
+      final user = _auth.currentUser;
+      if (user != null && user.isAnonymous) {
+        try {
+          final linked = await user.linkWithProvider(_apple);
+          await _adoptProfileName(linked.user, linked.additionalUserInfo?.profile?['name'] as String?);
+          return SignInOutcome.linked;
+        } on FirebaseAuthException catch (e) {
+          // That Apple ID already has a Featherwell account: sign in to it instead.
+          if (e.code != 'credential-already-in-use' && e.code != 'email-already-in-use') rethrow;
+          if (e.credential != null) {
+            await _auth.signInWithCredential(e.credential!);
+          } else {
+            await _auth.signInWithProvider(_apple);
+          }
+          return SignInOutcome.switched;
+        }
+      }
+      await _auth.signInWithProvider(_apple);
+      return SignInOutcome.switched;
+    } on FirebaseAuthException catch (e) {
+      return switch (e.code) {
+        // Matched by prefix to keep the plugin's UK-spelled code out of our code.
+        final c when c == 'canceled' || c == 'web-context-canceled' || c.startsWith('user-cancel') =>
+          SignInOutcome.canceled,
+        'network-request-failed' => SignInOutcome.offline,
+        _ when (e.message ?? '').contains('1001') => SignInOutcome.canceled,
+        _ => SignInOutcome.failed,
+      };
+    }
+  }
+
+  @override
+  Future<bool> prepareAccountDeletion() async {
+    final user = _auth.currentUser;
+    if (user == null || !user.providerData.any((p) => p.providerId == 'apple.com')) return true;
+    final UserCredential credential;
+    try {
+      credential = await user.reauthenticateWithProvider(_apple);
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'network-request-failed') return true;
+      return false;
+    }
+    final code = credential.additionalUserInfo?.authorizationCode;
+    if (code == null) return true;
+    try {
+      await _auth.revokeTokenWithAuthorizationCode(code);
+    } on FirebaseAuthException catch (e) {
+      // Best effort: the server still deletes the account and the Firebase user.
+      debugPrint('Apple token revocation failed: ${e.code}');
+    }
+    return true;
   }
 
   // Linking keeps the guest's uid but not the Google profile name; copy it so ID tokens carry `name`.

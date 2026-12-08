@@ -2,7 +2,7 @@ import '../api/api_client.dart';
 import '../auth/secret_store.dart';
 
 /// Outcome of deleting the player's online account.
-enum AccountDeletionResult { deleted, noAccount, queued, failed }
+enum AccountDeletionResult { deleted, noAccount, queued, failed, canceled }
 
 /// The player's online account (Firebase + the Featherwell API).
 abstract interface class AccountService {

@@ -2152,6 +2152,12 @@ abstract class AppLocalizations {
   /// **'Sign in with Google'**
   String get accountSignInGoogle;
 
+  /// Settings row (iOS only): link progress to an Apple ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Apple'**
+  String get accountSignInApple;
+
   /// Hint under Sign in with Google.
   ///
   /// In en, this message translates to:
@@ -2251,7 +2257,7 @@ abstract class AppLocalizations {
   /// Email sign-in sheet explanation.
   ///
   /// In en, this message translates to:
-  /// **'For accounts we created for you. New players can use Google.'**
+  /// **'For accounts we created for you. New players can use the sign-in options above.'**
   String get emailSignInBody;
 
   /// Email field label.

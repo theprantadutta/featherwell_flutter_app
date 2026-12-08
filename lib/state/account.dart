@@ -26,8 +26,13 @@ final class DataEraser {
   final Ref _ref;
 
   Future<AccountDeletionResult> eraseEverything() async {
-    await _ref.read(analyticsProvider).deleteData();
     final account = _ref.read(accountServiceProvider);
+    // Sign in with Apple accounts revoke their Apple tokens first (App Store 5.1.1(v)).
+    final auth = _ref.read(authGatewayProvider);
+    if (account.hasAccount && auth != null && !await auth.prepareAccountDeletion()) {
+      return AccountDeletionResult.canceled;
+    }
+    await _ref.read(analyticsProvider).deleteData();
     var result = AccountDeletionResult.noAccount;
     if (account.hasAccount) result = await account.deleteAccount();
     await _ref.read(remindersProvider).cancelAll();

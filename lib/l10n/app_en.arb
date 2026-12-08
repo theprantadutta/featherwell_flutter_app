@@ -1630,6 +1630,10 @@
   "@accountSignInGoogle": {
     "description": "Settings row: link progress to a Google account."
   },
+  "accountSignInApple": "Sign in with Apple",
+  "@accountSignInApple": {
+    "description": "Settings row (iOS only): link progress to an Apple ID."
+  },
   "accountSignInGoogleSub": "Keep your progress safe and play on any device",
   "@accountSignInGoogleSub": {
     "description": "Hint under Sign in with Google."
@@ -1699,7 +1703,7 @@
   "@emailSignInTitle": {
     "description": "Email sign-in sheet title."
   },
-  "emailSignInBody": "For accounts we created for you. New players can use Google.",
+  "emailSignInBody": "For accounts we created for you. New players can use the sign-in options above.",
   "@emailSignInBody": {
     "description": "Email sign-in sheet explanation."
   },

@@ -196,6 +196,8 @@ class SessionController extends Notifier<SessionState> {
 
   Future<SignInOutcome> signInWithGoogle() => _switch((auth) => auth.signInWithGoogle());
 
+  Future<SignInOutcome> signInWithApple() => _switch((auth) => auth.signInWithApple());
+
   Future<SignInOutcome> signInWithEmail(String email, String password) =>
       _switch((auth) => auth.signInWithEmail(email, password));
 

@@ -69,6 +69,12 @@ final class _FakeAuth implements AuthGateway {
   }
 
   @override
+  Future<SignInOutcome> signInWithApple() async => SignInOutcome.canceled;
+
+  @override
+  Future<bool> prepareAccountDeletion() async => true;
+
+  @override
   Future<SignInOutcome> signInWithEmail(String email, String password) async {
     if (password != 'right') return SignInOutcome.wrongCredentials;
     user = const AuthUser(uid: 'review-1', isAnonymous: false, email: 'test.user@featherwell.pranta.dev');

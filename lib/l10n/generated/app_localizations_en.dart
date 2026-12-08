@@ -1255,6 +1255,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountSignInGoogle => 'Sign in with Google';
 
   @override
+  String get accountSignInApple => 'Sign in with Apple';
+
+  @override
   String get accountSignInGoogleSub =>
       'Keep your progress safe and play on any device';
 
@@ -1309,7 +1312,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emailSignInBody =>
-      'For accounts we created for you. New players can use Google.';
+      'For accounts we created for you. New players can use the sign-in options above.';
 
   @override
   String get emailLabel => 'Email';
