@@ -1,7 +1,9 @@
 """Builds the store screenshots: headline + subline + the capture on a felt card.
 
-Raw captures: screenshots/ (A24) and tablet_screenshots/ (Tab A9), named NN-name.png.
-Output: play_store_screenshots/ (1080x1920) and tablet_play_store_screenshots/{7-inch-1080x1920,10-inch-1440x2560}/.
+Raw captures: screenshots/ (A24), tablet_screenshots/ (Tab A9), iphone_screenshots/ (iPhone 17 Pro Max)
+and ipad_screenshots/ (iPad Pro 13-inch), named NN-name.png.
+Output: play_store_screenshots/ (1080x1920), tablet_play_store_screenshots/{7-inch-1080x1920,10-inch-1440x2560}/,
+app_store_screenshots/iphone-6.3in-1206x2622/ and app_store_screenshots/ipad-13in-2064x2752/.
 Run: python tool/store_screenshots.py   (needs Pillow)
 """
 from pathlib import Path
@@ -13,12 +15,15 @@ BIRDS = ROOT / "docs" / "store" / "birds"
 ICON = ROOT / "docs" / "store" / "google-play-icon-512.png"
 INK, INK_SOFT, WHITE = (27, 42, 74), (70, 86, 120), (255, 255, 255)
 
-# Status and gesture bar heights in px (A24 77/42, Tab A9 40/20), cropped so no clock or battery shows.
-BARS = {"screenshots": (77, 42), "tablet_screenshots": (40, 20)}
+# Status and gesture bar heights in px (A24 77/42, Tab A9 40/20, iPhone 17 Pro Max 186/102, iPad Pro 13" 48/40),
+# cropped so no clock or battery shows.
+BARS = {"screenshots": (77, 42), "tablet_screenshots": (40, 20), "iphone_screenshots": (186, 102), "ipad_screenshots": (48, 40)}
 JOBS = [
     ("screenshots", "play_store_screenshots", (1080, 1920)),
     ("tablet_screenshots", "tablet_play_store_screenshots/7-inch-1080x1920", (1080, 1920)),
     ("tablet_screenshots", "tablet_play_store_screenshots/10-inch-1440x2560", (1440, 2560)),
+    ("iphone_screenshots", "app_store_screenshots/iphone-6.3in-1206x2622", (1206, 2622)),
+    ("ipad_screenshots", "app_store_screenshots/ipad-13in-2064x2752", (2064, 2752)),
 ]
 THEMES = {
     "sky": ((234, 244, 255), (196, 225, 255)),
@@ -41,7 +46,7 @@ CAPTIONS = {
     "wardrobe": ("Dress up your flock", "Beanies, scarves, flower crowns and more.", "sky", "bluebird", False),
 }
 
-W, H = 1440, 2560  # Designed at the 10-inch size, then scaled.
+W, H = 1440, 2560  # Designed 1440 wide; H follows each output's aspect ratio (set per job), then scaled.
 
 
 def font(name: str, size: int) -> ImageFont.FreeTypeFont:
@@ -100,7 +105,7 @@ def frame(shot: Image.Image, key: str) -> Image.Image:
     canvas = gradient(*THEMES[theme]).convert("RGBA")
     cloud(canvas, 230, 470, 1.0, 150)
     cloud(canvas, 1250, 330, 0.8, 130)
-    cloud(canvas, 1290, 2380, 1.1, 120)
+    cloud(canvas, 1290, H - 180, 1.1, 120)
     d = ImageDraw.Draw(canvas)
 
     # Brand row: icon + name.
@@ -113,20 +118,22 @@ def frame(shot: Image.Image, key: str) -> Image.Image:
     d.text((x + 114, 142), "Featherwell", font=brand, fill=INK, anchor="lm")
 
     # Headline and subline.
-    hf = font("Fredoka-700", 124)
-    y = 236
-    for line in wrap(headline, hf, W - 160):
+    # Wide canvases (iPad 4:3) get a tighter header so the capture keeps its size.
+    compact = H < 2200
+    hf = font("Fredoka-700", 100 if compact else 124)
+    y = 226 if compact else 236
+    for line in wrap(headline, hf, W - 120):
         d.text((W / 2, y), line, font=hf, fill=INK, anchor="ma")
-        y += 140
-    sf = font("Nunito-700", 52)
-    y += 18
+        y += 114 if compact else 140
+    sf = font("Nunito-700", 46 if compact else 52)
+    y += 12 if compact else 18
     for line in wrap(subline, sf, W - 220):
         d.text((W / 2, y), line, font=sf, fill=INK_SOFT, anchor="ma")
-        y += 66
+        y += 58 if compact else 66
 
     # The capture on a stitched felt card, fitted into the space left.
     # Room above the card for the perched bird; the card sits centered in what's left.
-    top, pad, bottom_margin = y + 190, 30, 90
+    top, pad, bottom_margin = y + (150 if compact else 190), 30, 60 if compact else 90
     scale = min((1220 - 2 * pad) / shot.width, (H - top - bottom_margin - 2 * pad) / shot.height)
     sw, sh = round(shot.width * scale), round(shot.height * scale)
     cx0 = (W - sw) // 2 - pad
@@ -150,7 +157,11 @@ def frame(shot: Image.Image, key: str) -> Image.Image:
 
 
 def main():
+    global H
     for src_dir, out_dir, size in JOBS:
+        if not (ROOT / src_dir).is_dir():
+            continue
+        H = round(W * size[1] / size[0])
         out = ROOT / out_dir
         out.mkdir(parents=True, exist_ok=True)
         for old in out.glob("*.png"):

@@ -91,3 +91,7 @@ ad_ids.txt
 # Promo recordings (large, re-recordable)
 tool/promo/raw/
 tool/promo/work/
+
+# Raw iOS simulator captures (framed sets live in app_store_screenshots/)
+iphone_screenshots/
+ipad_screenshots/
