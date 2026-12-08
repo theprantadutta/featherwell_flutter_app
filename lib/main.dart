@@ -30,6 +30,7 @@ import 'l10n/generated/app_localizations.dart';
 import 'state/ads.dart';
 import 'state/ads_google.dart';
 import 'state/settings.dart';
+import 'state/screenshot_seed.dart';
 import 'state/store.dart';
 import 'ui/routing/router.dart';
 import 'ui/routing/screen_names.dart';
@@ -59,6 +60,7 @@ Future<void> main() async {
   final AnalyticsService analytics =
       kAutopilot ? const NoAnalytics() : FirebaseAnalyticsService();
   final store = await _openStore();
+  if (kShotSeed) await seedForScreenshots(store);
   runApp(ProviderScope(
     overrides: [
       appStoreProvider.overrideWithValue(store),
