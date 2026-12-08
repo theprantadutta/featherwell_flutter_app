@@ -84,18 +84,15 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 - Every event and the GA4 custom definitions: `docs/analytics.md`. Check new names with `EventNames.problem` (Firebase silently reserves some, e.g. `app_update`, `error`). Autopilot builds send nothing.
 - Crashlytics collects in profile/release only. Release builds use `--obfuscate --split-debug-info=build/symbols`, then `firebase crashlytics:symbols:upload` (see docs/analytics.md).
 
-## Checking iOS on macOS
-Nothing iOS-specific has run on a device or simulator yet; a macOS session should check it before release.
-- Setup: `cd ios && pod install`, open `ios/Runner.xcworkspace` once to let Xcode settle signing (team, bundle id), copy the gitignored `GoogleService-Info.plist` into `ios/Runner/`, then `flutter run -d <id>`. List simulators: `xcrun simctl list devices available`.
-- Launch screen: iOS caches it per install. Delete the app (or `xcrun simctl erase <id>` with the simulator shut down) before each check, then cold-launch. Check an iPhone SE, a Pro Max and an iPad, in light and dark (`xcrun simctl ui booted appearance dark|light`). The scene must stay centered and uncropped where it matters (bird, branch, wordmark), with the gradient full-bleed; compare with the mocks from `render_splash_test.dart`.
-- Hand-off: the first Flutter frame must match the native launch screen exactly (no jump in the bird or wordmark), then the hop and fade.
-- App icon: light, dark and tinted (Home Screen → Edit → Customize).
-- Still unverified on iOS: ATT prompt and UMP consent order, AdMob test ads, StoreKit sandbox purchases and restore, local notifications permission and taps, edge-to-edge safe areas, audio session mixing.
-- Google sign-in on iOS is NOT configured yet: add the `REVERSED_CLIENT_ID` from `GoogleService-Info.plist` as a URL scheme (CFBundleURLTypes) and `GIDClientID` in Info.plist, then test it on a simulator.
-- App Store rule 4.8: an app that offers Google sign-in must also offer Sign in with Apple. Add it (firebase_auth Apple provider + the Sign in with Apple capability + Apple enabled in Firebase Auth) before submitting to the App Store; the backend already accepts any Firebase provider.
-- Push on iOS: enable the Push Notifications capability and the remote-notification background mode, upload an APNs auth key in Firebase → Cloud Messaging, then check a real push on a device (simulators can't receive FCM).
-- Website (backend repo, `src/Featherwell.Api/wwwroot`): its screenshots are Android placeholders. Capture iPhone and iPad screens on the simulators and replace the files in `wwwroot/public/images/screens/` (same names), switch the marketing page's "App Store / Coming soon" button to the real link, and use https://featherwell.pranta.dev/marketing and /support as the App Store Connect Marketing and Support URLs.
-- Review accounts for App Store review: emails in the backend's `tools/manage-test-users.cs`, passwords in its gitignored `test-users.local.md`.
+## iOS
+- App Store setup, listing, IAP IDs, art and release steps: `docs/app-store.md`. Build: `./tool/release_ios.sh [--upload]` (Release signs manually with the distribution profile; Xcode has no Apple account signed in).
+- Swift Package Manager, no CocoaPods. Gitignored `ios/Runner/GoogleService-Info.plist` must be present.
+- App Store product IDs are the shared IDs prefixed with `com.pranta.featherwell.`; `InappBillingClient` maps them.
+- Sign in with Apple (rule 4.8) sits first in Settings on iOS; deleting an Apple account re-authenticates and revokes its token (rule 5.1.1(v)).
+- Simulators: headless `xcrun simctl` + `idb` (see the global notes). Run one simulator at a time and shut it down when done. Store captures use the debug-only `--dart-define=SHOT_SEED=true` progress seed on a fresh install.
+- Launch screen is cached per install: delete the app before checking it. Check iPhone SE, Pro Max and iPad, light and dark; the first Flutter frame must match the native launch screen.
+- Still to check on a real device: StoreKit sandbox purchases and restore, FCM push (simulators can't receive it), Sign in with Apple end to end, AdMob ads and the UMP/ATT order.
+- Website (backend repo, `src/Featherwell.Api/wwwroot`): swap the Android placeholder screens in `wwwroot/public/images/screens/` for iOS captures and point the App Store button at https://apps.apple.com/app/id6844372274 once the app is live.
 
 ## Devices
 - Galaxy A24 and Galaxy Tab A9 are attached via adb for testing and profiling.
