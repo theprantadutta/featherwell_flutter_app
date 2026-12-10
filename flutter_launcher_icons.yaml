@@ -2,7 +2,7 @@
 flutter_launcher_icons:
   android: true                     # replaces the default ic_launcher
   ios: true
-  image_path: "assets/icon/app_icon.png"          # 1024, opaque, felt bluebird on navy (tool/make_icons.py)
+  image_path: "assets/icon/app_icon.png"          # 1024, opaque, the splash bluebird mark on navy (tool/make_icons.py)
   min_sdk_android: 21
 
   # Android 8+ adaptive icon. The foreground is already padded to the 66 dp safe zone,

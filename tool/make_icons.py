@@ -1,13 +1,11 @@
-"""Builds every app icon source: the felt bluebird, centered, on deep navy with a soft blue glow (owner's pick).
+"""Builds every app icon source: the splash's bluebird mark (assets/brand/mark.svg), centered, on deep navy with a soft blue glow.
 
-The bird is assembled from the app's own SVG parts (assets/birds/bluebird) and centered by its outline.
 Writes: assets/icon/{app_icon,adaptive_background,adaptive_foreground,adaptive_monochrome,web_icon}.png and
 docs/store/{google-play-icon-512,app-store-icon-1024}.png.
 Then: dart run flutter_launcher_icons -f flutter_launcher_icons.yaml (and revert its pbxproj/Info.plist edits).
 Run: python tool/make_icons.py [--preview out.png]   (needs Pillow and resvg_py)
 """
 import io
-import json
 import math
 import re
 import sys
@@ -17,7 +15,7 @@ import resvg_py
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-BIRD = ROOT / "assets" / "birds" / "bluebird"
+MARK = ROOT / "assets" / "brand" / "mark.svg"
 ICON = ROOT / "assets" / "icon"
 STORE = ROOT / "docs" / "store"
 N = 1024
@@ -26,17 +24,8 @@ GLOW, STITCH = (90, 170, 255, 90), (80, 110, 180, 255)
 
 
 def bird(size: int) -> Image.Image:
-    rig = json.loads((BIRD / "rig.json").read_text(encoding="utf-8"))
-    skip = {"shadow", "crest-slot", "eyes-closed"}
-    parts = sorted((p for p in rig["parts"] if p.get("type") == "art" and p["name"] not in skip), key=lambda p: p["z"])
-    inner = []
-    for p in parts:
-        f = BIRD / p["file"]
-        if f.exists():
-            s = f.read_text(encoding="utf-8")
-            inner.append(re.sub(r"</svg>\s*$", "", re.sub(r"^.*?<svg[^>]*>", "", s, flags=re.S)))
-    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">{"".join(inner)}</svg>'
-    im = Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=svg, width=size, height=size)))).convert("RGBA")
+    svg = MARK.read_text(encoding="utf-8")
+    im = Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=svg, width=size)))).convert("RGBA")
     return im.crop(im.getbbox())
 
 
@@ -69,7 +58,7 @@ def centered(canvas: Image.Image, b: Image.Image) -> Image.Image:
 
 
 def main():
-    full = centered(background(True), bird(700)).convert("RGB")
+    full = centered(background(True), bird(600)).convert("RGB")
     if "--preview" in sys.argv:
         full.save(sys.argv[sys.argv.index("--preview") + 1])
         return
@@ -78,7 +67,7 @@ def main():
     full.resize((512, 512), Image.LANCZOS).save(STORE / "google-play-icon-512.png", optimize=True)
     background(False).convert("RGB").save(ICON / "adaptive_background.png", optimize=True)
     # Adaptive foreground: the bird inside the 66/108 safe zone, transparent around it.
-    centered(Image.new("RGBA", (N, N), (0, 0, 0, 0)), bird(650)).save(ICON / "adaptive_foreground.png", optimize=True)
+    centered(Image.new("RGBA", (N, N), (0, 0, 0, 0)), bird(470)).save(ICON / "adaptive_foreground.png", optimize=True)
     # Android 13+ themed icon: the same bird as a single-color silhouette (the system tints it).
     fg = Image.open(ICON / "adaptive_foreground.png").convert("RGBA")
     # Dark outlines and eyes become gaps, so the wing, eye and tail still read in one color.
