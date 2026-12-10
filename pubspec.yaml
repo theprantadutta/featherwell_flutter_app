@@ -122,6 +122,18 @@ flutter:
     - assets/backgrounds/autumn/day/tree/
     - assets/backgrounds/autumn/night/
     - assets/backgrounds/autumn/night/tree/
+    - assets/backgrounds/phases/hatchling/day/
+    - assets/backgrounds/phases/hatchling/night/
+    - assets/backgrounds/phases/fledgling/day/
+    - assets/backgrounds/phases/fledgling/night/
+    - assets/backgrounds/phases/songbird/day/
+    - assets/backgrounds/phases/songbird/night/
+    - assets/backgrounds/phases/chorus/day/
+    - assets/backgrounds/phases/chorus/night/
+    - assets/backgrounds/phases/flockLeader/day/
+    - assets/backgrounds/phases/flockLeader/night/
+    - assets/backgrounds/phases/maestro/day/
+    - assets/backgrounds/phases/maestro/night/
     - assets/audio/blossom/
     - assets/audio/autumn/
     - assets/audio/sfx/
