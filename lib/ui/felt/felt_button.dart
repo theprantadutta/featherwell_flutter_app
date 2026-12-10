@@ -143,7 +143,7 @@ class FeltButton extends StatelessWidget {
   }
 }
 
-/// 52×52 icon button (min touch 48): surface-raised, 5 px edge, stitch inset 5.
+/// Icon button, 52×52 by default (min touch 48): surface-raised, 5 px edge, stitch inset 5.
 class FeltIconButton extends StatelessWidget {
   const FeltIconButton({
     super.key,
@@ -153,6 +153,8 @@ class FeltIconButton extends StatelessWidget {
     this.onPressDown,
     this.round = false,
     this.reduceMotion = false,
+    this.width = 52,
+    this.height = 52,
   });
 
   final String icon;
@@ -161,12 +163,15 @@ class FeltIconButton extends StatelessWidget {
   final VoidCallback? onPressDown;
   final bool round;
   final bool reduceMotion;
+  final double width;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     final c = FeltColors.of(context);
-    const size = 52.0;
-    final radius = round ? size / 2 : 18.0;
+    final radius = round ? height / 2 : 18.0;
+    // The icon grows with the button: 24 at the 52 default.
+    final iconSize = 24 * height / 52;
     return FeltPressable(
       onPressed: onPressed,
       onPressDown: onPressDown,
@@ -177,8 +182,8 @@ class FeltIconButton extends StatelessWidget {
         return Padding(
           padding: EdgeInsets.only(bottom: 5 - edgeH),
           child: Container(
-            width: size,
-            height: size,
+            width: width,
+            height: height,
             decoration: BoxDecoration(
               color: c.surfaceRaised,
               borderRadius: BorderRadius.circular(radius),
@@ -192,7 +197,7 @@ class FeltIconButton extends StatelessWidget {
                   color: c.stitch, outerRadius: radius, inset: 5),
               child: Center(
                 child: SvgIcon(icon,
-                    color: onPressed == null ? c.inkFaint : c.ink),
+                    size: iconSize, color: onPressed == null ? c.inkFaint : c.ink),
               ),
             ),
           ),

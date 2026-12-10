@@ -64,8 +64,9 @@ import '../../../state/reminders/reminders_controller.dart';
 import 'pause_sheet.dart';
 
 /// Space reserved above and below the tree (public for tests).
-const gameHudHeight = 76.0;
-const gameBottomHeight = 92.0;
+// Sized for the phone's larger HUD buttons (60 tall); tablets keep 52 with a little extra room.
+const gameHudHeight = 84.0;
+const gameBottomHeight = 100.0;
 
 class GameScreen extends ConsumerStatefulWidget {
   const GameScreen({super.key, this.daily = false, this.levelId});
@@ -963,6 +964,10 @@ class _GameScreenState extends ConsumerState<GameScreen>
         final size = constraints.biggest;
         final top = media.padding.top + gameHudHeight;
         final bottom = media.padding.bottom + gameBottomHeight;
+        // Phones: bigger, wider HUD buttons pushed toward the corners; tablets keep the 52 buttons.
+        final phone = size.width < 600;
+        final hudInset = phone ? 8.0 : 16.0;
+        final hudButton = phone ? const Size(66, 60) : const Size(52, 52);
         final area = Size(size.width, size.height - top - bottom);
         final layout =
             BoardLayout.of(_session.board, area).shift(Offset(0, top));
@@ -1041,8 +1046,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
             ),
             Positioned(
               top: media.padding.top + 8,
-              left: 16,
-              right: 16,
+              left: hudInset,
+              right: hudInset,
               child: Row(
                 children: [
                   FeltIconButton(
@@ -1051,6 +1056,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
                     onPressed: _pause,
                     onPressDown: ref.read(hapticsProvider).press,
                     reduceMotion: reduceMotion,
+                    width: hudButton.width,
+                    height: hudButton.height,
                   ),
                   Expanded(
                     child: Center(
@@ -1068,14 +1075,16 @@ class _GameScreenState extends ConsumerState<GameScreen>
                     onPressed: _restart,
                     onPressDown: ref.read(hapticsProvider).press,
                     reduceMotion: reduceMotion,
+                    width: hudButton.width,
+                    height: hudButton.height,
                   ),
                 ],
               ),
             ),
             // Tray keeps a phone-like width on tablets instead of stretching.
             Positioned(
-              left: math.max(16, (size.width - 680) / 2),
-              right: math.max(16, (size.width - 680) / 2),
+              left: math.max(hudInset, (size.width - 680) / 2),
+              right: math.max(hudInset, (size.width - 680) / 2),
               bottom: media.padding.bottom + 16,
               child: Row(
                 children: [
@@ -1085,6 +1094,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
                     onPressed: _session.canUndo ? _undo : null,
                     onPressDown: ref.read(hapticsProvider).press,
                     reduceMotion: reduceMotion,
+                    width: hudButton.width,
+                    height: hudButton.height,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -1102,6 +1113,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
                     onPressed: _hint,
                     onPressDown: ref.read(hapticsProvider).press,
                     reduceMotion: reduceMotion,
+                    width: hudButton.width,
+                    height: hudButton.height,
                   ),
                 ],
               ),
