@@ -1800,5 +1800,194 @@
   "updateLater": "Later",
   "@updateLater": {
     "description": "Dismiss the soft update banner."
+  },
+  "phaseHatchling": "Hatchling",
+  "@phaseHatchling": {
+    "description": "Name of the campaign phase \"Hatchling\" (a stage of a bird growing up)."
+  },
+  "phaseFledgling": "Fledgling",
+  "@phaseFledgling": {
+    "description": "Name of the campaign phase \"Fledgling\" (a stage of a bird growing up)."
+  },
+  "phaseSongbird": "Songbird",
+  "@phaseSongbird": {
+    "description": "Name of the campaign phase \"Songbird\" (a stage of a bird growing up)."
+  },
+  "phaseChorus": "Chorus",
+  "@phaseChorus": {
+    "description": "Name of the campaign phase \"Chorus\" (a stage of a bird growing up)."
+  },
+  "phaseFlockLeader": "Flock Leader",
+  "@phaseFlockLeader": {
+    "description": "Name of the campaign phase \"Flock Leader\" (a stage of a bird growing up)."
+  },
+  "phaseMaestro": "Maestro",
+  "@phaseMaestro": {
+    "description": "Name of the campaign phase \"Maestro\" (a stage of a bird growing up)."
+  },
+  "phaseTaglineHatchling": "First songs in the morning meadow",
+  "@phaseTaglineHatchling": {
+    "description": "One-line story for the \"Hatchling\" phase, on its celebration card and Home banner."
+  },
+  "phaseTaglineFledgling": "Wings open over the wildflowers",
+  "@phaseTaglineFledgling": {
+    "description": "One-line story for the \"Fledgling\" phase, on its celebration card and Home banner."
+  },
+  "phaseTaglineSongbird": "Melodies among the blossoms",
+  "@phaseTaglineSongbird": {
+    "description": "One-line story for the \"Songbird\" phase, on its celebration card and Home banner."
+  },
+  "phaseTaglineChorus": "Every branch joins in",
+  "@phaseTaglineChorus": {
+    "description": "One-line story for the \"Chorus\" phase, on its celebration card and Home banner."
+  },
+  "phaseTaglineFlockLeader": "Guiding the flock through golden woods",
+  "@phaseTaglineFlockLeader": {
+    "description": "One-line story for the \"Flock Leader\" phase, on its celebration card and Home banner."
+  },
+  "phaseTaglineMaestro": "The whole forest plays your song",
+  "@phaseTaglineMaestro": {
+    "description": "One-line story for the \"Maestro\" phase, on its celebration card and Home banner."
+  },
+  "hudPhase": "{phase} · {number}/{total}",
+  "@hudPhase": {
+    "description": "Game HUD subtitle under the level number: the phase and this level's place in it.",
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "levelCompletePhase": "{phase} · {number} of {total}",
+  "@levelCompletePhase": {
+    "description": "Level-complete card line under the title: the phase and this level's place in it.",
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "difficultyBonus": "+{amount} difficulty bonus",
+  "@difficultyBonus": {
+    "description": "Level-complete card: extra feathers for a harder level (already in the feather total).",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "phaseCompleteTitle": "{phase} complete!",
+  "@phaseCompleteTitle": {
+    "description": "Celebration card title after the last level of a phase.",
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
+  "phaseNext": "Next: {phase} · {biome}",
+  "@phaseNext": {
+    "description": "Celebration card: the phase that opens next and where it is.",
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      },
+      "biome": {
+        "type": "String"
+      }
+    }
+  },
+  "phaseFinal": "From Hatchling to Maestro. The whole forest is yours.",
+  "@phaseFinal": {
+    "description": "Celebration card after the last phase (Maestro)."
+  },
+  "phaseChestFeathers": "+{amount} feathers",
+  "@phaseChestFeathers": {
+    "description": "Celebration card: feathers from the phase chest.",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "phaseChestItem": "New outfit: {item}",
+  "@phaseChestItem": {
+    "description": "Celebration card: a themed outfit from the phase chest.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "phaseContinue": "Continue",
+  "@phaseContinue": {
+    "description": "Button that closes the phase celebration card."
+  },
+  "phaseBannerProgress": "Phase {number} of {count}",
+  "@phaseBannerProgress": {
+    "description": "Home phase banner: which phase this is.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "phaseBannerCleared": "{done} / {total}",
+  "@phaseBannerCleared": {
+    "description": "Home phase banner: levels cleared in this phase.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "phaseBannerChest": "+{amount}",
+  "@phaseBannerChest": {
+    "description": "Home phase banner: feathers in the chest at the end of this phase.",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "phaseBannerChestSemantics": "Chest at the end of this phase: {amount} feathers",
+  "@phaseBannerChestSemantics": {
+    "description": "Screen-reader label for the chest on the Home phase banner.",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "phaseBannerAllDone": "Every phase complete",
+  "@phaseBannerAllDone": {
+    "description": "Home phase banner once all six phases are done."
+  },
+  "phaseSignNumber": "Phase {number}",
+  "@phaseSignNumber": {
+    "description": "Small line on a phase signpost on the Home map.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

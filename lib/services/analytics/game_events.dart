@@ -120,6 +120,13 @@ extension GameEvents on AnalyticsService {
   Future<void> giftClaimed({required String gift, required int feathers}) =>
       log('gift_claimed', {'gift': gift, 'feathers': feathers});
 
+  /// First clear of a phase's last level.
+  Future<void> phaseComplete({required String phase, required int level}) =>
+      log('phase_complete', {'phase': phase, 'level': level});
+
+  Future<void> phaseChestClaimed({required String phase, required int feathers, String? item}) =>
+      log('phase_chest_claimed', {'phase': phase, 'feathers': feathers, 'item': item ?? 'none'});
+
   Future<void> settingsChanged({required String setting, required Object value}) =>
       log('settings_changed', {'setting': setting, 'value': value.toString()});
 

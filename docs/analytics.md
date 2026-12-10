@@ -30,6 +30,8 @@ Firebase Analytics (`FirebaseAnalyticsService`) and Crashlytics (`CrashReporting
 | `cosmetic_bought` | item, price | Feather purchase |
 | `cosmetic_equipped` | item, species | Item put on |
 | `gift_claimed` | gift, feathers | One-time gift with feathers (flags with 0 feathers aren't logged) |
+| `phase_complete` | phase, level | First clear of a phase's last level (hatchling, fledgling, songbird, chorus, flockLeader, maestro) |
+| `phase_chest_claimed` | phase, feathers, item | The phase chest paid out once (item is `none` when the themed outfit was already owned) |
 | `settings_changed` | setting, value | Each changed setting (theme, music, sound, haptics, reduce_motion, bold_silhouettes) |
 | `share_bird_card` | species | Share button on a species page |
 | `contact_us` | none | Contact us opened |
@@ -45,6 +47,8 @@ User properties: `highest_level`, `biome`, `bold_silhouettes`, `reduce_motion`, 
 Each param needs a custom definition before it shows in reports, and it only collects from the day it's created, so create these before release.
 
 Custom dimensions (event scope): `biome`, `reason`, `source`, `kind`, `species`, `item`, `setting`, `value`, `gift`, `puzzle_id`, `daily`, `twigs`, `sleepers`, `eggs`, `extra_branch`.
+
+To create (phases, Dec 2026): event-scoped dimension `phase`; `level`, `feathers` and `item` already exist.
 
 Custom metrics (event scope): `level`, `attempt`, `moves`, `min_moves`, `stars`, `seconds`, `seconds_to_first_move`, `undos`, `hints`, `moves_undone`, `streak`, `amount`, `price`, `feathers`, `levels`.
 

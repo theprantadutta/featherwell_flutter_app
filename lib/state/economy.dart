@@ -119,6 +119,15 @@ class WardrobeNotifier extends Notifier<Wardrobe> {
     return true;
   }
 
+  /// A free item from a reward (the phase chests); false if it was already owned.
+  bool grant(CosmeticItem item) {
+    if (state.owns(item)) return false;
+    state = Wardrobe(
+        owned: {...state.owned, item.id}, packs: state.packs, equipped: state.equipped);
+    if (!kAutopilot) ref.read(appStoreProvider).saveOwnedItem(item.id, source: 'grant');
+    return true;
+  }
+
   void unlockPack(OutfitPack pack) {
     if (state.packs.contains(pack)) return;
     state = Wardrobe(

@@ -130,7 +130,8 @@ abstract interface class AppStore {
   void saveLevel(int id, LevelRecord record);
   void addFeathers(int delta, {required String reason, String? ref});
   void saveDiscovered(Species species);
-  void saveOwnedItem(String itemId);
+  /// [source]: how it was acquired, as the backend records it (feathers, grant).
+  void saveOwnedItem(String itemId, {String source = 'feathers'});
   void saveOwnedPack(OutfitPack pack);
   void saveEquipped(Species species, AccessorySlot slot, String? itemId);
   void saveDaily(DailyRecord record);
@@ -203,7 +204,7 @@ final class MemoryAppStore implements AppStore {
     _queue('birdbook', SyncOps.op({'species': species.name}));
   }
   @override
-  void saveOwnedItem(String itemId) {
+  void saveOwnedItem(String itemId, {String source = 'feathers'}) {
     _set((s) => s.copyWith(ownedItems: {...s.ownedItems, itemId}));
     _queue('cosmetic', SyncOps.op({'item_id': itemId, 'source': 'feathers'}));
   }

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../engine/model/level.dart';
+import '../../../engine/model/phase.dart';
 import '../../../engine/model/piece.dart';
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -22,6 +23,7 @@ import '../../../data/levels/level_repository.dart';
 import '../../../state/daily.dart';
 import '../../../state/economy.dart';
 import '../../../state/game/hints.dart';
+import '../../../state/phase_rewards.dart';
 import '../../../state/rules/feathers.dart';
 import '../../../state/rules/hints.dart';
 import '../../../state/store.dart';
@@ -59,6 +61,8 @@ import '../../ads/rewarded.dart';
 import 'frame_stats.dart';
 import 'game_ads.dart';
 import 'level_complete_sheet.dart';
+import 'phase_complete_sheet.dart';
+import '../../common/phase_names.dart';
 import '../../common/reminder_ask.dart';
 import '../../../state/reminders/reminders_controller.dart';
 import 'pause_sheet.dart';
@@ -716,6 +720,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
     if (!widget.daily) ref.read(day0Provider).onLevelComplete(_level.id, DateTime.now());
     var feathers = 0;
     var gift = 0;
+    var bonus = 0;
+    PhaseChest? chest;
+    final phase = widget.daily ? null : Phase.of(_level.id);
     if (widget.daily) {
       feathers = ref.read(dailyProvider.notifier).complete(
             DailyRecord(
@@ -729,14 +736,25 @@ class _GameScreenState extends ConsumerState<GameScreen>
           );
     } else if (!kAutopilot) {
       final progress = ref.read(progressProvider);
+      final firstClear = !progress.completed(_level.id);
       feathers = featherPayout(
         birds: _level.board.pieces.length,
         stars: stars,
-        firstClear: !progress.completed(_level.id),
+        firstClear: firstClear,
       );
       ref
           .read(walletProvider.notifier)
           .earn(feathers, reason: 'level', source: '${_level.id}');
+      // Harder levels pay a little more on the first clear; it shows on its own line.
+      bonus = firstClear ? difficultyBonus(_level.difficulty) : 0;
+      ref
+          .read(walletProvider.notifier)
+          .earn(bonus, reason: 'difficulty_bonus', source: '${_level.id}');
+      feathers += bonus;
+      if (firstClear && phase != null && _level.id == phase.last) {
+        unawaited(ref.read(analyticsProvider).phaseComplete(phase: phase.name, level: _level.id));
+        chest = ref.read(phaseRewardsProvider).claim(phase);
+      }
       if (_level.id == FeatherRules.starterGiftLevel &&
           ref.read(giftsProvider.notifier).claim('level5', FeatherRules.starterGift)) {
         gift = FeatherRules.starterGift;
@@ -771,6 +789,11 @@ class _GameScreenState extends ConsumerState<GameScreen>
         reduceMotion: _reduceMotion,
         feathers: feathers,
         giftFeathers: gift,
+        difficultyBonus: bonus,
+        phaseLine: phase == null
+            ? null
+            : l10n.levelCompletePhase(
+                phaseName(l10n, phase), placeInPhase(phase, _level.id), phase.length),
         // No ads at all (no consent, unsupported): no offer, decided before the card lays out.
         onDoubleFeathers: kAutopilot || basePay <= 0 || !ref.read(adActionsProvider).enabled
             ? null
@@ -790,14 +813,27 @@ class _GameScreenState extends ConsumerState<GameScreen>
     final outMs = _reduceMotion ? 160 : uiClipDurationMs(spec, 'modal-out');
     await Future<void>.delayed(Duration(milliseconds: outMs.round() + 20));
     if (!mounted) return;
+    // A finished phase gets its own moment, and it takes this clear's ad slot.
+    final celebrated = chest != null &&
+        await showFeltModal<void>(
+          context,
+          reduceMotion: _reduceMotion,
+          builder: (c) => PhaseCompleteSheet(
+            chest: chest!,
+            reduceMotion: _reduceMotion,
+            onContinue: () => Navigator.of(c).pop(),
+          ),
+        ).then((_) => true);
+    if (!mounted) return;
     // The reminder soft ask at a good moment replaces this clear's ad slot.
     final asked = !kAutopilot &&
+        !celebrated &&
         (choice == 'home' || choice == 'next') &&
         (kReminderAskNow || widget.daily || (stars == 3 && _level.id >= 5)) &&
         await maybeAskForReminders(context, ref,
             source: widget.daily ? 'daily_song' : 'three_stars', reduceMotion: _reduceMotion);
     if (!mounted) return;
-    if (!kAutopilot && !asked && (choice == 'home' || choice == 'next')) {
+    if (!kAutopilot && !asked && !celebrated && (choice == 'home' || choice == 'next')) {
       await runLevelEndAd(context, ref,
           daily: widget.daily,
           levelId: _level.id,
@@ -1058,7 +1094,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
                         title: widget.daily
                             ? l10n.dailySongTitle
                             : l10n.levelTitle(_level.id),
-                        subtitle: _biomeName(l10n, _level.biome).toUpperCase(),
+                        subtitle: _hudSubtitle(l10n).toUpperCase(),
                       ),
                     ),
                   ),
@@ -1153,6 +1189,15 @@ class _GameScreenState extends ConsumerState<GameScreen>
         );
       }),
     );
+  }
+}
+
+/// Campaign levels show their phase and place in it; showcase boards keep the biome.
+extension on _GameScreenState {
+  String _hudSubtitle(AppLocalizations l10n) {
+    final phase = Phase.of(_level.id);
+    if (phase == null) return _biomeName(l10n, _level.biome);
+    return l10n.hudPhase(phaseName(l10n, phase), placeInPhase(phase, _level.id), phase.length);
   }
 }
 

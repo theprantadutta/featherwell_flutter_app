@@ -2385,6 +2385,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Later'**
   String get updateLater;
+
+  /// Name of the campaign phase "Hatchling" (a stage of a bird growing up).
+  ///
+  /// In en, this message translates to:
+  /// **'Hatchling'**
+  String get phaseHatchling;
+
+  /// Name of the campaign phase "Fledgling" (a stage of a bird growing up).
+  ///
+  /// In en, this message translates to:
+  /// **'Fledgling'**
+  String get phaseFledgling;
+
+  /// Name of the campaign phase "Songbird" (a stage of a bird growing up).
+  ///
+  /// In en, this message translates to:
+  /// **'Songbird'**
+  String get phaseSongbird;
+
+  /// Name of the campaign phase "Chorus" (a stage of a bird growing up).
+  ///
+  /// In en, this message translates to:
+  /// **'Chorus'**
+  String get phaseChorus;
+
+  /// Name of the campaign phase "Flock Leader" (a stage of a bird growing up).
+  ///
+  /// In en, this message translates to:
+  /// **'Flock Leader'**
+  String get phaseFlockLeader;
+
+  /// Name of the campaign phase "Maestro" (a stage of a bird growing up).
+  ///
+  /// In en, this message translates to:
+  /// **'Maestro'**
+  String get phaseMaestro;
+
+  /// One-line story for the "Hatchling" phase, on its celebration card and Home banner.
+  ///
+  /// In en, this message translates to:
+  /// **'First songs in the morning meadow'**
+  String get phaseTaglineHatchling;
+
+  /// One-line story for the "Fledgling" phase, on its celebration card and Home banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Wings open over the wildflowers'**
+  String get phaseTaglineFledgling;
+
+  /// One-line story for the "Songbird" phase, on its celebration card and Home banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Melodies among the blossoms'**
+  String get phaseTaglineSongbird;
+
+  /// One-line story for the "Chorus" phase, on its celebration card and Home banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Every branch joins in'**
+  String get phaseTaglineChorus;
+
+  /// One-line story for the "Flock Leader" phase, on its celebration card and Home banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Guiding the flock through golden woods'**
+  String get phaseTaglineFlockLeader;
+
+  /// One-line story for the "Maestro" phase, on its celebration card and Home banner.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole forest plays your song'**
+  String get phaseTaglineMaestro;
+
+  /// Game HUD subtitle under the level number: the phase and this level's place in it.
+  ///
+  /// In en, this message translates to:
+  /// **'{phase} · {number}/{total}'**
+  String hudPhase(String phase, int number, int total);
+
+  /// Level-complete card line under the title: the phase and this level's place in it.
+  ///
+  /// In en, this message translates to:
+  /// **'{phase} · {number} of {total}'**
+  String levelCompletePhase(String phase, int number, int total);
+
+  /// Level-complete card: extra feathers for a harder level (already in the feather total).
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount} difficulty bonus'**
+  String difficultyBonus(int amount);
+
+  /// Celebration card title after the last level of a phase.
+  ///
+  /// In en, this message translates to:
+  /// **'{phase} complete!'**
+  String phaseCompleteTitle(String phase);
+
+  /// Celebration card: the phase that opens next and where it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {phase} · {biome}'**
+  String phaseNext(String phase, String biome);
+
+  /// Celebration card after the last phase (Maestro).
+  ///
+  /// In en, this message translates to:
+  /// **'From Hatchling to Maestro. The whole forest is yours.'**
+  String get phaseFinal;
+
+  /// Celebration card: feathers from the phase chest.
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount} feathers'**
+  String phaseChestFeathers(int amount);
+
+  /// Celebration card: a themed outfit from the phase chest.
+  ///
+  /// In en, this message translates to:
+  /// **'New outfit: {item}'**
+  String phaseChestItem(String item);
+
+  /// Button that closes the phase celebration card.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get phaseContinue;
+
+  /// Home phase banner: which phase this is.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase {number} of {count}'**
+  String phaseBannerProgress(int number, int count);
+
+  /// Home phase banner: levels cleared in this phase.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total}'**
+  String phaseBannerCleared(int done, int total);
+
+  /// Home phase banner: feathers in the chest at the end of this phase.
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount}'**
+  String phaseBannerChest(int amount);
+
+  /// Screen-reader label for the chest on the Home phase banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest at the end of this phase: {amount} feathers'**
+  String phaseBannerChestSemantics(int amount);
+
+  /// Home phase banner once all six phases are done.
+  ///
+  /// In en, this message translates to:
+  /// **'Every phase complete'**
+  String get phaseBannerAllDone;
+
+  /// Small line on a phase signpost on the Home map.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase {number}'**
+  String phaseSignNumber(int number);
 }
 
 class _AppLocalizationsDelegate
