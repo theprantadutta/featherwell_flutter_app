@@ -259,11 +259,11 @@ final class DriftAppStore implements AppStore {
   }
 
   @override
-  void saveOwnedItem(String itemId) {
+  void saveOwnedItem(String itemId, {String source = 'feathers'}) {
     _update(ownedItems: {..._snapshot.ownedItems, itemId});
     _write('owned item', () async {
       await db.into(db.cosmeticsOwned).insertOnConflictUpdate(CosmeticsOwnedCompanion.insert(itemId: itemId));
-      await _op('cosmetic', {'item_id': itemId, 'source': 'feathers'});
+      await _op('cosmetic', {'item_id': itemId, 'source': source});
     });
   }
 

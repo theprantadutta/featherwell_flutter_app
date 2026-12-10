@@ -35,8 +35,15 @@ class LevelPill extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(title, style: text.number),
-                  Text(subtitle.toUpperCase(), style: text.overline),
+                  // One line each; long phase names shrink instead of wrapping.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(title, maxLines: 1, style: text.number),
+                  ),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(subtitle.toUpperCase(), maxLines: 1, style: text.overline),
+                  ),
                 ],
               ),
             ),

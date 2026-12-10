@@ -35,6 +35,8 @@ class LevelCompleteSheet extends StatefulWidget {
     this.autoNextAfter,
     this.feathers = 0,
     this.giftFeathers = 0,
+    this.difficultyBonus = 0,
+    this.phaseLine,
     this.onDoubleFeathers,
     this.doubleReady,
     this.title,
@@ -46,6 +48,12 @@ class LevelCompleteSheet extends StatefulWidget {
 
   /// A one-time gift shown on its own line (the level-5 starter gift).
   final int giftFeathers;
+
+  /// Feathers already in [feathers] for a harder level, shown on their own line.
+  final int difficultyBonus;
+
+  /// "Hatchling · 7 of 10" under the title; null for the Daily Song and showcase boards.
+  final String? phaseLine;
 
   /// Plays a rewarded video; true when it paid the feathers again.
   final Future<bool> Function()? onDoubleFeathers;
@@ -197,6 +205,15 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
                   style: text.displayXl.copyWith(color: colors.ink),
                   textAlign: TextAlign.center,
                 ),
+                if (widget.phaseLine != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      widget.phaseLine!,
+                      textAlign: TextAlign.center,
+                      style: text.label.copyWith(color: colors.inkMuted),
+                    ),
+                  ),
                 if (widget.feathers > 0) ...[
                   const SizedBox(height: 12),
                   // The double offer sits beside the pill so the card never grows taller.
@@ -214,6 +231,18 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
                     ),
                   ),
                 ],
+                // Laid out from the start and faded in, so the card never grows mid-sequence.
+                if (widget.difficultyBonus > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Opacity(
+                      opacity: ((t - 2100) / 250).clamp(0.0, 1.0),
+                      child: Text(
+                        l10n.difficultyBonus(widget.difficultyBonus),
+                        style: text.bodyS.copyWith(color: colors.feather),
+                      ),
+                    ),
+                  ),
                 if (widget.giftFeathers > 0 && t >= 2100)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),

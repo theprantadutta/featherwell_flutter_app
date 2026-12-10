@@ -1388,4 +1388,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateLater => 'Later';
+
+  @override
+  String get phaseHatchling => 'Hatchling';
+
+  @override
+  String get phaseFledgling => 'Fledgling';
+
+  @override
+  String get phaseSongbird => 'Songbird';
+
+  @override
+  String get phaseChorus => 'Chorus';
+
+  @override
+  String get phaseFlockLeader => 'Flock Leader';
+
+  @override
+  String get phaseMaestro => 'Maestro';
+
+  @override
+  String get phaseTaglineHatchling => 'First songs in the morning meadow';
+
+  @override
+  String get phaseTaglineFledgling => 'Wings open over the wildflowers';
+
+  @override
+  String get phaseTaglineSongbird => 'Melodies among the blossoms';
+
+  @override
+  String get phaseTaglineChorus => 'Every branch joins in';
+
+  @override
+  String get phaseTaglineFlockLeader =>
+      'Guiding the flock through golden woods';
+
+  @override
+  String get phaseTaglineMaestro => 'The whole forest plays your song';
+
+  @override
+  String hudPhase(String phase, int number, int total) {
+    return '$phase · $number/$total';
+  }
+
+  @override
+  String levelCompletePhase(String phase, int number, int total) {
+    return '$phase · $number of $total';
+  }
+
+  @override
+  String difficultyBonus(int amount) {
+    return '+$amount difficulty bonus';
+  }
+
+  @override
+  String phaseCompleteTitle(String phase) {
+    return '$phase complete!';
+  }
+
+  @override
+  String phaseNext(String phase, String biome) {
+    return 'Next: $phase · $biome';
+  }
+
+  @override
+  String get phaseFinal =>
+      'From Hatchling to Maestro. The whole forest is yours.';
+
+  @override
+  String phaseChestFeathers(int amount) {
+    return '+$amount feathers';
+  }
+
+  @override
+  String phaseChestItem(String item) {
+    return 'New outfit: $item';
+  }
+
+  @override
+  String get phaseContinue => 'Continue';
+
+  @override
+  String phaseBannerProgress(int number, int count) {
+    return 'Phase $number of $count';
+  }
+
+  @override
+  String phaseBannerCleared(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String phaseBannerChest(int amount) {
+    return '+$amount';
+  }
+
+  @override
+  String phaseBannerChestSemantics(int amount) {
+    return 'Chest at the end of this phase: $amount feathers';
+  }
+
+  @override
+  String get phaseBannerAllDone => 'Every phase complete';
+
+  @override
+  String phaseSignNumber(int number) {
+    return 'Phase $number';
+  }
 }
