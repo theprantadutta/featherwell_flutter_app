@@ -225,17 +225,24 @@ class _ChestPainter extends CustomPainter {
         Paint()..color = gold);
     _stitch(canvas, body.deflate(5), colors.stitchOnColor);
 
-    // The lid pivots on its back edge.
-    canvas.save();
-    canvas.translate(w / 2, h * 0.48);
-    canvas.rotate(-0.95 * open);
-    final lid = RRect.fromRectAndCorners(Rect.fromLTWH(-w * 0.38, -h * 0.2, w * 0.76, h * 0.2),
-        topLeft: const Radius.circular(22), topRight: const Radius.circular(22));
+    // Seen from the front, an opening lid lifts and tips back: it rises and flattens, showing the glow inside.
+    if (open > 0) {
+      final mouth = RRect.fromRectAndRadius(
+          Rect.fromLTWH(w * 0.16, h * 0.42, w * 0.68, h * 0.1 * open), const Radius.circular(6));
+      canvas.drawRRect(mouth, Paint()..color = const Color(0xFF4A2A14));
+      canvas.drawRRect(mouth.deflate(2), Paint()..color = gold.withValues(alpha: 0.8 * open));
+    }
+    final lift = h * 0.2 * open;
+    final squash = 1 - 0.55 * open;
+    final lidH = h * 0.22 * squash;
+    final lid = RRect.fromRectAndCorners(Rect.fromLTWH(w * 0.12, h * 0.48 - lidH - lift, w * 0.76, lidH),
+        topLeft: Radius.circular(22 * squash + 4), topRight: Radius.circular(22 * squash + 4),
+        bottomLeft: const Radius.circular(4), bottomRight: const Radius.circular(4));
     canvas.drawRRect(lid.shift(const Offset(0, 3)), Paint()..color = woodDark);
-    canvas.drawRRect(lid, Paint()..color = wood);
-    canvas.drawRect(Rect.fromLTWH(-w * 0.38, -h * 0.07, w * 0.76, h * 0.05), Paint()..color = gold);
-    _stitch(canvas, lid.deflate(5), colors.stitchOnColor);
-    canvas.restore();
+    canvas.drawRRect(lid, Paint()..color = Color.lerp(wood, woodDark, 0.35 * open)!);
+    canvas.drawRect(
+        Rect.fromLTWH(w * 0.12, lid.bottom - lidH * 0.35, w * 0.76, lidH * 0.2), Paint()..color = gold);
+    _stitch(canvas, lid.deflate(4), colors.stitchOnColor);
   }
 
   void _stitch(Canvas canvas, RRect r, Color color) {

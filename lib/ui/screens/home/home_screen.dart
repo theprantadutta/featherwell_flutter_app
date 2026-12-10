@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/cosmetics/catalog.dart';
 import '../../../engine/model/level.dart';
+import '../../../engine/model/phase.dart';
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../state/daily.dart';
@@ -19,6 +20,7 @@ import '../../../state/services.dart';
 import '../../../state/settings.dart';
 import '../../birds/bird_preview.dart';
 import '../../common/felt_snack.dart';
+import '../../common/phase_names.dart';
 import '../../felt/felt_button.dart';
 import '../../felt/felt_card.dart';
 import '../../felt/felt_star.dart';
@@ -30,6 +32,7 @@ import '../../theme/tokens.dart';
 import 'free_feathers_pill.dart';
 import 'home_ambience.dart';
 import 'home_map.dart';
+import 'phase_banner.dart';
 
 /// Launch species plus the coming-soon Birdbook slots.
 const birdbookTotal = 12;
@@ -162,7 +165,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         final geometry = HomeMapGeometry(
           width: width,
           levels: length,
-          topPad: media.padding.top + 120,
+          // Room for the top row and the phase banner under it.
+          topPad: media.padding.top + 200,
           bottomPad: media.padding.bottom + 250,
         );
         final scene = _sceneFor(geometry, night, current);
@@ -205,6 +209,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                       for (final b in Biome.values)
                         _biomeSign(context, geometry, b, scene.locked(b)),
+                      // Phases that start mid-biome get their own smaller sign.
+                      for (final p in Phase.values)
+                        if (p.first != HomeMapGeometry.firstLevel(p.biome))
+                          _phaseSign(context, geometry, p, locked: current < p.first),
                       for (var id = 1; id <= length; id++)
                         _node(context, geometry, id, current, progress),
                     ],
@@ -265,6 +273,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     onPressed: () => context.push(Routes.settings),
                   ),
                 ],
+              ),
+            ),
+            // The journey at a glance: phase, progress and the chest at its end.
+            Positioned(
+              top: media.padding.top + 12 + 52 + 10,
+              left: math.max(16, (width - 640) / 2),
+              right: math.max(16, (width - 640) / 2),
+              child: PhaseBanner(
+                current: current,
+                highestCompleted: progress.highestCompleted,
+                claimedChests: ref.watch(giftsProvider),
               ),
             ),
             // Cards and Play stay phone-width on tablets.
@@ -382,6 +401,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           name: biomeName(l10n, b),
           locked: locked,
           unlockText: l10n.homeBiomeUnlocks(first),
+          phaseLine: _phaseLine(l10n, Phase.of(first)!),
+        ),
+      ),
+    );
+  }
+
+  String _phaseLine(AppLocalizations l10n, Phase p) =>
+      '${l10n.phaseSignNumber(p.index + 1)} · ${phaseName(l10n, p)}';
+
+  /// A small felt sign beside the first node of a phase that starts mid-biome.
+  Widget _phaseSign(BuildContext context, HomeMapGeometry geometry, Phase p, {required bool locked}) {
+    final l10n = AppLocalizations.of(context);
+    final node = geometry.nodeCenter(p.first);
+    const signWidth = 170.0;
+    // Opposite side of the path from this node, clear of the swing.
+    final onRight = node.dx < geometry.width / 2;
+    final room = (geometry.width - geometry.pathSpan) / 2;
+    final x = (onRight ? geometry.width - room - signWidth - 4 : room + 4)
+        .clamp(8.0, geometry.width - signWidth - 8);
+    return Positioned(
+      left: x,
+      top: geometry.yTop(node.dy) - 34,
+      width: signWidth,
+      child: Center(
+        child: _BiomeSign(
+          name: phaseName(l10n, p),
+          locked: locked,
+          unlockText: l10n.homeBiomeUnlocks(p.first),
+          phaseLine: l10n.phaseSignNumber(p.index + 1),
+          small: true,
         ),
       ),
     );
@@ -514,10 +563,22 @@ String biomeName(AppLocalizations l10n, Biome b) => switch (b) {
 
 /// A felt signboard at the start of each biome; locked ones say when they open.
 class _BiomeSign extends StatelessWidget {
-  const _BiomeSign({required this.name, required this.locked, required this.unlockText});
+  const _BiomeSign({
+    required this.name,
+    required this.locked,
+    required this.unlockText,
+    this.phaseLine,
+    this.small = false,
+  });
   final String name;
   final bool locked;
   final String unlockText;
+
+  /// "Phase 2 · Fledgling": which phase starts here.
+  final String? phaseLine;
+
+  /// Phase signs inside a biome are a size down from the biome signs.
+  final bool small;
 
   @override
   Widget build(BuildContext context) {
@@ -554,11 +615,18 @@ class _BiomeSign extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       child: Text(name,
                           maxLines: 1,
-                          style: text.headline.copyWith(fontSize: 17, color: c.ink)),
+                          style: text.headline.copyWith(fontSize: small ? 15 : 17, color: c.ink)),
                     ),
                   ),
                 ],
               ),
+              if (phaseLine != null)
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(phaseLine!,
+                      maxLines: 1,
+                      style: text.caption.copyWith(color: c.feather, fontWeight: FontWeight.w700)),
+                ),
               if (locked)
                 Text(unlockText,
                     style: text.caption.copyWith(color: c.inkMuted)),
