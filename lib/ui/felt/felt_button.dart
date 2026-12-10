@@ -77,7 +77,7 @@ class FeltButton extends StatelessWidget {
       builder: (context, depth) {
         final edgeH = enabled ? 6 - 4 * depth : 0.0;
         return Padding(
-          padding: EdgeInsets.only(bottom: 6 - edgeH),
+          padding: EdgeInsets.only(bottom: enabled ? 6 - edgeH : 0),
           child: Container(
             height: height,
             constraints: BoxConstraints(minWidth: expand ? double.infinity : 0),

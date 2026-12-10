@@ -194,4 +194,32 @@ void main() {
     expect(find.text('+ 34'), findsOneWidget);
     expect(errors.map((e) => e.exceptionAsString()), isEmpty);
   });
+
+  testWidgets('level complete keeps its height when Next and Double turn on', (tester) async {
+    await _pump(
+      tester,
+      _overBoard(LevelCompleteSheet(
+        spec: spec,
+        levelNumber: 7,
+        stars: 3,
+        moves: 14,
+        threeStarMoves: 16,
+        feathers: 34,
+        difficultyBonus: 10,
+        phaseLine: 'Hatchling · 7 of 10',
+        onDoubleFeathers: () async => true,
+        onNext: () {},
+        onReplay: () {},
+        onHome: () {},
+      )),
+      const Size(360, 640),
+      false,
+    );
+    final heights = <double>{};
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+      heights.add(tester.getSize(find.byType(LevelCompleteSheet)).height);
+    }
+    expect(heights, hasLength(1));
+  });
 }
