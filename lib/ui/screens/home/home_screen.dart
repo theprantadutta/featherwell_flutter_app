@@ -77,9 +77,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (!_scroll.hasClients) return;
     final target = offset.clamp(0.0, _scroll.position.maxScrollExtent);
     if (animate && !_reduce) {
-      _scroll.animateTo(target,
-          duration: const Duration(milliseconds: 1400),
-          curve: MotionCurves.feltInout);
+      _scroll.animateTo(
+        target,
+        duration: const Duration(milliseconds: 1400),
+        curve: MotionCurves.feltInout,
+      );
     } else {
       _scroll.jumpTo(target);
     }
@@ -87,15 +89,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _maybeTravel(Biome current, HomeMapGeometry geometry, double viewport) {
     // Persisted once per biome, so it survives restarts.
-    final first = ref.read(giftsProvider.notifier).claim('map-biome:${current.name}', 0);
+    final first = ref
+        .read(giftsProvider.notifier)
+        .claim('map-biome:${current.name}', 0);
     if (!first || current == Biome.meadow) return;
     setState(() => _travelTo = current);
     final from = geometry.bandStart(current) - viewport * 0.9;
     _scrollTo(from);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _scrollTo(geometry.scrollOffsetFor(
-          ref.read(progressProvider).current, viewport),
-          animate: true);
+      _scrollTo(
+        geometry.scrollOffsetFor(ref.read(progressProvider).current, viewport),
+        animate: true,
+      );
     });
     _travelTimer?.cancel();
     _travelTimer = Timer(const Duration(milliseconds: 2600), () {
@@ -107,9 +112,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final audio = ref.read(audioProvider).value;
     if (audio == null || _musicStarted) return;
     _musicStarted = true;
-    unawaited(audio.music.start(biome.name).then((_) {
-      if (mounted) audio.music.setStems(const ['robin', 'bluebird']);
-    }));
+    unawaited(
+      audio.music.start(biome.name).then((_) {
+        if (mounted) audio.music.setStems(const ['robin', 'bluebird']);
+      }),
+    );
   }
 
   void _play() => context.push(Routes.play);
@@ -148,223 +155,262 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final feathers = ref.watch(walletProvider);
     final found = ref.watch(birdbookProvider).length;
     final daily = ref.watch(dailyProvider);
-    final length =
-        ref.watch(levelCatalogProvider).value?.campaignLength ?? 150;
+    final length = ref.watch(levelCatalogProvider).value?.campaignLength ?? 150;
     final current = progress.current.clamp(1, length);
     final biome = biomeOfLevel(current);
-    final reduce = ref.watch(settingsProvider.select((s) => s.reduceMotion)) ||
+    final reduce =
+        ref.watch(settingsProvider.select((s) => s.reduceMotion)) ||
         MediaQuery.of(context).disableAnimations;
     if (ref.watch(audioProvider).hasValue) _startMusic(biome);
     final media = MediaQuery.of(context);
 
     return Scaffold(
       backgroundColor: c.bg,
-      body: LayoutBuilder(builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final viewport = constraints.maxHeight;
-        final geometry = HomeMapGeometry(
-          width: width,
-          levels: length,
-          // Room for the top row and the phase banner under it.
-          topPad: media.padding.top + 200,
-          bottomPad: media.padding.bottom + 250,
-        );
-        final scene = _sceneFor(geometry, night, current);
-        final first = _scrolledFor == null;
-        // A cloud pull or account switch can move the current level by many; follow it.
-        if (first || (current - _scrolledFor!).abs() > 1) {
-          _scrolledFor = current;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            _scrollTo(geometry.scrollOffsetFor(current, viewport));
-            if (first) _maybeTravel(biome, geometry, viewport);
-          });
-        }
-        return Stack(
-          children: [
-            Positioned.fill(
-              child: HomeSky(scene: scene, scroll: _scroll, topInset: media.padding.top),
-            ),
-            Positioned.fill(
-              child: SingleChildScrollView(
-                controller: _scroll,
-                reverse: true,
-                child: SizedBox(
-                  width: width,
-                  height: geometry.height,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(child: HomeMapScenery(scene: scene)),
-                      for (final perch in scene.perches)
-                        Positioned(
-                          left: perch.at.dx - 22,
-                          top: perch.at.dy - 40,
-                          child: IgnorePointer(
-                            child: BirdPreview(
-                              species: perch.species,
-                              size: 44,
-                              animate: false,
-                              facesLeft: perch.facesLeft,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final viewport = constraints.maxHeight;
+          final geometry = HomeMapGeometry(
+            width: width,
+            levels: length,
+            // Room for the top row and the phase banner under it.
+            topPad: media.padding.top + 200,
+            bottomPad: media.padding.bottom + 250,
+          );
+          final scene = _sceneFor(geometry, night, current);
+          final first = _scrolledFor == null;
+          // A cloud pull or account switch can move the current level by many; follow it.
+          if (first || (current - _scrolledFor!).abs() > 1) {
+            _scrolledFor = current;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _scrollTo(geometry.scrollOffsetFor(current, viewport));
+              if (first) _maybeTravel(biome, geometry, viewport);
+            });
+          }
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: HomeSky(
+                  scene: scene,
+                  scroll: _scroll,
+                  topInset: media.padding.top,
+                ),
+              ),
+              // The map dissolves under the top bar and phase banner instead of being sliced by their edges.
+              Positioned.fill(
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (bounds) {
+                    final clear = media.padding.top + 150;
+                    final solid = media.padding.top + 240;
+                    return LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: const [Color(0x00000000), Color(0xFF000000)],
+                      stops: [clear / bounds.height, solid / bounds.height],
+                    ).createShader(bounds);
+                  },
+                  child: SingleChildScrollView(
+                    controller: _scroll,
+                    reverse: true,
+                    child: SizedBox(
+                      width: width,
+                      height: geometry.height,
+                      child: Stack(
+                        children: [
+                          Positioned.fill(child: HomeMapScenery(scene: scene)),
+                          for (final perch in scene.perches)
+                            Positioned(
+                              left: perch.at.dx - 22,
+                              top: perch.at.dy - 40,
+                              child: IgnorePointer(
+                                child: BirdPreview(
+                                  species: perch.species,
+                                  size: 44,
+                                  animate: false,
+                                  facesLeft: perch.facesLeft,
+                                ),
+                              ),
+                            ),
+                          for (final b in Biome.values)
+                            _biomeSign(context, geometry, b, scene.locked(b)),
+                          // Phases that start mid-biome get their own smaller sign.
+                          for (final p in Phase.values)
+                            if (p.first != HomeMapGeometry.firstLevel(p.biome))
+                              _phaseSign(
+                                context,
+                                geometry,
+                                p,
+                                locked: current < p.first,
+                              ),
+                          for (var id = 1; id <= length; id++)
+                            _node(context, geometry, id, current, progress),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: HomeAmbience(
+                    scroll: _scroll,
+                    geometry: geometry,
+                    night: night,
+                    reduceMotion: reduce,
+                  ),
+                ),
+              ),
+              Positioned(
+                top: media.padding.top + 12,
+                left: 16,
+                right: 16,
+                child: Row(
+                  children: [
+                    // Counters take the spare width, so the buttons sit flush top right.
+                    Expanded(
+                      child: Row(
+                        children: [
+                          CounterPill(
+                            value: NumberFormat.decimalPattern('en_US')
+                                .format(feathers),
+                            semanticLabel: l10n.homeFeathers('$feathers'),
+                            reduceMotion: reduce,
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: FreeFeathersPill(
+                                reduceMotion: reduce,
+                                toastBottom: _cardsTop,
+                              ),
                             ),
                           ),
-                        ),
-                      for (final b in Biome.values)
-                        _biomeSign(context, geometry, b, scene.locked(b)),
-                      // Phases that start mid-biome get their own smaller sign.
-                      for (final p in Phase.values)
-                        if (p.first != HomeMapGeometry.firstLevel(p.biome))
-                          _phaseSign(context, geometry, p, locked: current < p.first),
-                      for (var id = 1; id <= length; id++)
-                        _node(context, geometry, id, current, progress),
-                    ],
-                  ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    FeltIconButton(
+                      icon: 'bag',
+                      round: true,
+                      semanticLabel: l10n.homeStore,
+                      reduceMotion: reduce,
+                      onPressed: () => context.push(Routes.store),
+                    ),
+                    const SizedBox(width: 10),
+                    FeltIconButton(
+                      icon: 'settings',
+                      round: true,
+                      semanticLabel: l10n.homeSettings,
+                      reduceMotion: reduce,
+                      onPressed: () => context.push(Routes.settings),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            Positioned.fill(
-              child: IgnorePointer(
-                child: HomeAmbience(
-                  scroll: _scroll,
-                  geometry: geometry,
-                  night: night,
-                  reduceMotion: reduce,
-                ),
-              ),
-            ),
-            Positioned(
-              top: media.padding.top + 12,
-              left: 16,
-              right: 16,
-              child: Row(
-                children: [
-                  // Counters take the spare width, so the buttons sit flush top right.
-                  Expanded(
-                    child: Row(
-                      children: [
-                        CounterPill(
-                          value: NumberFormat.decimalPattern('en_US').format(feathers),
-                          semanticLabel: l10n.homeFeathers('$feathers'),
-                          reduceMotion: reduce,
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: FreeFeathersPill(reduceMotion: reduce, toastBottom: _cardsTop),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  FeltIconButton(
-                    icon: 'bag',
-                    round: true,
-                    semanticLabel: l10n.homeStore,
-                    reduceMotion: reduce,
-                    onPressed: () => context.push(Routes.store),
-                  ),
-                  const SizedBox(width: 10),
-                  FeltIconButton(
-                    icon: 'settings',
-                    round: true,
-                    semanticLabel: l10n.homeSettings,
-                    reduceMotion: reduce,
-                    onPressed: () => context.push(Routes.settings),
-                  ),
-                ],
-              ),
-            ),
-            // The journey at a glance: phase, progress and the chest at its end.
-            Positioned(
-              top: media.padding.top + 12 + 52 + 10,
-              left: math.max(16, (width - 640) / 2),
-              right: math.max(16, (width - 640) / 2),
-              child: PhaseBanner(
-                current: current,
-                highestCompleted: progress.highestCompleted,
-                claimedChests: ref.watch(giftsProvider),
-              ),
-            ),
-            // Cards and Play stay phone-width on tablets.
-            Positioned(
-              left: math.max(16, (width - 640) / 2),
-              right: math.max(16, (width - 640) / 2),
-              bottom: media.padding.bottom + 16,
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: 104,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          flex: 5,
-                          child: _HomeCard(
-                            icon: progress.dailyUnlocked ? 'calendar' : 'lock',
-                            iconTint: c.star,
-                            title: l10n.homeDailySong,
-                            subtitle: progress.dailyUnlocked
-                                ? l10n.homeStreak(daily.streakOn(DateTime.now()))
-                                : l10n.homeDailyLocked,
-                            locked: !progress.dailyUnlocked,
-                            onTap: () => progress.dailyUnlocked
-                                ? context.push(Routes.daily)
-                                : showFeltSnack(context, l10n.homeDailyLocked,
-                                    bottom: _cardsTop),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          flex: 5,
-                          child: _HomeCard(
-                            icon: 'book',
-                            iconTint: c.secondary,
-                            title: l10n.homeBirdbook,
-                            subtitle: l10n.homeBirdbookCount(found, birdbookTotal),
-                            onTap: () => context.push(Routes.birdbook),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          flex: 4,
-                          child: _HomeCard(
-                            icon: 'hanger',
-                            iconTint: c.primary,
-                            vertical: true,
-                            title: l10n.homeWardrobe,
-                            onTap: () => context.push(Routes.wardrobe),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  FeltButton(
-                    label: l10n.homePlayLevel(current),
-                    icon: 'play',
-                    expand: true,
-                    reduceMotion: reduce,
-                    onPressed: _play,
-                  ),
-                ],
-              ),
-            ),
-            if (_travelTo != null)
+              // The journey at a glance: phase, progress and the chest at its end.
               Positioned(
-                top: media.padding.top + 90,
-                left: 24,
-                right: 24,
-                child: IgnorePointer(
-                  child: _TravelBanner(
-                    text: l10n.homeNewBiome(biomeName(l10n, _travelTo!)),
-                    reduceMotion: reduce,
-                  ),
+                top: media.padding.top + 12 + 52 + 10,
+                left: math.max(16, (width - 640) / 2),
+                right: math.max(16, (width - 640) / 2),
+                child: PhaseBanner(
+                  current: current,
+                  highestCompleted: progress.highestCompleted,
+                  claimedChests: ref.watch(giftsProvider),
                 ),
               ),
-          ],
-        );
-      }),
+              // Cards and Play stay phone-width on tablets.
+              Positioned(
+                left: math.max(16, (width - 640) / 2),
+                right: math.max(16, (width - 640) / 2),
+                bottom: media.padding.bottom + 16,
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: 104,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            flex: 5,
+                            child: _HomeCard(
+                              icon: progress.dailyUnlocked
+                                  ? 'calendar'
+                                  : 'lock',
+                              iconTint: c.star,
+                              title: l10n.homeDailySong,
+                              subtitle: progress.dailyUnlocked
+                                  ? l10n.homeStreak(
+                                      daily.streakOn(DateTime.now()),
+                                    )
+                                  : l10n.homeDailyLocked,
+                              locked: !progress.dailyUnlocked,
+                              onTap: () => progress.dailyUnlocked
+                                  ? context.push(Routes.daily)
+                                  : showFeltSnack(
+                                      context,
+                                      l10n.homeDailyLocked,
+                                      bottom: _cardsTop,
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            flex: 5,
+                            child: _HomeCard(
+                              icon: 'book',
+                              iconTint: c.secondary,
+                              title: l10n.homeBirdbook,
+                              subtitle: l10n.homeBirdbookCount(
+                                found,
+                                birdbookTotal,
+                              ),
+                              onTap: () => context.push(Routes.birdbook),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            flex: 4,
+                            child: _HomeCard(
+                              icon: 'hanger',
+                              iconTint: c.primary,
+                              vertical: true,
+                              title: l10n.homeWardrobe,
+                              onTap: () => context.push(Routes.wardrobe),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    FeltButton(
+                      label: l10n.homePlayLevel(current),
+                      icon: 'play',
+                      expand: true,
+                      reduceMotion: reduce,
+                      onPressed: _play,
+                    ),
+                  ],
+                ),
+              ),
+              if (_travelTo != null)
+                Positioned(
+                  top: media.padding.top + 90,
+                  left: 24,
+                  right: 24,
+                  child: IgnorePointer(
+                    child: _TravelBanner(
+                      text: l10n.homeNewBiome(biomeName(l10n, _travelTo!)),
+                      reduceMotion: reduce,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -376,19 +422,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     };
   }
 
-  Widget _biomeSign(BuildContext context, HomeMapGeometry geometry, Biome b, bool locked) {
+  Widget _biomeSign(
+    BuildContext context,
+    HomeMapGeometry geometry,
+    Biome b,
+    bool locked,
+  ) {
     final l10n = AppLocalizations.of(context);
     final first = HomeMapGeometry.firstLevel(b);
     final node = geometry.nodeCenter(first);
     // Sit on the side away from the nearby nodes.
-    final nearby = [for (var id = first - 1; id <= first + 2; id++) geometry.nodeCenter(id.clamp(1, geometry.levels)).dx];
+    final nearby = [
+      for (var id = first - 1; id <= first + 2; id++)
+        geometry.nodeCenter(id.clamp(1, geometry.levels)).dx,
+    ];
     final pathX = nearby.reduce((a, b) => a + b) / nearby.length;
     const signWidth = 220.0;
     final room = (geometry.width - geometry.pathSpan) / 2;
-    final x = (pathX > geometry.width / 2
-            ? room + 12
-            : geometry.width - room - signWidth - 12)
-        .clamp(12.0, geometry.width - signWidth - 12);
+    final x =
+        (pathX > geometry.width / 2
+                ? room + 12
+                : geometry.width - room - signWidth - 12)
+            .clamp(12.0, geometry.width - signWidth - 12);
     final y = b == Biome.meadow
         ? geometry.yTop(node.dy) - 150
         : geometry.yTop(geometry.bandStart(b)) - 40;
@@ -411,7 +466,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       '${l10n.phaseSignNumber(p.index + 1)} · ${phaseName(l10n, p)}';
 
   /// A small felt sign beside the first node of a phase that starts mid-biome.
-  Widget _phaseSign(BuildContext context, HomeMapGeometry geometry, Phase p, {required bool locked}) {
+  Widget _phaseSign(
+    BuildContext context,
+    HomeMapGeometry geometry,
+    Phase p, {
+    required bool locked,
+  }) {
     final l10n = AppLocalizations.of(context);
     final node = geometry.nodeCenter(p.first);
     const signWidth = 170.0;
@@ -436,8 +496,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _node(BuildContext context, HomeMapGeometry geometry, int id,
-      int current, Progress progress) {
+  Widget _node(
+    BuildContext context,
+    HomeMapGeometry geometry,
+    int id,
+    int current,
+    Progress progress,
+  ) {
     final l10n = AppLocalizations.of(context);
     final c = FeltColors.of(context);
     final text = FeltTextStyles.of(context);
@@ -460,8 +525,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           boxShadow: Elevations.e2.shadows(c.primaryEdge, c.shadow),
         ),
         alignment: Alignment.center,
-        child: Text('$id',
-            style: text.number.copyWith(color: c.onPrimary, fontSize: 28)),
+        child: Text(
+          '$id',
+          style: text.number.copyWith(color: c.onPrimary, fontSize: 28),
+        ),
       );
     } else if (done || near || id < current) {
       body = Container(
@@ -476,9 +543,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           fit: BoxFit.scaleDown,
           child: Padding(
             padding: const EdgeInsets.all(6),
-            child: Text('$id',
-                style: text.number.copyWith(
-                    fontSize: 18, color: near ? c.inkFaint : c.ink)),
+            child: Text(
+              '$id',
+              style: text.number.copyWith(
+                fontSize: 18,
+                color: near ? c.inkFaint : c.ink,
+              ),
+            ),
           ),
         ),
       );
@@ -511,15 +582,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           onTap: isCurrent
               ? _play
               : done
-                  ? () => context.push(Routes.playLevel(id))
-                  : null,
+              ? () => context.push(Routes.playLevel(id))
+              : null,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
               SizedBox(
                 width: size,
                 height: size,
-                child: isCurrent ? _Pulse(reduceMotion: _reduce, child: body) : body,
+                child: isCurrent
+                    ? _Pulse(reduceMotion: _reduce, child: body)
+                    : body,
               ),
               if (done)
                 Positioned(
@@ -556,10 +629,10 @@ Biome biomeOfLevel(int id) =>
     id <= 30 ? Biome.meadow : (id <= 80 ? Biome.blossom : Biome.autumn);
 
 String biomeName(AppLocalizations l10n, Biome b) => switch (b) {
-      Biome.meadow => l10n.biomeMeadow,
-      Biome.blossom => l10n.biomeBlossom,
-      Biome.autumn => l10n.biomeAutumn,
-    };
+  Biome.meadow => l10n.biomeMeadow,
+  Biome.blossom => l10n.biomeBlossom,
+  Biome.autumn => l10n.biomeAutumn,
+};
 
 /// A felt signboard at the start of each biome; locked ones say when they open.
 class _BiomeSign extends StatelessWidget {
@@ -613,9 +686,14 @@ class _BiomeSign extends StatelessWidget {
                   Flexible(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(name,
-                          maxLines: 1,
-                          style: text.headline.copyWith(fontSize: small ? 15 : 17, color: c.ink)),
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        style: text.headline.copyWith(
+                          fontSize: small ? 15 : 17,
+                          color: c.ink,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -623,13 +701,20 @@ class _BiomeSign extends StatelessWidget {
               if (phaseLine != null)
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(phaseLine!,
-                      maxLines: 1,
-                      style: text.caption.copyWith(color: c.feather, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    phaseLine!,
+                    maxLines: 1,
+                    style: text.caption.copyWith(
+                      color: c.feather,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               if (locked)
-                Text(unlockText,
-                    style: text.caption.copyWith(color: c.inkMuted)),
+                Text(
+                  unlockText,
+                  style: text.caption.copyWith(color: c.inkMuted),
+                ),
             ],
           ),
         ),
@@ -683,10 +768,12 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => ScaleTransition(
-        scale: Tween(begin: 1.0, end: 1.06)
-            .animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
-        child: widget.child,
-      );
+    scale: Tween(
+      begin: 1.0,
+      end: 1.06,
+    ).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
+    child: widget.child,
+  );
 }
 
 class _HomeCard extends StatelessWidget {
@@ -725,26 +812,33 @@ class _HomeCard extends StatelessWidget {
       child: SvgIcon(icon, size: 24, color: locked ? c.inkFaint : iconTint),
     );
     Widget words(bool stacked) => Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment:
-              stacked ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(title,
-                  maxLines: 1,
-                  style: text.headline.copyWith(
-                      fontSize: 15, color: locked ? c.inkMuted : c.ink)),
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: stacked
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            title,
+            maxLines: 1,
+            style: text.headline.copyWith(
+              fontSize: 15,
+              color: locked ? c.inkMuted : c.ink,
             ),
-            if (subtitle != null)
-              Text(subtitle!,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: stacked ? TextAlign.center : TextAlign.start,
-                  style: text.caption.copyWith(color: c.inkMuted, height: 1.2)),
-          ],
-        );
+          ),
+        ),
+        if (subtitle != null)
+          Text(
+            subtitle!,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: stacked ? TextAlign.center : TextAlign.start,
+            style: text.caption.copyWith(color: c.inkMuted, height: 1.2),
+          ),
+      ],
+    );
     return Semantics(
       button: true,
       label: [title, ?subtitle].join(', '),
@@ -755,30 +849,35 @@ class _HomeCard extends StatelessWidget {
           stitched: locked,
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
           // Icon left of the text when there's room (as in 03-home), stacked otherwise.
-          child: LayoutBuilder(builder: (context, box) {
-            final stacked = vertical || box.maxWidth < 132;
-            return stacked
-                ? Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      iconBox,
-                      const SizedBox(height: 6),
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: SizedBox(width: box.maxWidth, child: words(true)),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final stacked = vertical || box.maxWidth < 132;
+              return stacked
+                  ? Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        iconBox,
+                        const SizedBox(height: 6),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: SizedBox(
+                              width: box.maxWidth,
+                              child: words(true),
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
-                  )
-                : Row(
-                    children: [
-                      iconBox,
-                      const SizedBox(width: 8),
-                      Expanded(child: words(false)),
-                    ],
-                  );
-          }),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        iconBox,
+                        const SizedBox(width: 8),
+                        Expanded(child: words(false)),
+                      ],
+                    );
+            },
+          ),
         ),
       ),
     );
@@ -835,9 +934,11 @@ class _TravelBannerState extends State<_TravelBanner>
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(widget.text,
-                maxLines: 1,
-                style: text.title.copyWith(color: c.onPrimary)),
+            child: Text(
+              widget.text,
+              maxLines: 1,
+              style: text.title.copyWith(color: c.onPrimary),
+            ),
           ),
         ),
       ),
