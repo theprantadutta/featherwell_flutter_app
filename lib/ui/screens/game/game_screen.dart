@@ -116,7 +116,10 @@ class _GameScreenState extends ConsumerState<GameScreen>
     super.initState();
     _telemetry = LevelTelemetry(ref.read(analyticsProvider));
     _lifecycle = AppLifecycleListener(
-        onHide: () => _levelOrNull == null ? null : _telemetry.background(moves: _session.moves));
+      onHide: () => _levelOrNull == null
+          ? null
+          : _telemetry.background(moves: _session.moves),
+    );
     _ticker.start();
     initGameAds();
     if (kAutopilot) _autopilotLoop();
@@ -175,10 +178,12 @@ class _GameScreenState extends ConsumerState<GameScreen>
       });
       return;
     }
-    unawaited(audio.music.start(_level.biome.name).then((_) {
-      final bpm = audio.music.manifest?.bpm ?? 100;
-      _scene?.beatMs = 60000 / bpm;
-    }));
+    unawaited(
+      audio.music.start(_level.biome.name).then((_) {
+        final bpm = audio.music.manifest?.bpm ?? 100;
+        _scene?.beatMs = 60000 / bpm;
+      }),
+    );
     _beats = audio.clock.onBeat.listen((_) {
       _scene?.onBeat(barStart: audio.clock.beatInBar == 0);
     });
@@ -219,13 +224,20 @@ class _GameScreenState extends ConsumerState<GameScreen>
         .discover(_level.board.pieces.map((p) => p.species));
     _telemetry.start(_level, daily: widget.daily);
     if (widget.daily) {
-      unawaited(ref.read(analyticsProvider).dailyStart(puzzleId: dailyPuzzleId(DateTime.now())));
+      unawaited(
+        ref
+            .read(analyticsProvider)
+            .dailyStart(puzzleId: dailyPuzzleId(DateTime.now())),
+      );
     }
     ref.read(day0Provider).onLevelStart(DateTime.now());
     _coachBranch = null;
     _coachTimer?.cancel();
     final progress = ref.read(progressProvider);
-    if (!widget.daily && _level.id == 1 && !progress.completed(1) && !kAutopilot) {
+    if (!widget.daily &&
+        _level.id == 1 &&
+        !progress.completed(1) &&
+        !kAutopilot) {
       unawaited(_coachFirstMove());
     }
     if (!widget.daily && !kAutopilot) unawaited(_maybeIntro());
@@ -283,7 +295,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
     if (selected == null) return;
     _coachTimer = Timer(const Duration(seconds: 5), () async {
       final hint = await findHint(_session.board);
-      if (!mounted || hint is! HintResolved || _session.selected != selected) return;
+      if (!mounted || hint is! HintResolved || _session.selected != selected) {
+        return;
+      }
       setState(() => _coachBranch = hint.move.to);
     });
   }
@@ -291,15 +305,16 @@ class _GameScreenState extends ConsumerState<GameScreen>
   /// First time a mechanic appears: a short intro card (12a-c), once ever.
   Future<void> _maybeIntro() async {
     final board = _level.board;
-    final (key, title, body, icon) = board.branches.any((b) => b.isTwig) &&
+    final (key, title, body, icon) =
+        board.branches.any((b) => b.isTwig) &&
             !board.hasSleepers &&
             !board.pieces.any((p) => p is Egg)
         ? ('intro:twigs', 'twigs', 'twigs', 'twig')
         : board.pieces.any((p) => p is Egg)
-            ? ('intro:eggs', 'eggs', 'eggs', 'egg')
-            : board.hasSleepers
-                ? ('intro:sleepy', 'sleepy', 'sleepy', 'sleep')
-                : ('', '', '', '');
+        ? ('intro:eggs', 'eggs', 'eggs', 'egg')
+        : board.hasSleepers
+        ? ('intro:sleepy', 'sleepy', 'sleepy', 'sleep')
+        : ('', '', '', '');
     if (key.isEmpty || ref.read(giftsProvider).contains(key)) return;
     ref.read(giftsProvider.notifier).claim(key, 0);
     await Future<void>.delayed(const Duration(milliseconds: 400));
@@ -320,8 +335,10 @@ class _GameScreenState extends ConsumerState<GameScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(l10n.introNew.toUpperCase(),
-                  style: text.overline.copyWith(color: colors.inkMuted)),
+              Text(
+                l10n.introNew.toUpperCase(),
+                style: text.overline.copyWith(color: colors.inkMuted),
+              ),
               const SizedBox(height: 10),
               SvgIcon(icon, size: 56, color: colors.secondary),
               const SizedBox(height: 10),
@@ -405,10 +422,22 @@ class _GameScreenState extends ConsumerState<GameScreen>
         scene.deselect(branch);
       case Rejected(:final from, :final to):
         scene.reject(from, to);
-      case Moved(:final from, :final to, :final count, :final completed,
-          :final woke, :final hatched):
-        scene.move(from, to, count,
-            completed: completed, woke: woke, hatched: hatched);
+      case Moved(
+        :final from,
+        :final to,
+        :final count,
+        :final completed,
+        :final woke,
+        :final hatched,
+      ):
+        scene.move(
+          from,
+          to,
+          count,
+          completed: completed,
+          woke: woke,
+          hatched: hatched,
+        );
         _telemetry.move();
         _afterMove();
       case Ignored():
@@ -464,10 +493,12 @@ class _GameScreenState extends ConsumerState<GameScreen>
     _onLevelShown();
     final audio = _audio;
     if (biomeChanged && audio != null) {
-      unawaited(audio.music.start(level.biome.name).then((_) {
-        final bpm = audio.music.manifest?.bpm;
-        if (bpm != null) _scene?.beatMs = 60000 / bpm;
-      }));
+      unawaited(
+        audio.music.start(level.biome.name).then((_) {
+          final bpm = audio.music.manifest?.bpm;
+          if (bpm != null) _scene?.beatMs = 60000 / bpm;
+        }),
+      );
     }
     _session = GameSession(level);
     _scene?.dispose();
@@ -484,8 +515,10 @@ class _GameScreenState extends ConsumerState<GameScreen>
     final allowance = ref.read(hintAllowanceProvider.notifier);
     final used = allowance.usedOn(today);
     final onboarding = !widget.daily && _level.id <= HintRules.freeThroughLevel;
-    final free = onboarding ||
-        freeHintsLeft(usedToday: used, removeAds: ref.read(removeAdsProvider)) > 0;
+    final free =
+        onboarding ||
+        freeHintsLeft(usedToday: used, removeAds: ref.read(removeAdsProvider)) >
+            0;
     _hintBusy = true;
     final outcome = await findHint(_session.board);
     _hintBusy = false;
@@ -497,7 +530,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
       _hintBusy = true;
       final ad = await offerHintVideo(reduceMotion: _reduceMotion);
       _hintBusy = false;
-      if (!mounted || ad == null || ad == RewardedOutcome.dismissedEarly) return;
+      if (!mounted || ad == null || ad == RewardedOutcome.dismissedEarly) {
+        return;
+      }
       if (ad == RewardedOutcome.unavailable) {
         if (used >= HintRules.freePerDay + HintRules.noFillExtraPerDay) {
           _toast(l10n.noFreeHints);
@@ -523,11 +558,13 @@ class _GameScreenState extends ConsumerState<GameScreen>
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 
   /// Solvability by move count along the current line (cleared on undo).
@@ -568,18 +605,31 @@ class _GameScreenState extends ConsumerState<GameScreen>
   /// Offered only if the solver proves the board is finishable with it.
   Future<bool> _extraBranchHelps() async {
     if (_session.hasHelperBranch) return false;
-    final ok = await checkSolvable(GameSession.withHelperBranch(_session.board));
+    final ok = await checkSolvable(
+      GameSession.withHelperBranch(_session.board),
+    );
     return ok == true;
   }
 
   /// A rewarded video; with no video available it's on the house.
   Future<void> _addExtraBranch() async {
-    final ad = await watchRewarded(context, ref, AdPlacement.extraBranch, quietNoFill: true);
-    if (!mounted || ad == RewardedOutcome.dismissedEarly || _session.hasHelperBranch) return;
+    final ad = await watchRewarded(
+      context,
+      ref,
+      AdPlacement.extraBranch,
+      quietNoFill: true,
+    );
+    if (!mounted ||
+        ad == RewardedOutcome.dismissedEarly ||
+        _session.hasHelperBranch) {
+      return;
+    }
     _session.addHelperBranch();
     _telemetry.extraBranchUsed();
     _scene?.syncBranchCount(_session.board.length);
-    if (ad == RewardedOutcome.unavailable) _toast(AppLocalizations.of(context).hintOnUs);
+    if (ad == RewardedOutcome.unavailable) {
+      _toast(AppLocalizations.of(context).hintOnUs);
+    }
     setState(() {});
   }
 
@@ -587,8 +637,14 @@ class _GameScreenState extends ConsumerState<GameScreen>
   Future<void> _skipLevel() async {
     if (widget.daily || _completing) return;
     if (!await watchFor(AdPlacement.skipLevel) || !mounted) return;
-    ref.read(progressProvider.notifier).complete(_level.id, 1,
-        nextId: _catalog!.next(_level.id), levelSetVersion: _catalog!.levelSetVersion);
+    ref
+        .read(progressProvider.notifier)
+        .complete(
+          _level.id,
+          1,
+          nextId: _catalog!.next(_level.id),
+          levelSetVersion: _catalog!.levelSetVersion,
+        );
     _loadLevel(_catalog!.level(ref.read(progressProvider).current));
   }
 
@@ -607,8 +663,11 @@ class _GameScreenState extends ConsumerState<GameScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l10n.softStuckTitle,
-                style: FeltTextStyles.of(c).title, textAlign: TextAlign.center),
+            Text(
+              l10n.softStuckTitle,
+              style: FeltTextStyles.of(c).title,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 16),
             FeltButton(
               label: l10n.rewindLastGood,
@@ -714,11 +773,15 @@ class _GameScreenState extends ConsumerState<GameScreen>
     audio?.music.playSting();
     final stars = _session.stars;
     _telemetry.complete(moves: _session.moves, stars: stars);
-    if (!widget.daily) ref.read(day0Provider).onLevelComplete(_level.id, DateTime.now());
+    if (!widget.daily) {
+      ref.read(day0Provider).onLevelComplete(_level.id, DateTime.now());
+    }
     var feathers = 0;
     var gift = 0;
     if (widget.daily) {
-      feathers = ref.read(dailyProvider.notifier).complete(
+      feathers = ref
+          .read(dailyProvider.notifier)
+          .complete(
             DailyRecord(
               puzzleId: dailyPuzzleId(DateTime.now()),
               moves: _session.moves,
@@ -739,12 +802,16 @@ class _GameScreenState extends ConsumerState<GameScreen>
           .read(walletProvider.notifier)
           .earn(feathers, reason: 'level', source: '${_level.id}');
       if (_level.id == FeatherRules.starterGiftLevel &&
-          ref.read(giftsProvider.notifier).claim('level5', FeatherRules.starterGift)) {
+          ref
+              .read(giftsProvider.notifier)
+              .claim('level5', FeatherRules.starterGift)) {
         gift = FeatherRules.starterGift;
       }
     }
     if (!widget.daily) {
-      ref.read(progressProvider.notifier).complete(
+      ref
+          .read(progressProvider.notifier)
+          .complete(
             _level.id,
             stars,
             nextId: _catalog!.next(_level.id),
@@ -767,13 +834,16 @@ class _GameScreenState extends ConsumerState<GameScreen>
         levelNumber: _level.id,
         stars: stars,
         moves: _session.moves,
-        threeStarMoves:
-            threeStarMoves(minMoves: _level.minMoves, levelId: _level.id),
+        threeStarMoves: threeStarMoves(
+          minMoves: _level.minMoves,
+          levelId: _level.id,
+        ),
         reduceMotion: _reduceMotion,
         feathers: feathers,
         giftFeathers: gift,
         // No ads at all (no consent, unsupported): no offer, decided before the card lays out.
-        onDoubleFeathers: kAutopilot || basePay <= 0 || !ref.read(adActionsProvider).enabled
+        onDoubleFeathers:
+            kAutopilot || basePay <= 0 || !ref.read(adActionsProvider).enabled
             ? null
             : () => _doubleFeathers(basePay),
         doubleReady: ref.read(adActionsProvider).rewardedReady,
@@ -784,7 +854,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
             : null,
         onNext: () => Navigator.of(sheetContext).pop('next'),
         onReplay: () => Navigator.of(sheetContext).pop('replay'),
-        onHome: kAutopilot ? null : () => Navigator.of(sheetContext).pop('home'),
+        onHome: kAutopilot
+            ? null
+            : () => Navigator.of(sheetContext).pop('home'),
       ),
     );
     // Swap the board only after the card's modal-out finishes, never under it.
@@ -792,18 +864,26 @@ class _GameScreenState extends ConsumerState<GameScreen>
     await Future<void>.delayed(Duration(milliseconds: outMs.round() + 20));
     if (!mounted) return;
     // The reminder soft ask at a good moment replaces this clear's ad slot.
-    final asked = !kAutopilot &&
+    final asked =
+        !kAutopilot &&
         (choice == 'home' || choice == 'next') &&
         (kReminderAskNow || widget.daily || (stars == 3 && _level.id >= 5)) &&
-        await maybeAskForReminders(context, ref,
-            source: widget.daily ? 'daily_song' : 'three_stars', reduceMotion: _reduceMotion);
+        await maybeAskForReminders(
+          context,
+          ref,
+          source: widget.daily ? 'daily_song' : 'three_stars',
+          reduceMotion: _reduceMotion,
+        );
     if (!mounted) return;
     if (!kAutopilot && !asked && (choice == 'home' || choice == 'next')) {
-      await runLevelEndAd(context, ref,
-          daily: widget.daily,
-          levelId: _level.id,
-          afterRestartOrResume: attemptInterrupted,
-          reduceMotion: _reduceMotion);
+      await runLevelEndAd(
+        context,
+        ref,
+        daily: widget.daily,
+        levelId: _level.id,
+        afterRestartOrResume: attemptInterrupted,
+        reduceMotion: _reduceMotion,
+      );
       if (!mounted) return;
     }
     if (choice == 'home' || (choice == 'next' && widget.daily)) {
@@ -817,9 +897,13 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   /// Level complete: one rewarded video pays the clear's feathers again.
   Future<bool> _doubleFeathers(int amount) async {
-    final placement = widget.daily ? AdPlacement.dailyDouble : AdPlacement.doubleFeathers;
+    final placement = widget.daily
+        ? AdPlacement.dailyDouble
+        : AdPlacement.doubleFeathers;
     if (!await watchFor(placement)) return false;
-    ref.read(walletProvider.notifier).earn(amount, reason: 'ad', source: placement);
+    ref
+        .read(walletProvider.notifier)
+        .earn(amount, reason: 'ad', source: placement);
     return true;
   }
 
@@ -832,7 +916,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
         subtitle: widget.daily
             ? AppLocalizations.of(c).dailySongTitle
             : AppLocalizations.of(c).pausedLevel(
-                _level.id, _biomeName(AppLocalizations.of(c), _level.biome)),
+                _level.id,
+                _biomeName(AppLocalizations.of(c), _level.biome),
+              ),
         showStats: _showStats,
         canSkip: canSkipLevel && !widget.daily,
       ),
@@ -884,23 +970,29 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   /// Every bird of a species wears that species' outfit from the wardrobe.
   Map<Species, BirdOutfit> _outfits(
-      Map<Species, BirdPainter>? painters, double ppu, bool bold) {
+    Map<Species, BirdPainter>? painters,
+    double ppu,
+    bool bold,
+  ) {
     if (painters == null) return const {};
     final wardrobe = ref.watch(wardrobeProvider);
     final out = <Species, BirdOutfit>{};
     for (final species in Species.values) {
       final items = [
-        for (final slot in AccessorySlot.values) ?wardrobe.wornBy(species, slot),
+        for (final slot in AccessorySlot.values)
+          ?wardrobe.wornBy(species, slot),
       ];
       if (items.isEmpty) continue;
       final outfit = ref
-          .watch(outfitProvider((
-            species: species,
-            items: outfitItemsKey(items),
-            pixelsPerUnit: ppu,
-            bold: bold,
-            rig: painters[species]!.atlas.rig,
-          )))
+          .watch(
+            outfitProvider((
+              species: species,
+              items: outfitItemsKey(items),
+              pixelsPerUnit: ppu,
+              bold: bold,
+              rig: painters[species]!.atlas.rig,
+            )),
+          )
           .value;
       if (outfit != null) out[species] = outfit;
     }
@@ -909,7 +1001,14 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   void _ensureImages(SceneArt art, Size size, BoardLayout layout, double dpr) {
     // The trunk is baked into the backdrop, so a tree of another height or position needs a new one.
-    final key = (art, size, dpr, layout.scale, layout.origin, layout.designHeight);
+    final key = (
+      art,
+      size,
+      dpr,
+      layout.scale,
+      layout.origin,
+      layout.designHeight,
+    );
     if (key == _imagesKey || _buildingImages) return;
     _buildingImages = true;
     final ppu = layout.scale * dpr;
@@ -950,8 +1049,15 @@ class _GameScreenState extends ConsumerState<GameScreen>
     final reduceMotion = _reduceMotion;
     final spec = ref.watch(motionSpecProvider).value;
     final audioState = ref.watch(audioProvider);
-    final art =
-        ref.watch(sceneArtProvider((biome: _level.biome, night: night))).value;
+    final art = ref
+        .watch(
+          sceneArtProvider((
+            biome: _level.biome,
+            night: night,
+            phase: scenePhase(_level.id, _level.biome),
+          )),
+        )
+        .value;
     final media = MediaQuery.of(context);
     final dpr = media.devicePixelRatio;
 
@@ -960,239 +1066,256 @@ class _GameScreenState extends ConsumerState<GameScreen>
     }
 
     return Scaffold(
-      body: LayoutBuilder(builder: (context, constraints) {
-        final size = constraints.biggest;
-        final top = media.padding.top + gameHudHeight;
-        final bottom = media.padding.bottom + gameBottomHeight;
-        // Phones: bigger, wider HUD buttons pushed toward the corners; tablets keep the 52 buttons.
-        final phone = size.width < 600;
-        final hudInset = phone ? 8.0 : 16.0;
-        final hudButton = phone ? const Size(66, 60) : const Size(52, 52);
-        final area = Size(size.width, size.height - top - bottom);
-        final layout =
-            BoardLayout.of(_session.board, area).shift(Offset(0, top));
-        final birdPpu = quantizePixelsPerUnit(0.4 * layout.scale * dpr * 1.35);
-        final painters = spec == null
-            ? null
-            : ref
-                .watch(birdPaintersProvider((
-                  pixelsPerUnit: birdPpu,
-                  bold: settings.boldSilhouettes,
-                )))
-                .value;
-        if (art != null) _ensureImages(art, size, layout, dpr);
-        final outfits = _outfits(painters, birdPpu, settings.boldSilhouettes);
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final size = constraints.biggest;
+          final top = media.padding.top + gameHudHeight;
+          final bottom = media.padding.bottom + gameBottomHeight;
+          // Phones: bigger, wider HUD buttons pushed toward the corners; tablets keep the 52 buttons.
+          final phone = size.width < 600;
+          final hudInset = phone ? 8.0 : 16.0;
+          final hudButton = phone ? const Size(66, 60) : const Size(52, 52);
+          final area = Size(size.width, size.height - top - bottom);
+          final layout = BoardLayout.of(
+            _session.board,
+            area,
+          ).shift(Offset(0, top));
+          final birdPpu = quantizePixelsPerUnit(
+            0.4 * layout.scale * dpr * 1.35,
+          );
+          final painters = spec == null
+              ? null
+              : ref
+                    .watch(
+                      birdPaintersProvider((
+                        pixelsPerUnit: birdPpu,
+                        bold: settings.boldSilhouettes,
+                      )),
+                    )
+                    .value;
+          if (art != null) _ensureImages(art, size, layout, dpr);
+          final outfits = _outfits(painters, birdPpu, settings.boldSilhouettes);
 
-        if (spec != null) {
-          final ambient = _ambient ??= AmbientParticles(
-            spec: spec,
-            biome: _level.biome,
-            night: night,
-            reduceMotion: reduceMotion,
-          );
-          ambient
-            ..reconfigure(biome: _level.biome, night: night)
-            ..reduceMotion = reduceMotion;
-        }
-        if (spec != null && _scene == null) {
-          _scene = BoardScene(
-            spec: spec,
-            layout: layout,
-            board: _session.board,
-            listener: this,
-            reduceMotion: reduceMotion,
-          );
-          final bpm = _audio?.music.manifest?.bpm;
-          if (bpm != null) _scene!.beatMs = 60000 / bpm;
-        }
-        final scene = _scene;
-        if (scene != null) {
-          if (scene.layout.scale != layout.scale ||
-              scene.layout.origin != layout.origin ||
-              scene.layout.branches.length != layout.branches.length) {
-            scene.relayout(layout);
+          if (spec != null) {
+            final phase = scenePhase(_level.id, _level.biome);
+            final ambient = _ambient ??= AmbientParticles(
+              spec: spec,
+              biome: _level.biome,
+              night: night,
+              phase: phase,
+              reduceMotion: reduceMotion,
+            );
+            ambient
+              ..reconfigure(biome: _level.biome, night: night, phase: phase)
+              ..reduceMotion = reduceMotion;
           }
-          scene.reduceMotion = reduceMotion;
-        }
-        final ready = scene != null && painters != null && _images != null;
-        final colors = FeltColors.of(context);
+          if (spec != null && _scene == null) {
+            _scene = BoardScene(
+              spec: spec,
+              layout: layout,
+              board: _session.board,
+              listener: this,
+              reduceMotion: reduceMotion,
+            );
+            final bpm = _audio?.music.manifest?.bpm;
+            if (bpm != null) _scene!.beatMs = 60000 / bpm;
+          }
+          final scene = _scene;
+          if (scene != null) {
+            if (scene.layout.scale != layout.scale ||
+                scene.layout.origin != layout.origin ||
+                scene.layout.branches.length != layout.branches.length) {
+              scene.relayout(layout);
+            }
+            scene.reduceMotion = reduceMotion;
+          }
+          final ready = scene != null && painters != null && _images != null;
+          final colors = FeltColors.of(context);
 
-        return Stack(
-          children: [
-            Positioned.fill(
-              child: ready
-                  ? GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTapDown: _onTapDown,
-                      child: RepaintBoundary(
-                        child: CustomPaint(
-                          painter: BoardPainter(
-                            scene: scene,
-                            images: _images!,
-                            birds: painters,
-                            spec: spec!,
-                            danger: colors.danger,
-                            ghost: colors.inkFaint,
-                            ambient: _ambient,
-                            pillFill: colors.surfaceRaised,
-                            pillInk: colors.ink,
-                            bold: settings.boldSilhouettes,
-                            outfits: outfits,
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: ready
+                    ? GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTapDown: _onTapDown,
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            painter: BoardPainter(
+                              scene: scene,
+                              images: _images!,
+                              birds: painters,
+                              spec: spec!,
+                              danger: colors.danger,
+                              ghost: colors.inkFaint,
+                              ambient: _ambient,
+                              pillFill: colors.surfaceRaised,
+                              pillInk: colors.ink,
+                              bold: settings.boldSilhouettes,
+                              outfits: outfits,
+                            ),
                           ),
                         ),
+                      )
+                    : ColoredBox(color: colors.bg),
+              ),
+              Positioned(
+                top: media.padding.top + 8,
+                left: hudInset,
+                right: hudInset,
+                child: Row(
+                  children: [
+                    FeltIconButton(
+                      icon: 'pause',
+                      semanticLabel: l10n.pause,
+                      onPressed: _pause,
+                      onPressDown: ref.read(hapticsProvider).press,
+                      reduceMotion: reduceMotion,
+                      width: hudButton.width,
+                      height: hudButton.height,
+                    ),
+                    Expanded(
+                      child: Center(
+                        child: LevelPill(
+                          title: widget.daily
+                              ? l10n.dailySongTitle
+                              : l10n.levelTitle(_level.id),
+                          subtitle: _biomeName(
+                            l10n,
+                            _level.biome,
+                          ).toUpperCase(),
+                        ),
                       ),
-                    )
-                  : ColoredBox(color: colors.bg),
-            ),
-            Positioned(
-              top: media.padding.top + 8,
-              left: hudInset,
-              right: hudInset,
-              child: Row(
-                children: [
-                  FeltIconButton(
-                    icon: 'pause',
-                    semanticLabel: l10n.pause,
-                    onPressed: _pause,
-                    onPressDown: ref.read(hapticsProvider).press,
-                    reduceMotion: reduceMotion,
-                    width: hudButton.width,
-                    height: hudButton.height,
-                  ),
-                  Expanded(
+                    ),
+                    FeltIconButton(
+                      icon: 'restart',
+                      semanticLabel: l10n.restartLevel,
+                      onPressed: _restart,
+                      onPressDown: ref.read(hapticsProvider).press,
+                      reduceMotion: reduceMotion,
+                      width: hudButton.width,
+                      height: hudButton.height,
+                    ),
+                  ],
+                ),
+              ),
+              // Tray keeps a phone-like width on tablets instead of stretching.
+              Positioned(
+                left: math.max(hudInset, (size.width - 680) / 2),
+                right: math.max(hudInset, (size.width - 680) / 2),
+                bottom: media.padding.bottom + 16,
+                child: Row(
+                  children: [
+                    FeltIconButton(
+                      icon: 'undo',
+                      semanticLabel: l10n.undo,
+                      onPressed: _session.canUndo ? _undo : null,
+                      onPressDown: ref.read(hapticsProvider).press,
+                      reduceMotion: reduceMotion,
+                      width: hudButton.width,
+                      height: hudButton.height,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: InstrumentTray(
+                        lit: _lit,
+                        reduceMotion: reduceMotion,
+                        semanticLabel: l10n.levelSongSemantics(
+                          _lit.length,
+                          Species.values.length,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    FeltIconButton(
+                      icon: 'hint',
+                      semanticLabel: l10n.hint,
+                      onPressed: _hint,
+                      onPressDown: ref.read(hapticsProvider).press,
+                      reduceMotion: reduceMotion,
+                      width: hudButton.width,
+                      height: hudButton.height,
+                    ),
+                  ],
+                ),
+              ),
+              // One banner at a time; the rest wait, and a waiting one makes the current banner hurry.
+              for (final (species, serial) in _banners.take(1))
+                Positioned(
+                  key: ValueKey(serial),
+                  top: top + 12,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
                     child: Center(
-                      child: LevelPill(
-                        title: widget.daily
-                            ? l10n.dailySongTitle
-                            : l10n.levelTitle(_level.id),
-                        subtitle: _biomeName(l10n, _level.biome).toUpperCase(),
+                      child: JoinsTheSongBanner(
+                        title: l10n.flockTitle(_speciesName(l10n, species)),
+                        subtitle: l10n.joinsTheSong(
+                          _instrumentName(l10n, species),
+                        ),
+                        chipColor: speciesPalettes[species.name]!.main,
+                        chipIcon: instrumentIcons[species]!,
+                        reduceMotion: reduceMotion,
+                        hurry: _banners.length > 1,
+                        onFinished: () => setState(
+                          () => _banners.removeWhere((b) => b.$2 == serial),
+                        ),
                       ),
                     ),
                   ),
-                  FeltIconButton(
-                    icon: 'restart',
-                    semanticLabel: l10n.restartLevel,
-                    onPressed: _restart,
-                    onPressDown: ref.read(hapticsProvider).press,
-                    reduceMotion: reduceMotion,
-                    width: hudButton.width,
-                    height: hudButton.height,
-                  ),
-                ],
-              ),
-            ),
-            // Tray keeps a phone-like width on tablets instead of stretching.
-            Positioned(
-              left: math.max(hudInset, (size.width - 680) / 2),
-              right: math.max(hudInset, (size.width - 680) / 2),
-              bottom: media.padding.bottom + 16,
-              child: Row(
-                children: [
-                  FeltIconButton(
-                    icon: 'undo',
-                    semanticLabel: l10n.undo,
-                    onPressed: _session.canUndo ? _undo : null,
-                    onPressDown: ref.read(hapticsProvider).press,
-                    reduceMotion: reduceMotion,
-                    width: hudButton.width,
-                    height: hudButton.height,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: InstrumentTray(
-                      lit: _lit,
-                      reduceMotion: reduceMotion,
-                      semanticLabel: l10n.levelSongSemantics(
-                          _lit.length, Species.values.length),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  FeltIconButton(
-                    icon: 'hint',
-                    semanticLabel: l10n.hint,
-                    onPressed: _hint,
-                    onPressDown: ref.read(hapticsProvider).press,
-                    reduceMotion: reduceMotion,
-                    width: hudButton.width,
-                    height: hudButton.height,
-                  ),
-                ],
-              ),
-            ),
-            // One banner at a time; the rest wait, and a waiting one makes the current banner hurry.
-            for (final (species, serial) in _banners.take(1))
-              Positioned(
-                key: ValueKey(serial),
-                top: top + 12,
-                left: 0,
-                right: 0,
-                child: IgnorePointer(
+                ),
+              if (_coachBranch != null && scene != null)
+                _coachRing(scene, reduceMotion),
+              if (_soundChip)
+                Positioned(
+                  top: media.padding.top + gameHudHeight + 4,
+                  left: 0,
+                  right: 0,
                   child: Center(
-                    child: JoinsTheSongBanner(
-                      title: l10n.flockTitle(_speciesName(l10n, species)),
-                      subtitle: l10n.joinsTheSong(_instrumentName(l10n, species)),
-                      chipColor: speciesPalettes[species.name]!.main,
-                      chipIcon: instrumentIcons[species]!,
-                      reduceMotion: reduceMotion,
-                      hurry: _banners.length > 1,
-                      onFinished: () => setState(() =>
-                          _banners.removeWhere((b) => b.$2 == serial)),
+                    child: _SoundChip(
+                      label: l10n.bestWithSound,
+                      dismissLabel: l10n.soundChipDismiss,
+                      onDismiss: () => _hideSoundChip(dismissed: true),
                     ),
                   ),
                 ),
-              ),
-            if (_coachBranch != null && scene != null)
-              _coachRing(scene, reduceMotion),
-            if (_soundChip)
-              Positioned(
-                top: media.padding.top + gameHudHeight + 4,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: _SoundChip(
-                    label: l10n.bestWithSound,
-                    dismissLabel: l10n.soundChipDismiss,
-                    onDismiss: () => _hideSoundChip(dismissed: true),
-                  ),
+              if (_showStats)
+                Positioned(
+                  left: 8,
+                  top: media.padding.top + gameHudHeight + 4,
+                  child: FrameStatsOverlay(stats: _stats),
                 ),
-              ),
-            if (_showStats)
-              Positioned(
-                left: 8,
-                top: media.padding.top + gameHudHeight + 4,
-                child: FrameStatsOverlay(stats: _stats),
-              ),
-          ],
-        );
-      }),
+            ],
+          );
+        },
+      ),
     );
   }
 }
 
 String _biomeName(AppLocalizations l10n, Biome biome) => switch (biome) {
-      Biome.meadow => l10n.biomeMeadow,
-      Biome.blossom => l10n.biomeBlossom,
-      Biome.autumn => l10n.biomeAutumn,
-    };
+  Biome.meadow => l10n.biomeMeadow,
+  Biome.blossom => l10n.biomeBlossom,
+  Biome.autumn => l10n.biomeAutumn,
+};
 
 String _speciesName(AppLocalizations l10n, Species s) => switch (s) {
-      Species.robin => l10n.speciesRobin,
-      Species.bluebird => l10n.speciesBluebird,
-      Species.finch => l10n.speciesFinch,
-      Species.parakeet => l10n.speciesParakeet,
-      Species.cardinal => l10n.speciesCardinal,
-      Species.owl => l10n.speciesOwl,
-    };
+  Species.robin => l10n.speciesRobin,
+  Species.bluebird => l10n.speciesBluebird,
+  Species.finch => l10n.speciesFinch,
+  Species.parakeet => l10n.speciesParakeet,
+  Species.cardinal => l10n.speciesCardinal,
+  Species.owl => l10n.speciesOwl,
+};
 
 String _instrumentName(AppLocalizations l10n, Species s) => switch (s) {
-      Species.robin => l10n.instrumentFlute,
-      Species.bluebird => l10n.instrumentHarp,
-      Species.finch => l10n.instrumentGlockenspiel,
-      Species.parakeet => l10n.instrumentMarimba,
-      Species.cardinal => l10n.instrumentStrings,
-      Species.owl => l10n.instrumentClarinet,
-    };
-
+  Species.robin => l10n.instrumentFlute,
+  Species.bluebird => l10n.instrumentHarp,
+  Species.finch => l10n.instrumentGlockenspiel,
+  Species.parakeet => l10n.instrumentMarimba,
+  Species.cardinal => l10n.instrumentStrings,
+  Species.owl => l10n.instrumentClarinet,
+};
 
 /// A soft pulsing stitched ring that shows the first tap (no text).
 class _CoachRing extends StatefulWidget {
@@ -1242,7 +1365,11 @@ class _CoachRingState extends State<_CoachRing>
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter({required this.color, required this.scale, required this.opacity});
+  _RingPainter({
+    required this.color,
+    required this.scale,
+    required this.opacity,
+  });
   final Color color;
   final double scale;
   final double opacity;
@@ -1251,10 +1378,17 @@ class _RingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final r = size.width / 2 * scale;
     final c = size.center(Offset.zero);
-    canvas.drawCircle(c, r, Paint()..color = color.withValues(alpha: 0.18 * opacity));
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()..color = color.withValues(alpha: 0.18 * opacity),
+    );
     canvas.drawPath(
-      dashPath(Path()..addOval(Rect.fromCircle(center: c, radius: r - 2)),
-          dash: 6, gap: 5),
+      dashPath(
+        Path()..addOval(Rect.fromCircle(center: c, radius: r - 2)),
+        dash: 6,
+        gap: 5,
+      ),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
@@ -1292,7 +1426,9 @@ class _SoundChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.surfaceRaised,
           borderRadius: BorderRadius.circular(999),
-          boxShadow: [BoxShadow(color: c.surfaceEdge, offset: const Offset(0, 3))],
+          boxShadow: [
+            BoxShadow(color: c.surfaceEdge, offset: const Offset(0, 3)),
+          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
