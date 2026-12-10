@@ -95,3 +95,6 @@ tool/promo/work/
 # Raw iOS simulator captures (framed sets live in app_store_screenshots/)
 iphone_screenshots/
 ipad_screenshots/
+
+# Agent worktrees
+.claude/worktrees/
