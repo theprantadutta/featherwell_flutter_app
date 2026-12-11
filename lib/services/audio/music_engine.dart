@@ -33,6 +33,7 @@ final class MusicEngine {
   final List<void Function()> _pending = [];
   bool _musicOn = true;
   bool _soundOn = true;
+  bool _suspended = false;
 
   BiomeManifest? get manifest => _manifest;
   bool get isPlaying => _bed != null;
@@ -70,7 +71,7 @@ final class MusicEngine {
       _stems[s] = _backend.play(stems[s]!, volume: 0, looping: true, paused: true);
     }
     _group = _backend.group([_ambience!, _bed!, ..._stems.values]);
-    _backend.setPaused(_group!, false);
+    if (!_suspended) _backend.setPaused(_group!, false);
   }
 
   /// Fades [species]' stem in over one bar from the next bar line. Returns the
@@ -108,7 +109,7 @@ final class MusicEngine {
         positionSeconds, m.barSeconds, m.beatSeconds, m.stingOffsetBeats);
     final delay = _seconds(wait);
     _later(delay, () {
-      if (_musicOn) _backend.play(clip, volume: m.sting.gain);
+      if (_musicOn && !_suspended) _backend.play(clip, volume: m.sting.gain);
     });
     return delay;
   }
@@ -142,6 +143,13 @@ final class MusicEngine {
       final audible = on && _joined.contains(s);
       _backend.fadeVolume(_stems[s]!, audible ? m.stems[s]!.gain : 0, fade);
     }
+  }
+
+  /// Pauses every layer while the app is hidden, so nothing plays in the background.
+  void setSuspended(bool suspended) {
+    _suspended = suspended;
+    final group = _group;
+    if (group != null) _backend.setPaused(group, suspended);
   }
 
   void setSoundEnabled(bool on) {

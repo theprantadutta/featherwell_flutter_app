@@ -126,4 +126,35 @@ void main() {
     expect(engine.manifest!.bpm, isNot(100));
     expect(engine.join('finch'), isNotNull);
   });
+
+  test('hiding the app pauses every layer and the sting; showing resumes', () async {
+    engine.setSuspended(true);
+    expect(backend.voices.every((v) => v.paused), isTrue);
+    final before = backend.voices.length;
+    engine.playSting();
+    scheduler.runAll();
+    expect(backend.voices.length, before);
+    engine.setSuspended(false);
+    expect(backend.voices.every((v) => !v.paused), isTrue);
+  });
+
+  test('a biome started while hidden stays paused until shown', () async {
+    engine.setSuspended(true);
+    await engine.start('blossom');
+    final layers = backend.voices.where((v) => !v.stopped).toList();
+    expect(layers, isNotEmpty);
+    expect(layers.every((v) => v.paused), isTrue);
+    engine.setSuspended(false);
+    expect(layers.every((v) => !v.paused), isTrue);
+  });
+
+  test('no sound effects start while the app is hidden', () async {
+    final sfx = SfxPlayer(backend, diskLoader, random: math.Random(1));
+    await sfx.load();
+    sfx.suspended = true;
+    expect(sfx.chirp('robin', engine.manifest!.scale), isNull);
+    expect(sfx.play('star'), isFalse);
+    sfx.suspended = false;
+    expect(sfx.play('star'), isTrue);
+  });
 }

@@ -19,6 +19,9 @@ final class SfxPlayer {
   final Map<String, AudioClip> _sfx = {};
   bool soundEnabled = true;
 
+  /// True while the app is hidden: no new sounds start.
+  bool suspended = false;
+
   Future<void> load() async {
     const root = 'assets/audio/sfx';
     final m = SfxManifest.fromJson(
@@ -37,7 +40,7 @@ final class SfxPlayer {
   int? chirp(String species, List<int> scale, {double volume = 1}) {
     final m = _manifest;
     final clip = _chirps[species];
-    if (!soundEnabled || m == null || clip == null) return null;
+    if (!soundEnabled || suspended || m == null || clip == null) return null;
     final shifts = chirpShifts(scale, m.chirpRootMidi, m.maxShiftSemitones);
     final shift = shifts.isEmpty ? 0 : shifts[_random.nextInt(shifts.length)];
     final voice = _backend.play(clip, volume: volume, paused: true);
@@ -49,7 +52,7 @@ final class SfxPlayer {
   /// Plays a named effect (see docs/audio-contract.md); false if muted or unknown.
   bool play(String name, {double volume = 1}) {
     final clip = _sfx[name];
-    if (!soundEnabled || clip == null) return false;
+    if (!soundEnabled || suspended || clip == null) return false;
     _backend.play(clip, volume: volume);
     return true;
   }

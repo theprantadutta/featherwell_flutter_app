@@ -43,6 +43,12 @@ final class AudioService {
     sfx.soundEnabled = on;
   }
 
+  /// App hidden (background, app switcher, locked): pause music, start no sounds.
+  void setSuspended(bool suspended) {
+    music.setSuspended(suspended);
+    sfx.suspended = suspended;
+  }
+
   Future<void> dispose() async {
     await music.stop(fade: Duration.zero);
     clock.dispose();
