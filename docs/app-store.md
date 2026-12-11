@@ -25,3 +25,17 @@ App Store product IDs are unique per developer account, so iOS uses the shared I
 - Signing: Release signs manually (Apple Distribution + profile "Featherwell App Store", so no Xcode account is needed); export with `ios/ExportOptions.plist` (copy in `~/Certificates & Documents/Apple Signing/Featherwell.mobileprovision`).
 - `./tool/release_ios.sh` builds the obfuscated IPA, uploads the archive's dSYMs to Crashlytics (that is how iOS Dart frames get symbolicated; `firebase crashlytics:symbols:upload` only handles Android) and checks the IPA has production push and a distribution signature. `--upload` opens the IPA in Transporter; press Deliver.
 - Bump `version:` in `pubspec.yaml` for every upload (the build number must grow).
+
+## Next Mac session: release 1.0.3 (4)
+Android 1.0.3 (4) was built on Windows on 2026-12-11. To ship the same version on iOS:
+1. `git pull` on master, then `flutter pub get`. New plugins since 1.0.2 (3): `in_app_review` and `refresh_rate` (both Swift Package Manager, so Xcode resolves them; no CocoaPods), and `in_app_update` (Android only; iOS skips it).
+2. Check on a simulator or device before uploading:
+   - The App icon is now the flat bluebird on navy (changed in 1.0.2). The App Store screenshots still show the old icon: regenerate `app_store_screenshots/` (see Art above) and upload them with this version.
+   - Settings → Help → "Rate Featherwell" opens the App Store page (`openStoreListing`, id 6844372274).
+   - Settings must not show "Smooth motion" on iOS (Android-only toggle; ProMotion already runs at 120 Hz through `CADisableMinimumFrameDurationOnPhone`).
+   - The game screen's bottom bar on iPhone SE and Pro Max: slimmer undo and hint, instrument chips fill the tray, nothing overflows.
+   - The review card (`requestReview`) only shows on Home after a happy moment, with 5+ levels cleared and a day since install. TestFlight never displays it; in debug it shows Apple's test sheet.
+   - Music stops when the app goes to the background and resumes on return.
+3. `./tool/release_ios.sh --upload`, then Deliver in Transporter. What's new: smoother animation on high refresh rate screens, a rate button in Settings, a bigger instrument tray, and bug fixes.
+4. After 1.0.3 (4) is live on the App Store **and** 100% rolled out on Play, the dashboard's App release page can raise the iOS `latest_build` to 4 (iOS players on 3 then see the update notice). Leave `min_supported_build` alone unless a build must be forced.
+5. Delete this section once 1.0.3 (4) is live on iOS.

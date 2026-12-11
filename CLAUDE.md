@@ -95,6 +95,7 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 - Crashlytics collects in profile/release only. Release builds use `--obfuscate --split-debug-info=build/symbols`, then `firebase crashlytics:symbols:upload` (see docs/analytics.md).
 
 ## iOS
+- Pending Mac work (iOS release 1.0.3 (4) and its checks): `docs/app-store.md` → "Next Mac session".
 - App Store setup, listing, IAP IDs, art and release steps: `docs/app-store.md`. Build: `./tool/release_ios.sh [--upload]` (Release signs manually with the distribution profile; Xcode has no Apple account signed in).
 - Swift Package Manager, no CocoaPods. Gitignored `ios/Runner/GoogleService-Info.plist` must be present.
 - App Store product IDs are the shared IDs prefixed with `com.pranta.featherwell.`; `InappBillingClient` maps them.
