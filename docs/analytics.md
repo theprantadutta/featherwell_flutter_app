@@ -37,6 +37,7 @@ Firebase Analytics (`FirebaseAnalyticsService`) and Crashlytics (`CrashReporting
 | `contact_us` | none | Contact us opened |
 | `delete_data` | none | Delete my data confirmed (sent before the erase) |
 | `day0_levels` | levels | Levels completed on the install day; sent once, at the first level start on a later day |
+| `play_update` | stage, result | Android in-app update (`lib/state/updates.dart`). stage: `offered` (our offer on screen), `accepted`, `snoozed`, `urgent` (priority 4+), `flexible_fallback`, `immediate_result` (result: `success` / `denied` / `failed`), `auto_completed` (result: `home`), `required` (backend minimum build). Never name it `app_update`: Firebase reserves that and drops it silently |
 
 Screen views: `home`, `game`, `daily`, `daily_game`, `birdbook`, `species`, `wardrobe`, `settings`, `how_to_play`, `store` (from the router).
 
@@ -49,6 +50,10 @@ Each param needs a custom definition before it shows in reports, and it only col
 Custom dimensions (event scope): `biome`, `reason`, `source`, `kind`, `species`, `item`, `setting`, `value`, `gift`, `puzzle_id`, `daily`, `twigs`, `sleepers`, `eggs`, `extra_branch`.
 
 To create (phases, Dec 2026): event-scoped dimension `phase`; `level`, `feathers` and `item` already exist.
+
+To create (in-app updates, Dec 2026): event-scoped dimensions `stage` and `result`.
+
+The review card sends no event: the stores never say whether it showed.
 
 Custom metrics (event scope): `level`, `attempt`, `moves`, `min_moves`, `stars`, `seconds`, `seconds_to_first_move`, `undos`, `hints`, `moves_undone`, `streak`, `amount`, `price`, `feathers`, `levels`.
 

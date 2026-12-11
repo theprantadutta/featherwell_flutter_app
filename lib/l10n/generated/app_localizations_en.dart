@@ -1390,6 +1390,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateLater => 'Later';
 
   @override
+  String get updateOfferTitle => 'A new version is ready';
+
+  @override
+  String get updateOfferBody =>
+      'Update now to get the latest fixes and fresh songs. It only takes a moment.';
+
+  @override
+  String get updateNow => 'Update now';
+
+  @override
+  String get settingsRate => 'Rate Featherwell';
+
+  @override
   String get phaseHatchling => 'Hatchling';
 
   @override

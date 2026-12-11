@@ -40,16 +40,21 @@ final class UpdateRequired extends AppUpdate {
 }
 
 class AppUpdateNotifier extends Notifier<AppUpdate> {
+  static const _snoozeKey = 'update-notice-snoozed-until';
+  static const snooze = Duration(hours: 24);
+
   @override
   AppUpdate build() => const UpToDate();
 
-  Future<void> check() async {
+  Future<void> check({DateTime? now}) async {
     try {
       final r = await ref.read(apiClientProvider).get('app-release/${Platform.isIOS ? 'ios' : 'android'}', auth: false);
       if (!r.ok) return;
       final info = await PackageInfo.fromPlatform();
       final build = int.tryParse(info.buildNumber) ?? 0;
-      state = decide(build, r.json);
+      final until = DateTime.tryParse(await ref.read(secretStoreProvider).read(_snoozeKey) ?? '');
+      state = decide(build, r.json,
+          android: Platform.isAndroid, snoozed: until != null && (now ?? DateTime.now()).isBefore(until));
     } on ApiUnavailable {
       return;
     } on Object catch (e) {
@@ -57,16 +62,22 @@ class AppUpdateNotifier extends Notifier<AppUpdate> {
     }
   }
 
-  void dismiss() {
-    if (state is UpdateAvailable) state = const UpToDate();
+  /// "Later" on the notice: hidden for 24 hours (device-only).
+  Future<void> dismiss({DateTime? now}) async {
+    if (state is! UpdateAvailable) return;
+    state = const UpToDate();
+    final until = (now ?? DateTime.now()).add(snooze);
+    await ref.read(secretStoreProvider).write(_snoozeKey, until.toIso8601String());
   }
 
-  static AppUpdate decide(int build, Map<String, dynamic> json) {
+  /// Below the minimum build: blocked on both platforms. Below the latest: a notice
+  /// on iOS only, since Play offers routine updates on Android itself.
+  static AppUpdate decide(int build, Map<String, dynamic> json, {bool android = false, bool snoozed = false}) {
     final min = (json['min_supported_build'] as num?)?.toInt() ?? 0;
     final latest = (json['latest_build'] as num?)?.toInt() ?? 0;
     final message = json['message'] as String?;
     if (build < min) return UpdateRequired(message);
-    if (build < latest) return UpdateAvailable(message);
+    if (!android && !snoozed && build < latest) return UpdateAvailable(message);
     return const UpToDate();
   }
 }

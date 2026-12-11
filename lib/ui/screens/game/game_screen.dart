@@ -12,6 +12,7 @@ import '../../../engine/model/piece.dart';
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../services/audio/audio_service.dart';
+import '../../../state/review.dart';
 import '../../../state/analytics.dart';
 import '../../../services/analytics/game_events.dart';
 import '../../../state/autopilot.dart';
@@ -798,6 +799,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
             ),
             DateTime.now(),
           );
+      ref.read(reviewControllerProvider).noteHappyMoment();
     } else if (!kAutopilot) {
       final progress = ref.read(progressProvider);
       final firstClear = !progress.completed(_level.id);
@@ -819,6 +821,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
         unawaited(ref.read(analyticsProvider).phaseComplete(phase: phase.name, level: _level.id));
         chest = ref.read(phaseRewardsProvider).claim(phase);
       }
+      // A happy moment: the review card may ask on the next Home visit.
+      if (firstClear && (stars == 3 || chest != null)) ref.read(reviewControllerProvider).noteHappyMoment();
       if (_level.id == FeatherRules.starterGiftLevel &&
           ref
               .read(giftsProvider.notifier)

@@ -14,6 +14,7 @@ import 'services/push/push_messaging.dart';
 import 'state/online.dart';
 import 'state/session.dart';
 import 'state/sync.dart';
+import 'ui/common/home_prompts.dart';
 import 'ui/common/app_update_banner.dart';
 import 'services/analytics/analytics_service.dart';
 import 'services/analytics/firebase_analytics_service.dart';
@@ -193,6 +194,26 @@ class _FeatherwellAppState extends ConsumerState<FeatherwellApp> {
     if (name == _screen) return;
     _screen = name;
     unawaited(ref.read(analyticsProvider).screen(name));
+    if (name == 'home') unawaited(_homePrompts());
+  }
+
+  bool _prompting = false;
+
+  /// Play's update offer or the review card, one per Home visit (never over gameplay).
+  Future<void> _homePrompts() async {
+    final navigator = _router.routerDelegate.navigatorKey;
+    if (_prompting || kAutopilot || navigator.currentContext == null) return;
+    _prompting = true;
+    try {
+      await runHomePrompts(
+        () => navigator.currentContext!,
+        ref,
+        stillHome: () => mounted && _screen == 'home' && navigator.currentContext != null,
+        reduceMotion: ref.read(settingsProvider).reduceMotion,
+      );
+    } finally {
+      _prompting = false;
+    }
   }
 
   /// User properties and crash keys that slice every report.

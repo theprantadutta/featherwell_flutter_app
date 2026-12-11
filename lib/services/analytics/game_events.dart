@@ -147,6 +147,11 @@ extension GameEvents on AnalyticsService {
   /// A tapped reminder; [kind] is local until push arrives with the backend.
   Future<void> pushOpened({required String type, String kind = 'local'}) =>
       log('push_opened', {'type': type, 'kind': kind});
+
+  /// Play's in-app update: [stage] offered/accepted/snoozed/urgent/flexible_fallback/
+  /// immediate_result/auto_completed/required (not `app_update`: Firebase reserves it).
+  Future<void> playUpdate({required String stage, String? result}) =>
+      log('play_update', {'stage': stage, 'result': ?result});
 }
 
 double _round(double seconds) => (seconds * 10).roundToDouble() / 10;

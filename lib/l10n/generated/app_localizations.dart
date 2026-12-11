@@ -2386,6 +2386,30 @@ abstract class AppLocalizations {
   /// **'Later'**
   String get updateLater;
 
+  /// Title of the Android update offer on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is ready'**
+  String get updateOfferTitle;
+
+  /// Body of the Android update offer on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now to get the latest fixes and fresh songs. It only takes a moment.'**
+  String get updateOfferBody;
+
+  /// Starts Google Play's update from the offer.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateNow;
+
+  /// Settings row that opens the app's store page.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate Featherwell'**
+  String get settingsRate;
+
   /// Name of the campaign phase "Hatchling" (a stage of a bird growing up).
   ///
   /// In en, this message translates to:

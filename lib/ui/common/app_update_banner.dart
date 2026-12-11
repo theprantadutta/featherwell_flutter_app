@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../state/links.dart';
 import '../../state/online.dart';
+import '../../state/updates.dart';
 import '../felt/felt_button.dart';
 import '../felt/felt_card.dart';
 import '../felt/svg_icon.dart';
@@ -25,6 +26,12 @@ class AppUpdateBanner extends ConsumerWidget {
     final c = FeltColors.of(context);
     final text = FeltTextStyles.of(context);
     void open() => ref.read(linkLauncherProvider).open(updateUrl);
+    // Android tries Play's own update first; the store page is the fallback.
+    Future<void> required() async {
+      if (await ref.read(playUpdateControllerProvider).required()) return;
+      open();
+    }
+
     if (update is UpdateRequired) {
       return ColoredBox(
         color: c.bg,
@@ -40,7 +47,7 @@ class AppUpdateBanner extends ConsumerWidget {
                   Text(update.message ?? l10n.updateRequired,
                       textAlign: TextAlign.center, style: text.title.copyWith(color: c.ink)),
                   const SizedBox(height: 22),
-                  FeltButton(label: l10n.updateButton, icon: 'play', expand: true, onPressed: open),
+                  FeltButton(label: l10n.updateButton, icon: 'play', expand: true, onPressed: required),
                 ],
               ),
             ),

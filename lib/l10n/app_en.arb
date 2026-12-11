@@ -1801,6 +1801,22 @@
   "@updateLater": {
     "description": "Dismiss the soft update banner."
   },
+  "updateOfferTitle": "A new version is ready",
+  "@updateOfferTitle": {
+    "description": "Title of the Android update offer on Home."
+  },
+  "updateOfferBody": "Update now to get the latest fixes and fresh songs. It only takes a moment.",
+  "@updateOfferBody": {
+    "description": "Body of the Android update offer on Home."
+  },
+  "updateNow": "Update now",
+  "@updateNow": {
+    "description": "Starts Google Play's update from the offer."
+  },
+  "settingsRate": "Rate Featherwell",
+  "@settingsRate": {
+    "description": "Settings row that opens the app's store page."
+  },
   "phaseHatchling": "Hatchling",
   "@phaseHatchling": {
     "description": "Name of the campaign phase \"Hatchling\" (a stage of a bird growing up)."

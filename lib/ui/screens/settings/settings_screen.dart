@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../state/review.dart';
 import '../../../state/account.dart';
 import '../../../state/settings.dart';
 import '../../common/content_width.dart';
@@ -148,6 +149,11 @@ class SettingsScreen extends ConsumerWidget {
                       icon: 'mail',
                       label: l10n.settingsContact,
                       onTap: () => openContactEmail(context, ref),
+                    ),
+                    _Row(
+                      icon: 'star',
+                      label: l10n.settingsRate,
+                      onTap: () => ref.read(reviewControllerProvider).openStorePage(),
                     ),
                   ]),
                   _Section(l10n.settingsAccount),

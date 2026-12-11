@@ -78,6 +78,13 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 ## Audio
 - No composer: music is composed as MIDI in `tool/music/`, rendered with FluidSynth + free licensed SoundFonts, encoded with ffmpeg. Contract: `docs/audio-contract.md`.
 - Music, Sound, Haptics are separate toggles. Audio session is ambient / mix-with-others; never pause the player's audio.
+- Nothing plays while the app is hidden: `audioProvider` pauses music and blocks new sounds on `AppLifecycleListener.onHide`, resumes on `onShow`.
+
+## Updates and reviews (pattern from Snake Classic)
+- One prompt per Home visit, never over gameplay or before the first play: `runHomePrompts` (`lib/ui/common/home_prompts.dart`), run from the router listener in `main.dart` 1.8 s after Home appears.
+- Android (`lib/state/updates.dart`, in_app_update): one Play check per session (5 s timeout, skipped in debug and autopilot). Routine update = our "Update now / Later" sheet; Update now runs Play's immediate flow (Play installs and restarts), falling back to a flexible download only when immediate isn't allowed; Later, an outside tap or backing out of Play's screen snoozes 24 h (device-only, SecretStore). Release priority 4+ (Play Developer API only; console uploads are 0) runs the immediate flow without asking. A finished flexible download installs on Home. Event `play_update`. Play's API only answers for builds installed from Play (internal app sharing or a testing track with a higher versionCode).
+- Backend `app-release/{platform}` (dashboard → App release; build numbers): below `min_supported_build` blocks on both platforms (Android's button tries Play's update first, then the store page). Below `latest_build` shows the dismissible notice on iOS only (24 h snooze); Android ignores it because Play already offers routine updates. Raise the minimum only once the fixed build is fully rolled out on Play and live on the App Store.
+- Review (`lib/state/review.dart`, in_app_review): `requestReview` only on Home after a happy moment (phase complete, first three-star clear, Daily Song), with at least 5 levels cleared, a day since install and 60 days since the last ask (synced gift flag `review-asked:<time>`). Never wire `requestReview` to a button (stores cap it at about 3 a year and no-op silently); Settings → Rate Featherwell uses `openStoreListing` with App Store id 6844372274.
 
 ## Analytics
 - Firebase Analytics + Crashlytics behind `AnalyticsService`. `level_abandon` on backgrounding; `level_open_no_move` for zero-move exits.
