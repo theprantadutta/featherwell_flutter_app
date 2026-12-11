@@ -90,11 +90,14 @@ class InstrumentTrayState extends State<InstrumentTray>
           foregroundPainter:
               StitchBorderPainter(color: c.stitch, outerRadius: radius, inset: 4),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: AnimatedBuilder(
               animation: Listenable.merge(controllers),
               builder: (context, _) => LayoutBuilder(
                 builder: (context, box) {
+                  // Chips grow into spare room (up to 40) and shrink on narrow screens.
+                  final n = Species.values.length;
+                  final size = ((box.maxWidth - (n - 1) * 4) / n).clamp(20.0, 40.0);
                   final slots = [
                     for (var i = 0; i < Species.values.length; i++)
                       _TraySlot(
@@ -103,27 +106,10 @@ class InstrumentTrayState extends State<InstrumentTray>
                         ms: controllers[i].value * 900,
                         neighborDip: _neighborDip(controllers, i),
                         reduceMotion: widget.reduceMotion,
+                        size: size,
                       ),
                   ];
-                  // Narrow phones scale the six slots down instead of overflowing.
-                  if (box.maxWidth >= Species.values.length * 34) {
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: slots,
-                    );
-                  }
-                  return FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (var i = 0; i < slots.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 2),
-                          slots[i],
-                        ],
-                      ],
-                    ),
-                  );
+                  return Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: slots);
                 },
               ),
             ),
@@ -158,8 +144,10 @@ class _TraySlot extends StatelessWidget {
     required this.ms,
     required this.neighborDip,
     required this.reduceMotion,
+    required this.size,
   });
 
+  final double size;
   final Species species;
   final bool lit;
   final double ms;
@@ -193,7 +181,6 @@ class _TraySlot extends StatelessWidget {
     final scale = !lit || reduceMotion ? 1.0 : _scale.at(ms);
     final rotate = !lit || reduceMotion ? 0.0 : _iconRotate.at(ms);
     final ringOpacity = !lit || reduceMotion ? 0.0 : _ringOpacity.at(ms);
-    const size = 32.0;
     return Transform.scale(
       scale: scale * neighborDip,
       child: SizedBox.square(
@@ -243,7 +230,7 @@ class _TraySlot extends StatelessWidget {
                 child: Transform.rotate(
                   angle: rotate * 3.141592653589793 / 180,
                   child: SvgIcon(instrumentIcons[species]!,
-                      size: 18,
+                      size: size * 0.56,
                       color: Color.lerp(c.inkFaint, Colors.white, fill)),
                 ),
               ),

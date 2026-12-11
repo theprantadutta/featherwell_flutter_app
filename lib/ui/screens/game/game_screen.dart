@@ -1116,6 +1116,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
           final phone = size.width < 600;
           final hudInset = phone ? 8.0 : 16.0;
           final hudButton = phone ? const Size(66, 60) : const Size(52, 52);
+          // Undo and hint stay slimmer on phones so the instrument tray keeps full-size chips.
+          final trayButton = phone ? const Size(50, 54) : hudButton;
+          final trayGap = phone ? 6.0 : 10.0;
           final area = Size(size.width, size.height - top - bottom);
           final layout = BoardLayout.of(
             _session.board,
@@ -1239,8 +1242,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
               ),
               // Tray keeps a phone-like width on tablets instead of stretching.
               Positioned(
-                left: math.max(hudInset, (size.width - 680) / 2),
-                right: math.max(hudInset, (size.width - 680) / 2),
+                left: math.max(phone ? 6.0 : hudInset, (size.width - 680) / 2),
+                right: math.max(phone ? 6.0 : hudInset, (size.width - 680) / 2),
                 bottom: media.padding.bottom + 16,
                 child: Row(
                   children: [
@@ -1250,10 +1253,10 @@ class _GameScreenState extends ConsumerState<GameScreen>
                       onPressed: _session.canUndo ? _undo : null,
                       onPressDown: ref.read(hapticsProvider).press,
                       reduceMotion: reduceMotion,
-                      width: hudButton.width,
-                      height: hudButton.height,
+                      width: trayButton.width,
+                      height: trayButton.height,
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: trayGap),
                     Expanded(
                       child: InstrumentTray(
                         lit: _lit,
@@ -1264,15 +1267,15 @@ class _GameScreenState extends ConsumerState<GameScreen>
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: trayGap),
                     FeltIconButton(
                       icon: 'hint',
                       semanticLabel: l10n.hint,
                       onPressed: _hint,
                       onPressDown: ref.read(hapticsProvider).press,
                       reduceMotion: reduceMotion,
-                      width: hudButton.width,
-                      height: hudButton.height,
+                      width: trayButton.width,
+                      height: trayButton.height,
                     ),
                   ],
                 ),
