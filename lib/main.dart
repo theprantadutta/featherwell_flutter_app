@@ -21,6 +21,7 @@ import 'services/analytics/firebase_analytics_service.dart';
 import 'services/crash/crash_reporting.dart';
 import 'state/analytics.dart';
 import 'state/autopilot.dart';
+import 'state/display.dart';
 import 'state/daily.dart';
 import 'state/economy.dart';
 import 'state/level_catalog.dart';
@@ -137,7 +138,11 @@ class _FeatherwellAppState extends ConsumerState<FeatherwellApp> {
   void initState() {
     super.initState();
     _router.routerDelegate.addListener(_onRoute);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _onRoute());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _onRoute();
+      // The view is attached now, so Android takes the refresh-rate vote.
+      ref.read(refreshRateSyncProvider);
+    });
     _reportProperties();
     unawaited(_startReminders());
     _lifecycle = AppLifecycleListener(

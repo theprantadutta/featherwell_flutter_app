@@ -86,6 +86,9 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 - Backend `app-release/{platform}` (dashboard → App release; build numbers): below `min_supported_build` blocks on both platforms (Android's button tries Play's update first, then the store page). Below `latest_build` shows the dismissible notice on iOS only (24 h snooze); Android ignores it because Play already offers routine updates. Raise the minimum only once the fixed build is fully rolled out on Play and live on the App Store.
 - Review (`lib/state/review.dart`, in_app_review): `requestReview` only on Home after a happy moment (phase complete, first three-star clear, Daily Song), with at least 5 levels cleared, a day since install and 60 days since the last ask (synced gift flag `review-asked:<time>`). Never wire `requestReview` to a button (stores cap it at about 3 a year and no-op silently); Settings → Rate Featherwell uses `openStoreListing` with App Store id 6844372274.
 
+## Display
+- Smooth motion (`lib/state/display.dart`, refresh_rate): Android votes for the screen's highest rate after the first frame and again on resume; Settings shows the toggle only on 90/120 Hz Android screens. On by default, saved in Drift settings, device-only (never synced; a cloud pull keeps the local value). iOS needs nothing: `CADisableMinimumFrameDurationOnPhone` in Info.plist lets ProMotion run at 120 Hz, and the plugin can't control Flutter there.
+
 ## Analytics
 - Firebase Analytics + Crashlytics behind `AnalyticsService`. `level_abandon` on backgrounding; `level_open_no_move` for zero-move exits.
 - Every event and the GA4 custom definitions: `docs/analytics.md`. Check new names with `EventNames.problem` (Firebase silently reserves some, e.g. `app_update`, `error`). Autopilot builds send nothing.

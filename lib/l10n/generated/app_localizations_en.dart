@@ -326,6 +326,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsReduceHint => 'Fades instead of movement';
 
   @override
+  String get settingsSmoothMotion => 'Smooth motion';
+
+  @override
+  String get settingsSmoothMotionHint =>
+      'Uses your screen\'s highest refresh rate';
+
+  @override
   String get settingsHelp => 'Help';
 
   @override

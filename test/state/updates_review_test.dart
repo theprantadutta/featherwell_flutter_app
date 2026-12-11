@@ -34,9 +34,9 @@ final class _Events implements AnalyticsService {
 }
 
 final class _FakePlay implements PlayUpdates {
-  _FakePlay(this.info, {this.result = PlayUpdateResult.success});
+  _FakePlay(this.info);
   PlayUpdateInfo? info;
-  PlayUpdateResult result;
+  PlayUpdateResult result = PlayUpdateResult.success;
   int immediates = 0, flexibles = 0, completes = 0;
   @override
   Future<PlayUpdateInfo?> check() async => info;

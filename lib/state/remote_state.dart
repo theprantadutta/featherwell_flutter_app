@@ -127,7 +127,10 @@ AppSnapshot mergeRemote(AppSnapshot local, RemoteState remote, {required bool ad
   return local.copyWith(
     levels: levels,
     currentLevel: next > local.currentLevel ? next : local.currentLevel,
-    settings: remoteNewer ? remote.settings : local.settings,
+    // The refresh rate is this device's choice; cloud settings never carry it.
+    settings: remoteNewer
+        ? remote.settings!.copyWith(highRefreshRate: local.settings.highRefreshRate)
+        : local.settings,
     settingsUpdatedAt: remoteNewer ? remote.settingsUpdatedAt : local.settingsUpdatedAt,
     feathers: adoptServerFeathers && remote.feathers != null ? remote.feathers : local.feathers,
     ownedItems: {...local.ownedItems, ...remote.cosmetics},

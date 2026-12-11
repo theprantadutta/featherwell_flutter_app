@@ -459,6 +459,7 @@ Map<String, String> _settingsTo(Settings s) => {
       'reduceMotion': '${s.reduceMotion}',
       'boldSilhouettes': '${s.boldSilhouettes}',
       'reminders': '${s.reminders}',
+      'highRefreshRate': '${s.highRefreshRate}',
     };
 
 Settings _settingsFrom(Map<String, String> kv) {
@@ -473,5 +474,6 @@ Settings _settingsFrom(Map<String, String> kv) {
     reduceMotion: flag('reduceMotion', d.reduceMotion),
     boldSilhouettes: flag('boldSilhouettes', d.boldSilhouettes),
     reminders: flag('reminders', d.reminders),
+    highRefreshRate: flag('highRefreshRate', d.highRefreshRate),
   );
 }

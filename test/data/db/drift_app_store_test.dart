@@ -53,6 +53,7 @@ void main() {
       haptics: false,
       reduceMotion: true,
       boldSilhouettes: true,
+      highRefreshRate: false,
     );
     store
       ..saveSettings(settings)
@@ -73,6 +74,7 @@ void main() {
     expect(s.settings.music, isFalse);
     expect(s.settings.sound, isFalse);
     expect(s.settings.haptics, isFalse);
+    expect(s.settings.highRefreshRate, isFalse);
     expect(s.settings.reduceMotion, isTrue);
     expect(s.settings.boldSilhouettes, isTrue);
     expect(s.currentLevel, 17);

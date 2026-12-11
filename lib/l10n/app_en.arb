@@ -436,6 +436,14 @@
   "@settingsReduceHint": {
     "description": "Reduce motion subtitle."
   },
+  "settingsSmoothMotion": "Smooth motion",
+  "@settingsSmoothMotion": {
+    "description": "Settings toggle: use the screen's highest refresh rate."
+  },
+  "settingsSmoothMotionHint": "Uses your screen's highest refresh rate",
+  "@settingsSmoothMotionHint": {
+    "description": "Hint under the Smooth motion toggle; mentions the battery cost implicitly."
+  },
   "settingsHelp": "Help",
   "@settingsHelp": {
     "description": "Settings section."

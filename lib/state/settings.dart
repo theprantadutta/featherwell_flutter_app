@@ -17,6 +17,7 @@ final class Settings {
     this.reduceMotion = false,
     this.boldSilhouettes = false,
     this.reminders = true,
+    this.highRefreshRate = true,
   });
 
   final ThemeChoice theme;
@@ -29,6 +30,9 @@ final class Settings {
   /// Local reminders (they also need the OS permission).
   final bool reminders;
 
+  /// Ask the display for its fastest rate (Android); device-only, never synced.
+  final bool highRefreshRate;
+
   Settings copyWith({
     ThemeChoice? theme,
     bool? music,
@@ -37,6 +41,7 @@ final class Settings {
     bool? reduceMotion,
     bool? boldSilhouettes,
     bool? reminders,
+    bool? highRefreshRate,
   }) =>
       Settings(
         theme: theme ?? this.theme,
@@ -46,6 +51,7 @@ final class Settings {
         reduceMotion: reduceMotion ?? this.reduceMotion,
         boldSilhouettes: boldSilhouettes ?? this.boldSilhouettes,
         reminders: reminders ?? this.reminders,
+        highRefreshRate: highRefreshRate ?? this.highRefreshRate,
       );
 }
 
@@ -65,6 +71,7 @@ class SettingsNotifier extends Notifier<Settings> {
       ('reduce_motion', before.reduceMotion, state.reduceMotion),
       ('bold_silhouettes', before.boldSilhouettes, state.boldSilhouettes),
       ('reminders', before.reminders, state.reminders),
+      ('high_refresh_rate', before.highRefreshRate, state.highRefreshRate),
     ]) {
       if (old != now) {
         unawaited(ref.read(analyticsProvider).settingsChanged(setting: name, value: now));

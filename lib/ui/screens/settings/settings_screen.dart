@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../state/display.dart';
 import '../../../state/review.dart';
 import '../../../state/account.dart';
 import '../../../state/settings.dart';
@@ -137,6 +138,10 @@ class SettingsScreen extends ConsumerWidget {
                     toggleRow('motion', l10n.reduceMotion, settings.reduceMotion,
                         (v) => settings.copyWith(reduceMotion: v),
                         hint: l10n.settingsReduceHint),
+                    if (ref.watch(canGoFasterProvider).value ?? false)
+                      toggleRow('motion', l10n.settingsSmoothMotion, settings.highRefreshRate,
+                          (v) => settings.copyWith(highRefreshRate: v),
+                          hint: l10n.settingsSmoothMotionHint),
                   ]),
                   _Section(l10n.settingsHelp),
                   _Group(children: [

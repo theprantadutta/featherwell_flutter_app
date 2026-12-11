@@ -622,6 +622,18 @@ abstract class AppLocalizations {
   /// **'Fades instead of movement'**
   String get settingsReduceHint;
 
+  /// Settings toggle: use the screen's highest refresh rate.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth motion'**
+  String get settingsSmoothMotion;
+
+  /// Hint under the Smooth motion toggle; mentions the battery cost implicitly.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses your screen\'s highest refresh rate'**
+  String get settingsSmoothMotionHint;
+
   /// Settings section.
   ///
   /// In en, this message translates to:

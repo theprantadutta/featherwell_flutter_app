@@ -326,6 +326,16 @@ void main() {
       final newer = RemoteState(settings: const Settings(music: false), settingsUpdatedAt: DateTime.utc(2026, 11, 28, 11));
       expect(mergeRemote(older, newer, adoptServerFeathers: false).settings.music, isFalse);
     });
+
+    test('smooth motion stays this device\'s choice when newer cloud settings win', () {
+      final mine = local.copyWith(
+          settings: const Settings(highRefreshRate: false), settingsUpdatedAt: DateTime.utc(2026, 11, 28, 10));
+      final newer = RemoteState(settings: const Settings(music: false), settingsUpdatedAt: DateTime.utc(2026, 11, 28, 11));
+      final m = mergeRemote(mine, newer, adoptServerFeathers: false);
+      expect(m.settings.music, isFalse);
+      expect(m.settings.highRefreshRate, isFalse);
+      expect(SyncOps.preferences(m.settings).keys, isNot(contains('high_refresh_rate')));
+    });
   });
 
   group('push tokens', () {

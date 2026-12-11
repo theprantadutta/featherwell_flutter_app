@@ -32,7 +32,7 @@ Firebase Analytics (`FirebaseAnalyticsService`) and Crashlytics (`CrashReporting
 | `gift_claimed` | gift, feathers | One-time gift with feathers (flags with 0 feathers aren't logged) |
 | `phase_complete` | phase, level | First clear of a phase's last level (hatchling, fledgling, songbird, chorus, flockLeader, maestro) |
 | `phase_chest_claimed` | phase, feathers, item | The phase chest paid out once (item is `none` when the themed outfit was already owned) |
-| `settings_changed` | setting, value | Each changed setting (theme, music, sound, haptics, reduce_motion, bold_silhouettes) |
+| `settings_changed` | setting, value | Each changed setting (theme, music, sound, haptics, reduce_motion, bold_silhouettes, reminders, high_refresh_rate) |
 | `share_bird_card` | species | Share button on a species page |
 | `contact_us` | none | Contact us opened |
 | `delete_data` | none | Delete my data confirmed (sent before the erase) |
