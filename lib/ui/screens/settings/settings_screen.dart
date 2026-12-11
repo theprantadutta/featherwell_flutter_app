@@ -139,7 +139,7 @@ class SettingsScreen extends ConsumerWidget {
                         (v) => settings.copyWith(reduceMotion: v),
                         hint: l10n.settingsReduceHint),
                     if (ref.watch(canGoFasterProvider).value ?? false)
-                      toggleRow('motion', l10n.settingsSmoothMotion, settings.highRefreshRate,
+                      toggleRow('speed', l10n.settingsSmoothMotion, settings.highRefreshRate,
                           (v) => settings.copyWith(highRefreshRate: v),
                           hint: l10n.settingsSmoothMotionHint),
                   ]),
