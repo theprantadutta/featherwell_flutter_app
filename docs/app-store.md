@@ -28,6 +28,8 @@ App Store product IDs are unique per developer account, so iOS uses the shared I
 
 ## Next Mac session: release 1.0.3 (4)
 Android 1.0.3 (4) was built on Windows on 2026-12-11. To ship the same version on iOS:
+
+Status 2026-12-13: steps 1–3 done (simulator checks on iPhone 17 Pro Max and 17e; reframed screenshots, header and search results art uploaded with the version); 1.0.3 (4) is waiting for review with automatic release. 1.0.1 (2) was approved. Left: step 4, then step 5.
 1. `git pull` on master, then `flutter pub get`. New plugins since 1.0.2 (3): `in_app_review` and `refresh_rate` (both Swift Package Manager, so Xcode resolves them; no CocoaPods), and `in_app_update` (Android only; iOS skips it).
 2. Check on a simulator or device before uploading:
    - The App icon is now the flat bluebird on navy (changed in 1.0.2). The App Store screenshots still show the old icon: regenerate `app_store_screenshots/` (see Art above) and upload them with this version.

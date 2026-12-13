@@ -103,7 +103,7 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 - Simulators: headless `xcrun simctl` + `idb` (see the global notes). Run one simulator at a time and shut it down when done. Store captures use the debug-only `--dart-define=SHOT_SEED=true` progress seed on a fresh install.
 - Launch screen is cached per install: delete the app before checking it. Check iPhone SE, Pro Max and iPad, light and dark; the first Flutter frame must match the native launch screen.
 - Still to check on a real device: StoreKit sandbox purchases and restore, FCM push (simulators can't receive it), Sign in with Apple end to end, AdMob ads and the UMP/ATT order.
-- Website (backend repo, `src/Featherwell.Api/wwwroot`): swap the Android placeholder screens in `wwwroot/public/images/screens/` for iOS captures and point the App Store button at https://apps.apple.com/app/id6844372274 once the app is live.
+- Website (backend repo, `src/Featherwell.Api/wwwroot`): the screens are iOS captures (board-night is still Android) and the App Store buttons link to https://apps.apple.com/app/id6844372274.
 
 ## Devices
 - Galaxy A24 and Galaxy Tab A9 are attached via adb for testing and profiling.
