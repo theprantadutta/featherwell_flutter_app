@@ -9,8 +9,8 @@ import '../../felt/felt_modal.dart';
 import '../../felt/svg_icon.dart';
 import '../../theme/app_theme.dart';
 
-/// A felt text field (sunken well, stitched focus).
-class FeltTextField extends StatelessWidget {
+/// A felt text field (sunken well, stitched focus); password fields get a show/hide eye.
+class FeltTextField extends StatefulWidget {
   const FeltTextField({
     super.key,
     required this.controller,
@@ -33,7 +33,16 @@ class FeltTextField extends StatelessWidget {
   final bool autofocus;
 
   @override
+  State<FeltTextField> createState() => _FeltTextFieldState();
+}
+
+class _FeltTextFieldState extends State<FeltTextField> {
+  bool _shown = false;
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final hidden = widget.obscure && !_shown;
     final c = FeltColors.of(context);
     final text = FeltTextStyles.of(context);
     OutlineInputBorder border(Color color) => OutlineInputBorder(
@@ -41,19 +50,26 @@ class FeltTextField extends StatelessWidget {
           borderSide: BorderSide(color: color, width: 2),
         );
     return TextField(
-      controller: controller,
-      obscureText: obscure,
-      keyboardType: keyboard,
-      autofillHints: autofill,
-      autofocus: autofocus,
+      controller: widget.controller,
+      obscureText: hidden,
+      keyboardType: widget.keyboard,
+      autofillHints: widget.autofill,
+      autofocus: widget.autofocus,
       autocorrect: false,
-      enableSuggestions: !obscure,
-      onSubmitted: onSubmitted,
+      enableSuggestions: !widget.obscure,
+      onSubmitted: widget.onSubmitted,
       style: text.body.copyWith(color: c.ink),
       decoration: InputDecoration(
-        labelText: label,
+        labelText: widget.label,
         labelStyle: text.label.copyWith(color: c.inkMuted),
-        errorText: error,
+        errorText: widget.error,
+        suffixIcon: widget.obscure
+            ? IconButton(
+                tooltip: hidden ? l10n.showPassword : l10n.hidePassword,
+                onPressed: () => setState(() => _shown = !_shown),
+                icon: SvgIcon(hidden ? 'eye' : 'eye-off', size: 22, color: c.inkMuted),
+              )
+            : null,
         filled: true,
         fillColor: c.surfaceSunken,
         enabledBorder: border(c.surfaceEdge),

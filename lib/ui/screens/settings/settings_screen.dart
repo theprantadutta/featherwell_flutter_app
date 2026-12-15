@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../state/analytics.dart';
 import '../../../state/display.dart';
 import '../../../state/review.dart';
 import '../../../state/account.dart';
@@ -26,9 +29,11 @@ import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../store/purchase_feedback.dart';
 import '../../../services/account/account_service.dart';
+import '../../../services/analytics/game_events.dart';
 import '../../../services/auth/auth_gateway.dart';
 import '../../../state/online.dart';
 import '../../../state/session.dart';
+import '../../share/share_app.dart';
 import 'account_sheets.dart';
 import 'delete_data_sheet.dart';
 import '../../../state/reminders/reminders_controller.dart';
@@ -154,6 +159,14 @@ class SettingsScreen extends ConsumerWidget {
                       icon: 'mail',
                       label: l10n.settingsContact,
                       onTap: () => openContactEmail(context, ref),
+                    ),
+                    _Row(
+                      icon: 'share',
+                      label: l10n.settingsShare,
+                      onTap: () {
+                        unawaited(ref.read(analyticsProvider).shareApp());
+                        unawaited(shareApp(l10n));
+                      },
                     ),
                     _Row(
                       icon: 'star',

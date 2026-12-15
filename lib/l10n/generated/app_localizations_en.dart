@@ -566,6 +566,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareCardFooter => 'Featherwell · Bird Sort Puzzle';
 
   @override
+  String shareAppText(String link) {
+    return 'I\'m sorting birds and building songs in Featherwell, a calm bird sort puzzle. Come play: $link';
+  }
+
+  @override
+  String get settingsShare => 'Share Featherwell';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
   String shareBirdText(String species, String link) {
     return 'Meet my $species in Featherwell! $link';
   }

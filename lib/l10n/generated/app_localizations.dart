@@ -1036,6 +1036,30 @@ abstract class AppLocalizations {
   /// **'Featherwell · Bird Sort Puzzle'**
   String get shareCardFooter;
 
+  /// Text shared from Settings > Share Featherwell.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m sorting birds and building songs in Featherwell, a calm bird sort puzzle. Come play: {link}'**
+  String shareAppText(String link);
+
+  /// Settings row that opens the share sheet with the store link.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Featherwell'**
+  String get settingsShare;
+
+  /// Accessibility label of the eye button in a password field.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// Accessibility label of the eye button while the password is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
   /// Share sheet text.
   ///
   /// In en, this message translates to:

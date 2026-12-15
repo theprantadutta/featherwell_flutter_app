@@ -133,6 +133,8 @@ extension GameEvents on AnalyticsService {
   Future<void> shareBirdCard({required String species}) =>
       log('share_bird_card', {'species': species});
 
+  Future<void> shareApp() => log('share_app');
+
   Future<void> deleteData() => log('delete_data');
 
   Future<void> contactUs() => log('contact_us');

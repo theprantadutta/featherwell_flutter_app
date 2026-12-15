@@ -767,6 +767,25 @@
   "@shareCardFooter": {
     "description": "Footer on the shared bird card."
   },
+  "shareAppText": "I'm sorting birds and building songs in Featherwell, a calm bird sort puzzle. Come play: {link}",
+  "@shareAppText": {
+    "description": "Text shared from Settings > Share Featherwell.",
+    "placeholders": {
+      "link": {"type": "String"}
+    }
+  },
+  "settingsShare": "Share Featherwell",
+  "@settingsShare": {
+    "description": "Settings row that opens the share sheet with the store link."
+  },
+  "showPassword": "Show password",
+  "@showPassword": {
+    "description": "Accessibility label of the eye button in a password field."
+  },
+  "hidePassword": "Hide password",
+  "@hidePassword": {
+    "description": "Accessibility label of the eye button while the password is shown."
+  },
   "shareBirdText": "Meet my {species} in Featherwell! {link}",
   "@shareBirdText": {
     "description": "Share sheet text.",

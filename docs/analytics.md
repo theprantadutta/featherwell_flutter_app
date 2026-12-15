@@ -34,6 +34,7 @@ Firebase Analytics (`FirebaseAnalyticsService`) and Crashlytics (`CrashReporting
 | `phase_chest_claimed` | phase, feathers, item | The phase chest paid out once (item is `none` when the themed outfit was already owned) |
 | `settings_changed` | setting, value | Each changed setting (theme, music, sound, haptics, reduce_motion, bold_silhouettes, reminders, high_refresh_rate) |
 | `share_bird_card` | species | Share button on a species page |
+| `share_app` | none | Settings → Share Featherwell (link source `settings`) |
 | `contact_us` | none | Contact us opened |
 | `delete_data` | none | Delete my data confirmed (sent before the erase) |
 | `day0_levels` | levels | Levels completed on the install day; sent once, at the first level start on a later day |
