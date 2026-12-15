@@ -41,3 +41,6 @@ Status 2026-12-13: steps 1–3 done (simulator checks on iPhone 17 Pro Max and 1
 3. `./tool/release_ios.sh --upload`, then Deliver in Transporter. What's new: smoother animation on high refresh rate screens, a rate button in Settings, a bigger instrument tray, and bug fixes.
 4. After 1.0.3 (4) is live on the App Store **and** 100% rolled out on Play, the dashboard's App release page can raise the iOS `latest_build` to 4 (iOS players on 3 then see the update notice). Leave `min_supported_build` alone unless a build must be forced.
 5. Delete this section once 1.0.3 (4) is live on iOS.
+
+## Next Mac session: release 1.1.0 (5)
+Android 1.1.0 (5) was built on Windows on 2026-12-15 (after 1.0.3). New since 1.0.3: Settings → Help → "Share Featherwell" (system share sheet with the store link) and a show/hide eye on the email sign-in password field. Check both on iOS (the share sheet needs an anchor on iPad), then `./tool/release_ios.sh --upload`. What's new: share Featherwell with friends from Settings, and small fixes.
