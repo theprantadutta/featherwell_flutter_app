@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:featherwell_flutter_app/data/cosmetics/catalog.dart';
 import 'package:featherwell_flutter_app/engine/model/species.dart';
+import 'package:featherwell_flutter_app/l10n/generated/app_localizations.dart';
 import 'package:featherwell_flutter_app/main.dart';
 import 'package:featherwell_flutter_app/state/services.dart';
 import 'package:featherwell_flutter_app/state/store.dart';
@@ -19,6 +20,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show Intl;
 import 'package:material_ui/material_ui.dart';
 
 // Renders every screen at phone and tablet sizes with zero FlutterErrors.
@@ -92,7 +94,7 @@ List<FlutterErrorDetails> _capture() {
   return errors;
 }
 
-Widget _app(ProviderContainer c, bool dark, {String? route, Widget? home}) =>
+Widget _app(ProviderContainer c, bool dark, {String? route, Widget? home, Locale? locale}) =>
     UncontrolledProviderScope(
       container: c,
       child: route != null
@@ -101,6 +103,8 @@ Widget _app(ProviderContainer c, bool dark, {String? route, Widget? home}) =>
               darkTheme: AppTheme.dark,
               themeMode: dark ? ThemeMode.dark : ThemeMode.light,
               localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: locale,
               routerConfig: buildRouter(initialLocation: route),
             )
           : MaterialApp(
@@ -108,6 +112,8 @@ Widget _app(ProviderContainer c, bool dark, {String? route, Widget? home}) =>
               darkTheme: AppTheme.dark,
               themeMode: dark ? ThemeMode.dark : ThemeMode.light,
               localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: locale,
               home: home,
             ),
     );
@@ -163,14 +169,24 @@ void main() {
         ),
   };
 
-  for (final MapEntry(key: sizeName, value: size) in sizes.entries) {
-    for (final dark in [false, true]) {
-      final theme = dark ? 'dark' : 'light';
+  // Every size and theme in English, then the smallest phone in every other language.
+  final passes = [
+    for (final size in sizes.keys)
+      for (final dark in [false, true]) (sizeName: size, dark: dark, locale: const Locale('en')),
+    for (final l in AppLocalizations.supportedLocales)
+      if (l.languageCode != 'en') (sizeName: 'p360', dark: false, locale: l),
+  ];
+  for (final (:sizeName, :dark, :locale) in passes) {
+    final size = sizes[sizeName]!;
+    final theme = locale.languageCode == 'en' ? (dark ? 'dark' : 'light') : locale.languageCode;
+    {
       for (final MapEntry(key: name, value: route) in routes.entries) {
         final id = '${name}_${sizeName}_$theme';
         if (_only.isNotEmpty && !id.contains(_only)) continue;
         testWidgets('$id renders cleanly', (tester) async {
           final errors = _capture();
+          Intl.defaultLocale = locale.languageCode;
+          addTearDown(() => Intl.defaultLocale = null);
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
@@ -180,7 +196,7 @@ void main() {
           ]);
           addTearDown(c.dispose);
           final key = GlobalKey();
-          await tester.pumpWidget(RepaintBoundary(key: key, child: _app(c, dark, route: route)));
+          await tester.pumpWidget(RepaintBoundary(key: key, child: _app(c, dark, route: route, locale: locale)));
           await _settle(tester, _wait.toDouble());
           await _shoot(tester, key, id);
           expect(errors, isEmpty);
@@ -191,6 +207,8 @@ void main() {
         if (_only.isNotEmpty && !id.contains(_only)) continue;
         testWidgets('$id renders cleanly', (tester) async {
           final errors = _capture();
+          Intl.defaultLocale = locale.languageCode;
+          addTearDown(() => Intl.defaultLocale = null);
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
@@ -207,7 +225,7 @@ void main() {
                   backgroundColor: const Color(0xFF8E8A86),
                   body: Center(child: sheet),
                 );
-          await tester.pumpWidget(RepaintBoundary(key: key, child: _app(c, dark, home: home)));
+          await tester.pumpWidget(RepaintBoundary(key: key, child: _app(c, dark, home: home, locale: locale)));
           await _settle(tester, 2.5);
           await _shoot(tester, key, id);
           expect(errors, isEmpty);

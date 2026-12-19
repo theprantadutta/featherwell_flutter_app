@@ -272,7 +272,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: Row(
                         children: [
                           CounterPill(
-                            value: NumberFormat.decimalPattern('en_US')
+                            value: NumberFormat.decimalPattern()
                                 .format(feathers),
                             semanticLabel: l10n.homeFeathers('$feathers'),
                             reduceMotion: reduce,

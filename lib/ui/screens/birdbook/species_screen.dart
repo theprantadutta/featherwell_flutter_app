@@ -25,6 +25,7 @@ import '../../share/bird_card.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../wardrobe/item_names.dart';
+import '../../common/locale_text.dart';
 import 'screen_header.dart';
 import 'fact_rotation.dart';
 import 'species_text.dart';
@@ -210,7 +211,7 @@ class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                l10n.birdbookFactTitle.toUpperCase(),
+                                upperFor(context, l10n.birdbookFactTitle),
                                 style: text.overline.copyWith(
                                   color: c.inkMuted,
                                 ),

@@ -202,9 +202,8 @@ class _JoinsTheSongBannerState extends State<JoinsTheSongBanner>
                       child: Text(
                         widget.title,
                         maxLines: 1,
-                        style: TypeTokens.title
-                            .style(c.onPrimary)
-                            .copyWith(
+                        style: FeltTextStyles.of(context).title.copyWith(
+                              color: c.onPrimary,
                               fontWeight: FontWeight.w700,
                               fontSize: 30,
                               height: 1,

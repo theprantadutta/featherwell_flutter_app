@@ -12,6 +12,7 @@ import '../../felt/stitch_border.dart';
 import '../../felt/svg_icon.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import '../../common/locale_text.dart';
 
 /// How to play (02a–c): illustrated slides with the copy on a felt sheet.
 class HowToPlayScreen extends StatefulWidget {
@@ -90,7 +91,7 @@ class _HowToPlayScreenState extends State<HowToPlayScreen> {
                     _Sheet(
                       minHeight: media.size.height * 0.36,
                       bottomInset: media.padding.bottom,
-                      eyebrow: l10n.howToStep(i + 1, _pages).toUpperCase(),
+                      eyebrow: upperFor(context, l10n.howToStep(i + 1, _pages)),
                       title: steps[i].$1,
                       body: steps[i].$2,
                     ),

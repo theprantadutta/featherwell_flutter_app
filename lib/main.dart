@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show Intl;
 import 'package:material_ui/material_ui.dart';
 
 import 'data/db/drift_app_store.dart';
@@ -270,24 +271,28 @@ class _FeatherwellAppState extends ConsumerState<FeatherwellApp> {
         ThemeChoice.system => ThemeMode.system,
       },
       routerConfig: _router,
-      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: systemBarsFor(Theme.of(context).brightness),
-        child: Stack(
-          children: [
-            Positioned.fill(child: child ?? const SizedBox.shrink()),
-            const Positioned.fill(child: AppUpdateBanner()),
-            if (_splash)
-              Positioned.fill(
-                child: FeatherwellSplash(
-                  // The first screen builds underneath while the level data loads.
-                  ready: ref.read(levelCatalogProvider.future),
-                  reduceMotion: ref.read(settingsProvider).reduceMotion,
-                  onDone: () => setState(() => _splash = false),
+      builder: (context, child) {
+        // Dates and numbers follow the language the app is shown in.
+        Intl.defaultLocale = Localizations.localeOf(context).toString();
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: systemBarsFor(Theme.of(context).brightness),
+          child: Stack(
+            children: [
+              Positioned.fill(child: child ?? const SizedBox.shrink()),
+              const Positioned.fill(child: AppUpdateBanner()),
+              if (_splash)
+                Positioned.fill(
+                  child: FeatherwellSplash(
+                    // The first screen builds underneath while the level data loads.
+                    ready: ref.read(levelCatalogProvider.future),
+                    reduceMotion: ref.read(settingsProvider).reduceMotion,
+                    onDone: () => setState(() => _splash = false),
+                  ),
                 ),
-              ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

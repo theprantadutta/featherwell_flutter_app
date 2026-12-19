@@ -186,10 +186,12 @@ final class RemindersController {
   static int _dayOfYear(DateTime d) => d.difference(DateTime(d.year)).inDays;
 
   static AppLocalizations _strings() {
-    final device = PlatformDispatcher.instance.locale;
-    final supported = AppLocalizations.supportedLocales
-        .any((l) => l.languageCode == device.languageCode);
-    return lookupAppLocalizations(supported ? Locale(device.languageCode) : const Locale('en'));
+    // The same pick the app makes: the first of the player's languages we have.
+    final ours = {for (final l in AppLocalizations.supportedLocales) l.languageCode};
+    for (final device in PlatformDispatcher.instance.locales) {
+      if (ours.contains(device.languageCode)) return lookupAppLocalizations(Locale(device.languageCode));
+    }
+    return lookupAppLocalizations(const Locale('en'));
   }
 }
 

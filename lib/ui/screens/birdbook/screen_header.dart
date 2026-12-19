@@ -43,6 +43,7 @@ class ScreenHeader extends ConsumerWidget {
               child: Text(title, maxLines: 1, style: text.display),
             ),
           ),
+          if (trailing != null) const SizedBox(width: 10),
           ?trailing,
         ],
       ),

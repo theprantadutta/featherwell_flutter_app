@@ -105,6 +105,7 @@ const scanDirs = ['lib', 'tool', 'test', 'docs'];
 const scanFiles = ['CLAUDE.md', 'pubspec.yaml'];
 const _extensions = ['.dart', '.md', '.arb', '.yaml', '.yml', '.csv', '.txt'];
 const skipped = ['tool/src/us_english.dart', 'test/tool/us_english_test.dart'];
+final _translated = RegExp(r'app(_localizations)?_(?!en\.)[a-z]{2}\.(arb|dart)$');
 const _skippedDirs = ['assets/', 'build/', '.dart_tool/'];
 
 List<Hit> scanRepo(String root) {
@@ -124,7 +125,7 @@ List<Hit> scanRepo(String root) {
   for (final rel in paths) {
     if (skipped.contains(rel)) continue;
     if (_skippedDirs.any((s) => rel.startsWith(s) || rel.contains('/$s'))) continue;
-    if (!_extensions.any(rel.endsWith)) continue;
+    if (!_extensions.any(rel.endsWith) || _translated.hasMatch(rel)) continue;
     final lines = File('$root/$rel').readAsLinesSync();
     for (var i = 0; i < lines.length; i++) {
       for (final w in findUkWords(lines[i])) {

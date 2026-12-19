@@ -25,6 +25,7 @@ import '../../felt/pills.dart';
 import '../../felt/svg_icon.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import '../../common/locale_text.dart';
 import 'purchase_feedback.dart';
 
 /// Store (19): Remove Ads, the Supporter Bundle and three outfit packs.
@@ -88,7 +89,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
             ScreenHeader(
               title: l10n.storeTitle,
               trailing: CounterPill(
-                value: NumberFormat.decimalPattern('en_US').format(feathers),
+                value: NumberFormat.decimalPattern().format(feathers),
                 semanticLabel: l10n.homeFeathers('$feathers'),
               ),
             ),
@@ -110,7 +111,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(l10n.storeOneTime.toUpperCase(),
+                                  Text(upperFor(context, l10n.storeOneTime),
                                       style: text.overline.copyWith(color: c.primary)),
                                   const SizedBox(height: 4),
                                   Text(l10n.storeRemoveAds, style: text.title),
@@ -328,6 +329,17 @@ class _PackCard extends StatelessWidget {
     final c = FeltColors.of(context);
     final text = FeltTextStyles.of(context);
     final items = cosmeticCatalog.where((i) => i.pack == pack).toList();
+    final buy = owned
+        ? Text(l10n.storeOwned, style: text.label.copyWith(color: c.success))
+        : FeltButton(
+            label: price,
+            size: FeltButtonSize.small,
+            variant: FeltButtonVariant.secondary,
+            busy: busy,
+            onPressed: onBuy,
+          );
+    // Small phones: long names and local prices don't fit side by side.
+    final narrow = MediaQuery.sizeOf(context).width < 400;
     return FeltCard(
       padding: const EdgeInsets.all(14),
       child: Row(
@@ -365,19 +377,11 @@ class _PackCard extends StatelessWidget {
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: text.bodyS.copyWith(color: c.inkMuted)),
+                if (narrow) ...[const SizedBox(height: 8), buy],
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          owned
-              ? Text(l10n.storeOwned, style: text.label.copyWith(color: c.success))
-              : FeltButton(
-                  label: price,
-                  size: FeltButtonSize.small,
-                  variant: FeltButtonVariant.secondary,
-                  busy: busy,
-                  onPressed: onBuy,
-                ),
+          if (!narrow) ...[const SizedBox(width: 8), buy],
         ],
       ),
     );

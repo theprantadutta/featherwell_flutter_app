@@ -29,6 +29,7 @@ import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../birdbook/screen_header.dart';
+import '../../common/locale_text.dart';
 import 'daily_names.dart';
 import 'leaderboard_card.dart';
 import 'music_box.dart';
@@ -241,7 +242,7 @@ class _TodayCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(DateFormat('EEEE, MMMM d').format(today).toUpperCase(),
+                    Text(upperFor(context, DateFormat.MMMMEEEEd().format(today)),
                         style: text.overline.copyWith(color: c.primary)),
                     const SizedBox(height: 6),
                     Text(dailySongName(l10n, today, lead),
@@ -469,7 +470,7 @@ class _MelodyRow extends ConsumerWidget {
               children: [
                 Text(dailySongName(l10n, date, lead),
                     style: text.headline, maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text(DateFormat('EEE, MMM d').format(date),
+                Text(DateFormat.MMMEd().format(date),
                     style: text.bodyS.copyWith(color: c.inkMuted)),
               ],
             ),

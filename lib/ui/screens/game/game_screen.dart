@@ -69,6 +69,7 @@ import 'phase_complete_sheet.dart';
 import '../../common/phase_names.dart';
 import '../../common/reminder_ask.dart';
 import '../../../state/reminders/reminders_controller.dart';
+import '../../common/locale_text.dart';
 import 'pause_sheet.dart';
 
 /// Space reserved above and below the tree (public for tests).
@@ -344,7 +345,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                l10n.introNew.toUpperCase(),
+                upperFor(context, l10n.introNew),
                 style: text.overline.copyWith(color: colors.inkMuted),
               ),
               const SizedBox(height: 10),
@@ -1240,7 +1241,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
                           title: widget.daily
                               ? l10n.dailySongTitle
                               : l10n.levelTitle(_level.id),
-                          subtitle: _hudSubtitle(l10n).toUpperCase(),
+                          subtitle: upperFor(context, _hudSubtitle(l10n)),
                         ),
                       ),
                     ),

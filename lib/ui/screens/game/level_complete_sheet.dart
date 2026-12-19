@@ -19,6 +19,7 @@ import '../../motion/motion_spec.dart';
 import '../../motion/ui_clip.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import '../../common/locale_text.dart';
 import 'next_up_panel.dart';
 
 /// Level complete (10): a tap skips the sequence; Next only takes a later press.
@@ -270,7 +271,7 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  l10n.completeFullSong.toUpperCase(),
+                  upperFor(context, l10n.completeFullSong),
                   style: text.overline.copyWith(color: colors.inkMuted),
                 ),
                 const SizedBox(height: 8),

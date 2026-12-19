@@ -37,6 +37,7 @@ import '../../share/share_app.dart';
 import 'account_sheets.dart';
 import 'delete_data_sheet.dart';
 import '../../../state/reminders/reminders_controller.dart';
+import '../../common/locale_text.dart';
 
 final _packageInfoProvider =
     FutureProvider<PackageInfo>((ref) => PackageInfo.fromPlatform());
@@ -363,7 +364,7 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(6, 18, 6, 8),
-        child: Text(label.toUpperCase(),
+        child: Text(upperFor(context, label),
             style: FeltTextStyles.of(context).overline),
       );
 }

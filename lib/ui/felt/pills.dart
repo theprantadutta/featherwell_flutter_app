@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import '../common/locale_text.dart';
 import 'keyframes.dart';
 import 'stitch_border.dart';
 import 'svg_icon.dart';
@@ -42,7 +43,7 @@ class LevelPill extends StatelessWidget {
                   ),
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(subtitle.toUpperCase(), maxLines: 1, style: text.overline),
+                    child: Text(upperFor(context, subtitle), maxLines: 1, style: text.overline),
                   ),
                 ],
               ),

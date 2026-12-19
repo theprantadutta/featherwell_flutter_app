@@ -49,7 +49,7 @@ final class FeltColors extends ThemeExtension<FeltColors> {
 /// The type scale, already colored with the theme's ink.
 @immutable
 final class FeltTextStyles extends ThemeExtension<FeltTextStyles> {
-  const FeltTextStyles({
+  FeltTextStyles({
     required this.displayXl,
     required this.display,
     required this.title,
@@ -89,8 +89,42 @@ final class FeltTextStyles extends ThemeExtension<FeltTextStyles> {
   final TextStyle overline;
   final TextStyle number;
 
-  static FeltTextStyles of(BuildContext context) =>
-      Theme.of(context).extension<FeltTextStyles>()!;
+  static FeltTextStyles of(BuildContext context) {
+    final styles = Theme.of(context).extension<FeltTextStyles>()!;
+    return switch (Localizations.maybeLocaleOf(context)?.languageCode) {
+      'pl' || 'tr' || 'ru' => styles._nunitoHeadings,
+      'hi' => styles._unspaced,
+      _ => styles,
+    };
+  }
+
+  /// Fredoka has no Polish, Turkish or Russian letters, and two fonts in one word look broken.
+  late final FeltTextStyles _nunitoHeadings = _with(
+      heading: (s) => s.copyWith(fontFamily: 'Nunito', fontWeight: FontWeight.w900));
+
+  /// Letter spacing pulls apart the line that joins Devanagari letters.
+  late final FeltTextStyles _unspaced = _with(
+      heading: (s) => s, all: (s) => s.copyWith(letterSpacing: 0));
+
+  FeltTextStyles _with({
+    required TextStyle Function(TextStyle) heading,
+    TextStyle Function(TextStyle)? all,
+  }) {
+    TextStyle text(TextStyle s) => all == null ? s : all(s);
+    return FeltTextStyles(
+      displayXl: text(heading(displayXl)),
+      display: text(heading(display)),
+      title: text(heading(title)),
+      headline: text(headline),
+      body: text(body),
+      bodyS: text(bodyS),
+      button: text(button),
+      label: text(label),
+      caption: text(caption),
+      overline: text(overline),
+      number: text(heading(number)),
+    );
+  }
 
   @override
   FeltTextStyles copyWith() => this;
