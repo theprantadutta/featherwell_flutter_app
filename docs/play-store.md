@@ -90,18 +90,19 @@ Data is encrypted in transit (HTTPS). Users can request deletion (Settings → D
 
 | Data type | Collected | Shared | Purpose | Optional | Source |
 |---|---|---|---|---|---|
-| Device or other IDs (advertising ID, Firebase installation/app instance ID) | Yes | Yes (Google, for ads) | Advertising, Analytics, Fraud prevention | No | AdMob, Firebase |
+| Device or other IDs (advertising ID, Firebase installation/app instance ID, our random install ID for activity days) | Yes | Yes (Google, for ads) | Advertising, Analytics, Fraud prevention | No | AdMob, Firebase |
 | App interactions (levels, hints, screens) | Yes | No | Analytics, App functionality | No | Firebase Analytics |
 | Crash logs | Yes | No | App functionality (stability) | No | Crashlytics |
 | Diagnostics (performance, ad load stats) | Yes | No | Analytics, App functionality | No | Firebase |
 | Approximate location (derived from IP by the ads SDK) | Yes | Yes (Google, for ads) | Advertising | No | AdMob |
 | Purchase history | Yes | No | App functionality (restore, verification) | No | Play Billing, our backend (Phase 11) |
-| User IDs (anonymous account id) | Phase 11 | No | App functionality (cloud save, leaderboard) | Yes | Firebase Auth, our backend |
-| Other app activity: push token + time zone | Phase 11 | No | App functionality (reminders) | Yes | FCM, our backend |
+| User IDs (account id) | Yes | No | App functionality (cloud save, leaderboard) | Yes | Firebase Auth, our backend |
+| Name, email address (only when signed in) | Yes | No | App functionality (account) | Yes | Firebase Auth, our backend |
+| Other app activity: push token + time zone | Yes | No | App functionality (reminders) | Yes | FCM, our backend |
 
-Not collected: name, email, phone, address, precise location, contacts, photos, files, messages, health, financial info, web history, audio.
+Not collected: phone, address, precise location, contacts, photos, files, messages, health, financial info, web history, audio.
 
-Update the form when Phase 11 ships cloud save, leaderboards and push (the last two rows become "Yes").
+The live form lists name, email, user IDs, purchase history, approximate location, crash logs, diagnostics, app interactions and device IDs (checked 2026-12-19 against privacy policy 1.3; no change needed).
 
 ## Data deletion
 
