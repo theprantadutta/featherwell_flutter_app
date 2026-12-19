@@ -200,6 +200,28 @@ void main() {
     expect(h.events.last, isA<PurchaseCanceled>());
   });
 
+  test('an offline launch connects and loads once the store is back', () async {
+    final h = _Harness(connects: false);
+    await h.controller.start();
+    expect(h.controller.available, isFalse);
+    expect(h.controller.comingSoon(ProductIds.removeAds), isFalse);
+    h.billing.connects = true;
+    h.controller.onResumed();
+    await _drain();
+    await _drain();
+    expect(h.controller.available, isTrue);
+    expect(h.controller.priceOf(ProductIds.removeAds), '€2.29');
+  });
+
+  test('a short answer later never hides a known price', () async {
+    final h = _Harness();
+    await h.controller.start();
+    h.billing.products = const [];
+    await h.controller.loadProducts();
+    expect(h.controller.priceOf(ProductIds.packParty), '€1.19');
+    expect(h.controller.comingSoon(ProductIds.packParty), isFalse);
+  });
+
   test('prices come from the store, with the US fallback before it answers', () async {
     final h = _Harness();
     expect(h.controller.priceOf(ProductIds.removeAds), r'$1.99');

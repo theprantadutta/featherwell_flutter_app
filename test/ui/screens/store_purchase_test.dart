@@ -52,11 +52,29 @@ Future<(FakeBillingClient, RecordingAnalytics)> _pump(WidgetTester tester,
 void main() {
   setUp(rootBundle.clear);
 
-  testWidgets('store prices replace the fallback; unlisted ones keep it', (tester) async {
-    final (_, analytics) = await _pump(tester);
+  testWidgets('store prices show; products not created yet say Coming soon', (tester) async {
+    final (billing, analytics) = await _pump(tester);
     expect(find.text('Remove Ads · €2.29'), findsOneWidget);
     expect(find.text('€1.19'), findsOneWidget);
-    expect(find.text(r'$0.99'), findsNWidgets(2));
+    expect(find.text('Coming soon'), findsNWidgets(3));
+    expect(find.textContaining(r'$'), findsNothing, reason: 'no price nobody can pay');
+    expect(find.textContaining('saves'), findsNothing);
+
+    // Created in the console later: tapping finds it and opens the sheet, no update needed.
+    billing.products = const [
+      StoreProduct(id: 'remove_ads', displayPrice: '₹69.00', price: 69, currency: 'INR'),
+      StoreProduct(id: 'pack_knits', displayPrice: '₹35.00', price: 35, currency: 'INR'),
+      StoreProduct(id: 'pack_blooms', displayPrice: '₹35.00', price: 35, currency: 'INR'),
+      StoreProduct(id: 'pack_party', displayPrice: '₹35.00', price: 35, currency: 'INR'),
+      StoreProduct(id: 'supporter_bundle', displayPrice: '₹99.00', price: 99, currency: 'INR'),
+    ];
+    await tester.tap(find.text('Coming soon').last);
+    await _settle(tester, 0.3);
+    expect(billing.requested, [ProductIds.packParty]);
+    expect(find.text('Coming soon'), findsNothing);
+    expect(find.text('Remove Ads · ₹69.00'), findsOneWidget);
+    expect(find.text('₹99.00'), findsOneWidget);
+    expect(find.textContaining('75'), findsOneWidget, reason: 'saves ₹75');
     expect(analytics.events.map((e) => e.$1), contains('store_viewed'));
   });
 

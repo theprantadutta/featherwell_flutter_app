@@ -73,11 +73,15 @@ final class StoreState {
     required this.prices,
     required this.busy,
     required this.bundleSaves,
+    this.comingSoon = const {},
   });
   final bool available;
   final Map<String, String> prices;
   final Set<String> busy;
   final String bundleSaves;
+
+  /// Products the store answered about but doesn't sell yet.
+  final Set<String> comingSoon;
 }
 
 class StoreStateNotifier extends Notifier<StoreState> {
@@ -95,6 +99,7 @@ class StoreStateNotifier extends Notifier<StoreState> {
         prices: {for (final id in ProductIds.all) id: c.priceOf(id)},
         busy: c.busy,
         bundleSaves: c.bundleSaves(),
+        comingSoon: {for (final id in ProductIds.all) if (c.comingSoon(id)) id},
       );
 }
 

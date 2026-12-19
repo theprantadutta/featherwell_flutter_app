@@ -70,6 +70,7 @@ final class PurchaseController extends ChangeNotifier {
   /// Store sheets opened with no event yet; a resume treats them as canceled.
   final Set<String> _inFlight = {};
   Timer? _resumeWatchdog;
+  Future<bool>? _connecting;
 
   bool _started = false;
   bool _available = false;
@@ -89,21 +90,27 @@ final class PurchaseController extends ChangeNotifier {
   String priceOf(String productId) =>
       _products[productId]?.displayPrice ?? fallbackPrices[productId] ?? '';
 
-  /// What the bundle saves in the store's currency, or the US fallback.
+  /// What the bundle saves in the store's currency, or the US fallback before the
+  /// store answers; empty when it can't be worked out from real prices.
   String bundleSaves() {
+    if (!_productsLoaded) return fallbackBundleSaves;
     final parts = [for (final id in ProductIds.bundleContents) _products[id]];
     final bundle = _products[ProductIds.supporterBundle];
     if (bundle == null || bundle.price == null || parts.any((p) => p?.price == null)) {
-      return fallbackBundleSaves;
+      return '';
     }
-    if (parts.any((p) => p!.currency != bundle.currency)) return fallbackBundleSaves;
+    if (parts.any((p) => p!.currency != bundle.currency)) return '';
     final saves = parts.fold<double>(0, (sum, p) => sum + p!.price!) - bundle.price!;
-    if (saves <= 0) return fallbackBundleSaves;
+    if (saves <= 0) return '';
     return NumberFormat.simpleCurrency(name: bundle.currency).format(saves);
   }
 
   /// Whether the store returned this product (false until Play/App Store list it).
   bool listed(String productId) => _products.containsKey(productId);
+
+  /// The store answered and doesn't sell this yet; it turns into a price by itself
+  /// once the product is created there.
+  bool comingSoon(String productId) => _productsLoaded && !listed(productId);
 
   /// Listeners first, then the connection (StoreKit replays at once), then
   /// products and the store's own inventory.
@@ -118,18 +125,30 @@ final class PurchaseController extends ChangeNotifier {
     } on Object {
       return;
     }
-    _available = await _billing.connect();
-    notifyListeners();
-    if (!_available) return;
+    if (!await _connect()) return;
     await loadProducts();
     await reconcile();
   }
 
+  /// One attempt at a time; tried again later, so an offline launch isn't final.
+  Future<bool> _connect() => _connecting ??= () async {
+        _available = await _billing.connect();
+        notifyListeners();
+        return _available;
+      }()
+          .whenComplete(() => _connecting = null);
+
+  /// Runs at launch, whenever the Store opens, and on resume while something is missing,
+  /// so products created or repriced in the consoles need no app update.
   Future<void> loadProducts() async {
-    if (!_available) return;
+    if (!_available) {
+      if (!await _connect()) return;
+      unawaited(reconcile());
+    }
     try {
       final list = await _billing.fetchProducts(ProductIds.all);
-      _products = {for (final p in list) if (p.displayPrice.isNotEmpty) p.id: p};
+      // Merged, so one short answer from the store never hides a known price.
+      _products = {..._products, for (final p in list) if (p.displayPrice.isNotEmpty) p.id: p};
       _productsLoaded = true;
       notifyListeners();
     } on Object {
@@ -147,7 +166,8 @@ final class PurchaseController extends ChangeNotifier {
       _events.add(PurchaseDelivered(productId, restored: true));
       return;
     }
-    if (_productsLoaded && !_products.containsKey(productId)) {
+    if (comingSoon(productId)) await loadProducts();
+    if (comingSoon(productId)) {
       // Not created in Play Console / App Store Connect yet: don't open an empty sheet.
       _fail(productId, 'unavailable:not_listed');
       return;
@@ -210,6 +230,7 @@ final class PurchaseController extends ChangeNotifier {
   /// sheet that closed without any event (Play sometimes sends none).
   void onResumed() {
     unawaited(reconcile());
+    if (_started && !ProductIds.all.every(listed)) unawaited(loadProducts());
     if (_inFlight.isEmpty) return;
     _resumeWatchdog?.cancel();
     _resumeWatchdog = Timer(const Duration(seconds: 3), () {

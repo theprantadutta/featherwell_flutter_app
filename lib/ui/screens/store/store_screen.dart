@@ -76,6 +76,9 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
       unawaited(controller.buy(productId));
     }
 
+    String price(String id) =>
+        store.comingSoon.contains(id) ? l10n.storeComingSoon : store.prices[id]!;
+
     final bundleOwned = owned.containsAll(ProductIds.bundleContents);
     // Buying the bundle on top of a pack would charge again for it; buy the rest singly.
     final showBundle =
@@ -132,8 +135,9 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                           )
                         else
                           FeltButton(
-                            label: l10n.storeRemoveAdsButton(
-                                store.prices[ProductIds.removeAds]!),
+                            label: store.comingSoon.contains(ProductIds.removeAds)
+                                ? l10n.storeComingSoon
+                                : l10n.storeRemoveAdsButton(price(ProductIds.removeAds)),
                             expand: true,
                             busy: store.busy.contains(ProductIds.removeAds),
                             onPressed: () => buy(ProductIds.removeAds),
@@ -144,7 +148,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                   if (showBundle) ...[
                     const SizedBox(height: 14),
                     _BundleCard(
-                      price: store.prices[ProductIds.supporterBundle]!,
+                      price: price(ProductIds.supporterBundle),
                       saves: store.bundleSaves,
                       owned: bundleOwned,
                       busy: store.busy.contains(ProductIds.supporterBundle),
@@ -171,7 +175,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                         body: body,
                         tint: tint,
                         species: species,
-                        price: store.prices[ProductIds.forPack(pack)]!,
+                        price: price(ProductIds.forPack(pack)),
                         owned: owned.contains(ProductIds.forPack(pack)),
                         busy: store.busy.contains(ProductIds.forPack(pack)),
                         onBuy: () => buy(ProductIds.forPack(pack)),
@@ -270,16 +274,18 @@ class _BundleCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: c.success,
-              borderRadius: BorderRadius.circular(Radii.pill),
+          if (saves.isNotEmpty) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: c.success,
+                borderRadius: BorderRadius.circular(Radii.pill),
+              ),
+              child: Text(l10n.storeBestValue(saves),
+                  style: text.label.copyWith(color: c.onSecondary)),
             ),
-            child: Text(l10n.storeBestValue(saves),
-                style: text.label.copyWith(color: c.onSecondary)),
-          ),
-          const SizedBox(height: 8),
+            const SizedBox(height: 8),
+          ],
           Text(l10n.storeBundle, style: text.title),
           const SizedBox(height: 4),
           Text(l10n.storeBundleBody, style: text.bodyS.copyWith(color: c.inkMuted)),
