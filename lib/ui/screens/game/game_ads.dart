@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../services/ads/ad_service.dart';
 import '../../../state/ads.dart';
+import '../../../state/tuning.dart';
 import '../../ads/rewarded.dart';
 import '../../felt/felt_button.dart';
 import '../../felt/felt_modal.dart';
@@ -18,7 +19,7 @@ mixin GameAds<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   bool _interrupted = false;
   AppLifecycleListener? _adsLifecycle;
 
-  bool get canSkipLevel => restartsHere >= AdRewards.skipAfterRestarts;
+  bool get canSkipLevel => restartsHere >= ref.read(tuningProvider).skipAfterRestarts;
 
   /// A restart or a trip to the background this attempt skips the after-level ad.
   bool get attemptInterrupted => _interrupted || restartsHere > 0;

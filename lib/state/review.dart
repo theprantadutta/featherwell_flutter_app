@@ -1,21 +1,23 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/review/store_review.dart';
 import 'autopilot.dart';
 import 'economy.dart';
 import 'progress.dart';
+import 'tuning.dart';
 
 final storeReviewProvider = Provider<StoreReview>(
     (ref) => kAutopilot ? const NoStoreReview() : const NativeStoreReview());
 
-/// The stores' review card, only after a happy moment and only on Home: at least
-/// 5 levels cleared, a day after install, and 60 days since our last ask.
+/// The stores' review card, only after a happy moment and only on Home, 60 days apart.
+/// Android waits for 5 levels and a day; iOS for 3 levels, since most new players never
+/// reach a second day and an App Store page without ratings is rarely found.
 final class ReviewController {
   ReviewController(this._ref);
   final Ref _ref;
 
-  static const minLevels = 5;
-  static const minAge = Duration(days: 1);
   static const cooldown = Duration(days: 60);
   static const _askedPrefix = 'review-asked:';
   static const _installPrefix = 'install:';
@@ -26,9 +28,11 @@ final class ReviewController {
   /// A phase finished, a first three-star clear or a Daily Song: ask on the next Home.
   void noteHappyMoment() => _pending = true;
 
-  bool due(DateTime now) {
+  bool due(DateTime now, {bool? ios}) {
     if (!_pending || kAutopilot) return false;
-    if (_ref.read(progressProvider).highestCompleted < minLevels) return false;
+    final onIos = ios ?? Platform.isIOS;
+    final tuning = _ref.read(tuningProvider);
+    if (_ref.read(progressProvider).highestCompleted < tuning.reviewMinLevels(ios: onIos)) return false;
     DateTime? installed;
     DateTime? lastAsk;
     for (final f in _ref.read(giftsProvider)) {
@@ -38,7 +42,7 @@ final class ReviewController {
         if (at != null && (lastAsk == null || at.isAfter(lastAsk))) lastAsk = at;
       }
     }
-    if (installed == null || now.isBefore(installed.add(minAge))) return false;
+    if (installed == null || now.isBefore(installed.add(Duration(days: tuning.reviewMinDays(ios: onIos))))) return false;
     return lastAsk == null || !now.isBefore(lastAsk.add(cooldown));
   }
 

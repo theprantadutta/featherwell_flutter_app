@@ -11,9 +11,11 @@ import '../services/api/api_client.dart';
 import '../services/notifications/notification_service.dart';
 import '../services/push/push_messaging.dart';
 import 'account.dart';
+import 'activity.dart';
 import 'reminders/reminders_controller.dart';
 import 'session.dart';
 import 'sync.dart';
+import 'tuning.dart';
 
 /// Overridden in main() with FCM; tests and autopilot get none.
 final pushProvider = Provider<PushMessaging>((ref) => const NoPush());
@@ -112,6 +114,21 @@ final class OnlineCoordinator {
     final launch = await push.launchTap();
     if (launch != null) onTap(launch);
     unawaited(session.start());
+    unawaited(_startTuning());
+  }
+
+  /// Today is marked before tuning, which needs to know whether this is the first day.
+  Future<void> _startTuning() async {
+    final activity = _ref.read(activityProvider);
+    await activity.opened();
+    await _ref.read(tuningProvider.notifier).start();
+    await activity.flush();
+  }
+
+  Future<void> _markActive() async {
+    final activity = _ref.read(activityProvider);
+    await activity.opened();
+    await activity.flush();
   }
 
   Future<void> _whenOnline() async {
@@ -133,6 +150,7 @@ final class OnlineCoordinator {
 
   /// After a resume: reconnect if needed, upload what's queued, pull if it's been a while.
   Future<void> onResumed() async {
+    unawaited(_markActive());
     final session = _ref.read(sessionProvider);
     if (!session.online) {
       await _ref.read(sessionProvider.notifier).start();

@@ -27,15 +27,19 @@ String? levelEndAdSkip({
   required int msSinceFullScreenAd,
   required bool afterRestartOrResume,
   required bool loaded,
+  bool platformOn = true,
+  int firstLevel = LevelEndAdRules.firstLevel,
+  int everyNth = LevelEndAdRules.everyNth,
+  int gapMs = LevelEndAdRules.gapMs,
 }) {
-  if (!adsEnabled) return LevelEndAdOutcome.adsOff;
-  if (!daily && levelId < LevelEndAdRules.firstLevel) return LevelEndAdOutcome.grace;
+  if (!adsEnabled || !platformOn) return LevelEndAdOutcome.adsOff;
+  if (!daily && levelId < firstLevel) return LevelEndAdOutcome.grace;
   if (firstSession && sessionCompletions <= LevelEndAdRules.firstSessionGraceLevels) {
     return LevelEndAdOutcome.grace;
   }
   if (afterRestartOrResume) return LevelEndAdOutcome.cap;
-  if (completionsSinceAd + 1 < LevelEndAdRules.everyNth) return LevelEndAdOutcome.cap;
-  if (msSinceFullScreenAd < LevelEndAdRules.gapMs) return LevelEndAdOutcome.cap;
+  if (completionsSinceAd + 1 < everyNth) return LevelEndAdOutcome.cap;
+  if (msSinceFullScreenAd < gapMs) return LevelEndAdOutcome.cap;
   if (!loaded) return LevelEndAdOutcome.notLoaded;
   return null;
 }

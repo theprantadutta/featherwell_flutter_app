@@ -11,6 +11,7 @@ Two formats only until the game has players: rewarded and rewarded interstitial.
 | Rewarded (player-chosen) | Hint past the free allowance, extra branch, double feathers on level complete, free feathers on Home (+20, 30 min), outfit trial (2 videos, 24 h), Daily Song streak saver, skip a level after 3 restarts | Keep one preloaded; a tap waits up to 4 s for a fill; grant the reward exactly once; no fill keeps the hint (up to 3/day) and extra branch free |
 | Rewarded interstitial | After a level or Daily Song, behind our own 5 s intro card (+10 feathers) | From level 10, every 2nd completion, 90 s apart, never after a restart or a trip to the background, never in the first session's first 5 levels; Remove Ads turns off only this |
 
+- The amounts, waits and caps above are defaults; the dashboard's Game tuning page can change them without a release.
 - Tap guards: level-complete buttons 900 ms, intro card 500 ms, a 0.7 s curtain before the video, so a tap meant for something else never lands on an ad.
 - Startup preloads are staggered 1.5 s apart; failed loads back off 15 s → 5 min.
 - UMP consent at startup, failing closed (no ads on error), 10 s timeout, retried when the network returns, never mid-level; ATT via UMP on iOS. Settings shows "Privacy choices" when UMP requires it.

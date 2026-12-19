@@ -219,6 +219,13 @@ void main() {
       final fresh = make(gifts: {'install:2026-12-11'}).read(reviewControllerProvider)..noteHappyMoment();
       expect(await fresh.maybeAsk(now: now), isFalse);
       review.available = false;
+      // iOS asks from level 3 on the first day; nothing earlier.
+      final ios = make(levels: 3, gifts: {'install:2026-12-11'}).read(reviewControllerProvider);
+      expect(ios.due(now, ios: true), isFalse, reason: 'no happy moment yet');
+      ios.noteHappyMoment();
+      expect(ios.due(now, ios: true), isTrue);
+      expect(ios.due(now, ios: false), isFalse);
+      expect((make(levels: 2).read(reviewControllerProvider)..noteHappyMoment()).due(now, ios: true), isFalse);
       final unavailable = make().read(reviewControllerProvider)..noteHappyMoment();
       expect(await unavailable.maybeAsk(now: now), isFalse);
       expect(unavailable.pending, isTrue);

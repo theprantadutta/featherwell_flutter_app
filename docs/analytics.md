@@ -35,6 +35,8 @@ Firebase Analytics (`FirebaseAnalyticsService`) and Crashlytics (`CrashReporting
 | `settings_changed` | setting, value | Each changed setting (theme, music, sound, haptics, reduce_motion, bold_silhouettes, reminders, high_refresh_rate) |
 | `share_bird_card` | species | Share button on a species page |
 | `share_app` | none | Settings → Share Featherwell (link source `settings`) |
+| `next_up_shown` | goals | Level complete with the "Next up" rows: comma-separated `dailyToday`, `dailyTomorrow`, `dailyUnlock`, `phaseChest`, `outfit` |
+| `next_up_tapped` | goal | Today's Daily Song opened from that card |
 | `contact_us` | none | Contact us opened |
 | `delete_data` | none | Delete my data confirmed (sent before the erase) |
 | `day0_levels` | levels | Levels completed on the install day; sent once, at the first level start on a later day |
@@ -42,7 +44,9 @@ Firebase Analytics (`FirebaseAnalyticsService`) and Crashlytics (`CrashReporting
 
 Screen views: `home`, `game`, `daily`, `daily_game`, `birdbook`, `species`, `wardrobe`, `settings`, `how_to_play`, `store` (from the router).
 
-User properties: `highest_level`, `biome`, `bold_silhouettes`, `reduce_motion`, `has_remove_ads`.
+User properties: `highest_level`, `biome`, `bold_silhouettes`, `reduce_motion`, `has_remove_ads`, `experiment` (the latest `key:variant` this install plays in).
+
+Retention is read on our dashboard (`active_day` telemetry, not Firebase).
 
 ## GA4 custom definitions (created 2026-11-28, property 565830637)
 
@@ -53,6 +57,8 @@ Custom dimensions (event scope): `biome`, `reason`, `source`, `kind`, `species`,
 To create (phases, Dec 2026): event-scoped dimension `phase`; `level`, `feathers` and `item` already exist.
 
 To create (in-app updates, Dec 2026): event-scoped dimensions `stage` and `result`.
+
+To create (Next up and experiments, Dec 2026): event-scoped dimensions `goals` and `goal`; user-scoped dimension `experiment`.
 
 The review card sends no event: the stores never say whether it showed.
 

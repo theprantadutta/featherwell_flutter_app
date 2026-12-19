@@ -8,6 +8,7 @@ import '../../services/ads/ad_service.dart';
 import '../../services/ads/level_end_ad_gate.dart';
 import '../../state/ads.dart';
 import '../../state/economy.dart';
+import '../../state/tuning.dart';
 import '../common/felt_snack.dart';
 import '../felt/felt_button.dart';
 import '../felt/felt_modal.dart';
@@ -30,11 +31,12 @@ Future<int> runLevelEndAd(
       daily: daily, levelId: levelId, afterRestartOrResume: afterRestartOrResume);
   if (skip != null) return 0;
   final l10n = AppLocalizations.of(context);
+  final feathers = ref.read(tuningProvider).levelEndFeathers;
   final play = await showFeltModal<bool>(
     context,
     reduceMotion: reduceMotion,
     builder: (_) => LevelEndAdCard(
-      feathers: AdRewards.levelEndFeathers,
+      feathers: feathers,
       reduceMotion: reduceMotion,
     ),
   );
@@ -50,10 +52,10 @@ Future<int> runLevelEndAd(
     levelId: levelId,
   );
   if (outcome != RewardedOutcome.rewarded) return 0;
-  ref.read(walletProvider.notifier).earn(AdRewards.levelEndFeathers,
+  ref.read(walletProvider.notifier).earn(feathers,
       reason: 'ad', source: daily ? AdPlacement.dailyEnd : AdPlacement.levelEnd);
-  if (context.mounted) showFeltSnack(context, l10n.homeFeathersEarned(AdRewards.levelEndFeathers));
-  return AdRewards.levelEndFeathers;
+  if (context.mounted) showFeltSnack(context, l10n.homeFeathersEarned(feathers));
+  return feathers;
 }
 
 /// A 0.7 s dim beat so the video never lands under a finger mid-tap.

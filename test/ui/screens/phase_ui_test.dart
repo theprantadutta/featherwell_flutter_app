@@ -6,6 +6,7 @@ import 'package:featherwell_flutter_app/main.dart';
 import 'package:featherwell_flutter_app/state/phase_rewards.dart';
 import 'package:featherwell_flutter_app/state/services.dart';
 import 'package:featherwell_flutter_app/state/store.dart';
+import 'package:featherwell_flutter_app/state/next_up.dart';
 import 'package:featherwell_flutter_app/ui/motion/motion_spec.dart';
 import 'package:featherwell_flutter_app/ui/screens/game/level_complete_sheet.dart';
 import 'package:featherwell_flutter_app/ui/screens/game/phase_complete_sheet.dart';
@@ -222,4 +223,45 @@ void main() {
     }
     expect(heights, hasLength(1));
   });
+
+  for (final (size, rows) in [(const Size(360, 640), 1), (const Size(384, 800), 2)]) {
+    testWidgets('next up fits ${size.height.toInt()} px with the buttons on screen', (tester) async {
+      final errors = _captureErrors();
+      var opened = 0;
+      await _pump(
+        tester,
+        _overBoard(LevelCompleteSheet(
+          spec: spec,
+          levelNumber: 17,
+          stars: 3,
+          moves: 14,
+          threeStarMoves: 16,
+          feathers: 34,
+          difficultyBonus: 10,
+          phaseLine: 'Fledgling · 7 of 20',
+          onDoubleFeathers: () async => true,
+          goals: nextGoals(
+              highestCompleted: 17, playedToday: false, streak: 0, feathers: 20, nextOutfitPrice: 100),
+          onOpenDaily: () => opened++,
+          onNext: () {},
+          onReplay: () {},
+          onHome: () {},
+        )),
+        size,
+        false,
+      );
+      final daily = find.textContaining('Daily Song is waiting');
+      await tester.pump(const Duration(milliseconds: 3400));
+      await tester.tap(daily, warnIfMissed: false);
+      expect(opened, 0, reason: 'guarded like the other buttons');
+      await tester.pump(const Duration(milliseconds: 1000));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(LinearProgressIndicator), findsNWidgets(rows - 1));
+      expect(tester.getRect(find.text('Next')).bottom, lessThan(size.height));
+      await tester.tap(daily);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(opened, 1);
+      expect(errors.map((e) => e.exceptionAsString()), isEmpty);
+    });
+  }
 }

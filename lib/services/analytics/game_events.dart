@@ -135,6 +135,11 @@ extension GameEvents on AnalyticsService {
 
   Future<void> shareApp() => log('share_app');
 
+  /// [goals]: the goals on the level-complete card, comma-separated.
+  Future<void> nextUpShown({required String goals}) => log('next_up_shown', {'goals': goals});
+
+  Future<void> nextUpTapped({required String goal}) => log('next_up_tapped', {'goal': goal});
+
   Future<void> deleteData() => log('delete_data');
 
   Future<void> contactUs() => log('contact_us');

@@ -1,3 +1,4 @@
+import 'package:featherwell_flutter_app/services/tuning/tuning.dart';
 import 'package:featherwell_flutter_app/main.dart';
 import 'package:featherwell_flutter_app/services/ads/ad_service.dart';
 import 'package:featherwell_flutter_app/services/analytics/analytics_service.dart';
@@ -63,7 +64,7 @@ void main() {
     expect(ads.riShows, isEmpty);
     await settleFrames(tester, seconds: 6);
     expect(ads.riShows, ['level_end']);
-    expect(c.read(walletProvider), AdRewards.levelEndFeathers);
+    expect(c.read(walletProvider), const Tuning().levelEndFeathers);
     expect(analytics.events.where((e) => e.$1 == 'level_end_ad').last.$2['outcome'], 'shown');
   });
 

@@ -7,6 +7,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../services/ads/ad_service.dart';
 import '../../../state/ads.dart';
 import '../../../state/economy.dart';
+import '../../../state/tuning.dart';
 import '../../ads/rewarded.dart';
 import '../../common/felt_snack.dart';
 import '../../felt/felt_pressable.dart';
@@ -46,7 +47,7 @@ class _FreeFeathersPillState extends ConsumerState<FreeFeathersPill> {
   Duration? _cooldownLeft() {
     final at = ref.read(adSessionProvider).homeFeathersAt;
     if (at == null) return null;
-    final left = at.add(AdRewards.homeCooldown).difference(DateTime.now());
+    final left = at.add(Duration(minutes: ref.read(tuningProvider).homeFeathersWaitMinutes)).difference(DateTime.now());
     return left.isNegative ? null : left;
   }
 
@@ -58,10 +59,11 @@ class _FreeFeathersPillState extends ConsumerState<FreeFeathersPill> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (paid != RewardedOutcome.rewarded) return;
+    final feathers = ref.read(tuningProvider).homeFeathers;
     ref.read(adSessionProvider).homeFeathersAt = DateTime.now();
     ref.read(walletProvider.notifier)
-        .earn(AdRewards.homeFeathers, reason: 'ad', source: AdPlacement.homeFeathers);
-    showFeltSnack(context, l10n.homeFeathersEarned(AdRewards.homeFeathers),
+        .earn(feathers, reason: 'ad', source: AdPlacement.homeFeathers);
+    showFeltSnack(context, l10n.homeFeathersEarned(feathers),
         bottom: widget.toastBottom);
     setState(() {});
   }
@@ -71,14 +73,15 @@ class _FreeFeathersPillState extends ConsumerState<FreeFeathersPill> {
     final l10n = AppLocalizations.of(context);
     final c = FeltColors.of(context);
     final text = FeltTextStyles.of(context);
+    final feathers = ref.watch(tuningProvider.select((t) => t.homeFeathers));
     final left = _cooldownLeft();
     final label = left == null
-        ? '+${AdRewards.homeFeathers}'
+        ? '+$feathers'
         : l10n.homeFeathersWait(left.inMinutes + 1);
     return Semantics(
       button: true,
       label: left == null
-          ? '${l10n.homeFeathersTitle}. ${l10n.homeFeathersBody(AdRewards.homeFeathers)}'
+          ? '${l10n.homeFeathersTitle}. ${l10n.homeFeathersBody(feathers)}'
           : l10n.homeFeathersWait(left.inMinutes + 1),
       excludeSemantics: true,
       child: FeltPressable(

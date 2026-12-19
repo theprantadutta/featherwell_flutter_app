@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/account/account_service.dart';
 import '../services/analytics/game_events.dart';
+import 'activity.dart';
 import 'analytics.dart';
 import 'refresh.dart';
 import 'reminders/reminders_controller.dart';
@@ -37,6 +38,7 @@ final class DataEraser {
     if (account.hasAccount) result = await account.deleteAccount();
     await _ref.read(remindersProvider).cancelAll();
     await _ref.read(appStoreProvider).eraseAll();
+    await _ref.read(activityProvider).forget();
     reloadStateFromStore(_ref);
     // Deleted: start over on a fresh anonymous account. Queued: stay signed in so the retry can ask.
     if (result == AccountDeletionResult.deleted) {

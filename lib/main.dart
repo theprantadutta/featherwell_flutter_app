@@ -19,6 +19,7 @@ import 'ui/common/app_update_banner.dart';
 import 'services/analytics/analytics_service.dart';
 import 'services/analytics/firebase_analytics_service.dart';
 import 'services/crash/crash_reporting.dart';
+import 'state/activity.dart';
 import 'state/analytics.dart';
 import 'state/autopilot.dart';
 import 'state/display.dart';
@@ -151,7 +152,10 @@ class _FeatherwellAppState extends ConsumerState<FeatherwellApp> {
         unawaited(ref.read(onlineProvider).onResumed());
       },
       // Upload what's queued before the OS may stop the app.
-      onPause: () => unawaited(ref.read(syncEngineProvider).run(pull: false)),
+      onPause: () {
+        unawaited(ref.read(syncEngineProvider).run(pull: false));
+        unawaited(ref.read(activityProvider).flush());
+      },
     );
     // Starts billing now (unfinished purchases are delivered at launch) and reconciles on every resume.
     final purchases = ref.read(purchaseControllerProvider);

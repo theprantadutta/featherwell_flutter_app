@@ -266,7 +266,11 @@ class SessionController extends Notifier<SessionState> {
   /// After the server deleted the account: forget it and start over anonymously.
   Future<void> forgetAccount() async {
     _jwt = null;
-    await ref.read(secretStoreProvider).delete(_jwtKey);
+    final secrets = ref.read(secretStoreProvider);
+    await secrets.delete(_jwtKey);
+    // A fresh install id too, so nothing sent from now on links back to the deleted data.
+    await secrets.delete(_installIdKey);
+    ref.invalidate(installIdProvider);
     try {
       await _auth?.signOut();
     } on Object {

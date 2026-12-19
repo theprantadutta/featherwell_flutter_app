@@ -2032,5 +2032,53 @@
         "type": "int"
       }
     }
+  },
+  "nextUpDaily": "Today's Daily Song is waiting: +{amount} feathers",
+  "@nextUpDaily": {
+    "description": "Level complete, next goal: opens the Daily Song.",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "nextUpTomorrow": "Come back tomorrow for day {day} of your streak",
+  "@nextUpTomorrow": {
+    "description": "Level complete, next goal once the Daily Song is played.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "nextUpDailyUnlock": "{count, plural, =1{1 more level unlocks the Daily Song} other{{count} more levels unlock the Daily Song}}",
+  "@nextUpDailyUnlock": {
+    "description": "Level complete, next goal before level 15.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextUpPhaseChest": "{count, plural, =1{1 more level to the {phase} chest} other{{count} more levels to the {phase} chest}}",
+  "@nextUpPhaseChest": {
+    "description": "Level complete, next goal: the chest at the end of the current phase.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
+  "nextUpOutfit": "{count, plural, =1{1 more feather for a new outfit} other{{count} more feathers for a new outfit}}",
+  "@nextUpOutfit": {
+    "description": "Level complete, next goal: the cheapest outfit still to buy.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

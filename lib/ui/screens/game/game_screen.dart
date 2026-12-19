@@ -12,7 +12,10 @@ import '../../../engine/model/piece.dart';
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../services/audio/audio_service.dart';
+import '../../../state/activity.dart';
+import '../../../state/next_up.dart';
 import '../../../state/review.dart';
+import '../../../state/tuning.dart';
 import '../../../state/analytics.dart';
 import '../../../services/analytics/game_events.dart';
 import '../../../state/autopilot.dart';
@@ -519,10 +522,11 @@ class _GameScreenState extends ConsumerState<GameScreen>
     final today = dailyPuzzleId(DateTime.now());
     final allowance = ref.read(hintAllowanceProvider.notifier);
     final used = allowance.usedOn(today);
+    final perDay = ref.read(tuningProvider).freeHintsPerDay;
     final onboarding = !widget.daily && _level.id <= HintRules.freeThroughLevel;
     final free =
         onboarding ||
-        freeHintsLeft(usedToday: used, removeAds: ref.read(removeAdsProvider)) >
+        freeHintsLeft(usedToday: used, removeAds: ref.read(removeAdsProvider), perDay: perDay) >
             0;
     _hintBusy = true;
     final outcome = await findHint(_session.board);
@@ -539,7 +543,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
         return;
       }
       if (ad == RewardedOutcome.unavailable) {
-        if (used >= HintRules.freePerDay + HintRules.noFillExtraPerDay) {
+        if (used >= perDay + HintRules.noFillExtraPerDay) {
           _toast(l10n.noFreeHints);
           return;
         }
@@ -781,6 +785,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
     if (!widget.daily) {
       ref.read(day0Provider).onLevelComplete(_level.id, DateTime.now());
     }
+    unawaited(ref.read(activityProvider).levelCleared());
     var feathers = 0;
     var gift = 0;
     var bonus = 0;
@@ -848,6 +853,12 @@ class _GameScreenState extends ConsumerState<GameScreen>
     final spec = ref.read(motionSpecProvider).value!;
     final l10n = AppLocalizations.of(context);
     final basePay = feathers;
+    final goals = kAutopilot
+        ? const <NextGoal>[]
+        : currentNextGoals(ref, DateTime.now(), chestJustOpened: chest != null);
+    if (goals.isNotEmpty) {
+      unawaited(ref.read(analyticsProvider).nextUpShown(goals: goals.map((g) => g.kind.name).join(',')));
+    }
     final choice = await showFeltModal<String>(
       context,
       reduceMotion: _reduceMotion,
@@ -875,6 +886,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
             : () => _doubleFeathers(basePay),
         doubleReady: ref.read(adActionsProvider).rewardedReady,
         title: widget.daily ? l10n.dailySongComplete : null,
+        goals: goals,
+        onOpenDaily: () => Navigator.of(sheetContext).pop('daily'),
         onStarThree: () => ref.read(hapticsProvider).levelComplete(),
         autoNextAfter: kAutopilot && kAutopilotChain
             ? const Duration(milliseconds: 3200)
@@ -927,7 +940,10 @@ class _GameScreenState extends ConsumerState<GameScreen>
       );
       if (!mounted) return;
     }
-    if (choice == 'home' || (choice == 'next' && widget.daily)) {
+    if (choice == 'daily') {
+      unawaited(ref.read(analyticsProvider).nextUpTapped(goal: NextGoalKind.dailyToday.name));
+      context.go(Routes.daily);
+    } else if (choice == 'home' || (choice == 'next' && widget.daily)) {
       context.go(widget.daily ? Routes.daily : Routes.home);
     } else if (choice == 'next') {
       _loadLevel(_catalog!.level(ref.read(progressProvider).current));

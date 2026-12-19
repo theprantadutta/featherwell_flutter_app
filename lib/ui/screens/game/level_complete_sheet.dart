@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../engine/model/species.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../state/next_up.dart';
 import '../../felt/felt_button.dart';
 import '../../felt/felt_modal.dart';
 import '../../felt/felt_pressable.dart';
@@ -18,6 +19,7 @@ import '../../motion/motion_spec.dart';
 import '../../motion/ui_clip.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import 'next_up_panel.dart';
 
 /// Level complete (10): a tap skips the sequence; Next only takes a later press.
 class LevelCompleteSheet extends StatefulWidget {
@@ -41,7 +43,13 @@ class LevelCompleteSheet extends StatefulWidget {
     this.doubleReady,
     this.title,
     this.onHome,
+    this.goals = const [],
+    this.onOpenDaily,
   });
+
+  /// "Next up" rows above the buttons; empty hides them.
+  final List<NextGoal> goals;
+  final VoidCallback? onOpenDaily;
 
   /// Feathers earned this clear, counted up during the sequence.
   final int feathers;
@@ -275,7 +283,19 @@ class _LevelCompleteSheetState extends State<LevelCompleteSheet>
                     Species.values.length,
                   ),
                 ),
-                const SizedBox(height: 20),
+                if (widget.goals.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  // Laid out from the start and faded in, so the card never grows mid-sequence.
+                  Opacity(
+                    opacity: ((t - 2100) / 250).clamp(0.0, 1.0),
+                    child: NextUpPanel(
+                      goals: widget.goals,
+                      onOpenDaily: nextEnabled ? widget.onOpenDaily : null,
+                      reduceMotion: widget.reduceMotion,
+                    ),
+                  ),
+                ],
+                SizedBox(height: widget.goals.isEmpty ? 20 : 14),
                 Row(
                   children: [
                     if (widget.onHome != null) ...[

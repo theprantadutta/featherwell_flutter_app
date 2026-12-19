@@ -46,6 +46,19 @@ void main() {
     expect(gate(loaded: false), LevelEndAdOutcome.notLoaded);
   });
 
+  test('tuning moves the caps and can switch a platform off', () {
+    String? tuned({bool on = true, int first = 10, int every = 2, int gap = 90000}) => levelEndAdSkip(
+          adsEnabled: true, daily: false, levelId: 12, firstSession: false, sessionCompletions: 9,
+          completionsSinceAd: 1, msSinceFullScreenAd: 100000, afterRestartOrResume: false, loaded: true,
+          platformOn: on, firstLevel: first, everyNth: every, gapMs: gap,
+        );
+    expect(tuned(), isNull);
+    expect(tuned(on: false), LevelEndAdOutcome.adsOff);
+    expect(tuned(first: 15), LevelEndAdOutcome.grace);
+    expect(tuned(every: 3), LevelEndAdOutcome.cap);
+    expect(tuned(gap: 120000), LevelEndAdOutcome.cap);
+  });
+
   test('ad_load_stats drains per format with error codes, then resets', () {
     final stats = AdLoadStats()
       ..requested('rewarded')

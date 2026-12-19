@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,7 @@ import '../services/ads/level_end_ad_gate.dart';
 import 'analytics.dart';
 import 'economy.dart';
 import 'progress.dart';
+import 'tuning.dart';
 
 /// Device checks only (`--dart-define=ADS_FORCE_LEVEL_END=true`): the
 /// after-level ad ignores its caps when one is loaded. Never in release.
@@ -32,14 +34,10 @@ abstract final class AdPlacement {
   static const dailyEnd = 'daily_end';
 }
 
-/// Rewards and limits for the rewarded placements.
+/// Fixed limits for the rewarded placements; amounts and waits live in [Tuning].
 abstract final class AdRewards {
-  static const homeFeathers = 20;
-  static const homeCooldown = Duration(minutes: 30);
   static const trialVideos = 2;
   static const trialLength = Duration(hours: 24);
-  static const levelEndFeathers = 10;
-  static const skipAfterRestarts = 3;
 }
 
 /// Session counters for the after-level ad caps (not persisted on purpose).
@@ -97,6 +95,7 @@ final class AdActions {
       required bool afterRestartOrResume}) {
     final session = _ref.read(adSessionProvider)..sessionCompletions += 1;
     final last = _ads.lastFullScreenAdMs;
+    final tuning = _ref.read(tuningProvider);
     final skip = levelEndAdSkip(
       adsEnabled: _ads.rewardedInterstitialAllowed,
       daily: daily,
@@ -108,6 +107,10 @@ final class AdActions {
           last == 0 ? 1 << 30 : DateTime.now().millisecondsSinceEpoch - last,
       afterRestartOrResume: afterRestartOrResume,
       loaded: _ads.rewardedInterstitialReady,
+      platformOn: tuning.levelEndAds(ios: Platform.isIOS),
+      firstLevel: tuning.levelEndAdFirstLevel,
+      everyNth: tuning.levelEndAdEvery,
+      gapMs: tuning.levelEndAdGapSeconds * 1000,
     );
     if (kAdsForceLevelEnd && skip != null && _ads.rewardedInterstitialReady) {
       return null;

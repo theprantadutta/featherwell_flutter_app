@@ -1529,4 +1529,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String phaseSignNumber(int number) {
     return 'Phase $number';
   }
+
+  @override
+  String nextUpDaily(int amount) {
+    return 'Today\'s Daily Song is waiting: +$amount feathers';
+  }
+
+  @override
+  String nextUpTomorrow(int day) {
+    return 'Come back tomorrow for day $day of your streak';
+  }
+
+  @override
+  String nextUpDailyUnlock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more levels unlock the Daily Song',
+      one: '1 more level unlocks the Daily Song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nextUpPhaseChest(int count, String phase) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more levels to the $phase chest',
+      one: '1 more level to the $phase chest',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nextUpOutfit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more feathers for a new outfit',
+      one: '1 more feather for a new outfit',
+    );
+    return '$_temp0';
+  }
 }
