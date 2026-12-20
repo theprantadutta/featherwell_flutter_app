@@ -10,14 +10,27 @@ The app sells five non-consumable, one-time products. Use the same product ID in
 | `pack_party` | Party Time | $0.99 | 5 patterns for party hats and sun hats |
 | `supporter_bundle` | Supporter Bundle | $2.99 | All four above; Restore restores all four |
 
-Descriptions (store text, 80 characters or fewer):
+Descriptions (store text, 50 to 80 characters; Play wants at least 50 to promote a product):
 - Remove Ads: "No more videos between levels. Optional videos for rewards stay available."
 - Cozy Knits: "Five knit patterns for your birds' beanies and scarves."
-- Spring Blooms: "Five spring patterns for flower crowns and bows."
-- Party Time: "Five party patterns for party hats and sun hats."
+- Spring Blooms: "Five spring patterns for your birds' flower crowns and bows."
+- Party Time: "Five party patterns for your birds' party hats and sun hats."
 - Supporter Bundle: "Remove Ads plus all three outfit packs. Thank you for supporting Featherwell!"
 
+Regional prices (the store converts the USD figure, adds tax and rounds):
+
+| Product | US and the rest | 40% group | 60% group |
+|---|---|---|---|
+| Outfit packs | $0.99 | $0.39 | $0.59 |
+| Remove Ads | $1.99 | $0.79 | $1.19 |
+| Supporter Bundle | $2.99 | $1.19 | $1.79 |
+
+- 40% group (14): India, Bangladesh, Pakistan, Egypt, Indonesia, Philippines, Vietnam, Nigeria, Kenya, Sri Lanka, Nepal, Algeria, Morocco, Ghana.
+- 60% group (12): Brazil, Mexico, Türkiye, South Africa, Colombia, Argentina, Chile, Peru, Malaysia, Thailand, Ukraine, Kazakhstan.
+
 ## Google Play Console
+**Done 2026-12-20:** all five products exist with the prices above, each with one purchase option `buy` (type Buy, digital content, 174 countries). App Store Connect still needs the regional prices.
+
 1. Upload a build that includes billing (any internal-testing build from now on) so the product pages unlock.
 2. Monetize > Products > In-app products > Create product, once per row above: product ID, name, description, default price in USD, then "Set prices" to fill every country from the US price (regional pricing). Activate each one.
 3. Setup > License testing: add the testers' Google accounts. Their purchases are free test purchases; pick "Test instrument, always approves" to buy, "slow" or "declines" to test pending and failure.
