@@ -6,6 +6,7 @@ import 'package:featherwell_flutter_app/state/services.dart';
 import 'package:featherwell_flutter_app/ui/board/board_layout.dart';
 import 'package:featherwell_flutter_app/ui/screens/game/game_screen.dart';
 import 'package:featherwell_flutter_app/ui/theme/app_theme.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +35,33 @@ Future<void> _play(WidgetTester tester, LevelDef level) async {
 }
 
 void main() {
+  // Assets cached by one test never finish loading in the next.
+  setUp(rootBundle.clear);
+
+  testWidgets('a window with no room yet draws nothing, then the board once it has a size',
+      (tester) async {
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [audioProvider.overrideWith((ref) async => null)],
+      child: MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: appLocalizationsDelegates,
+        home: const GameScreen(),
+      ),
+    ));
+    // iOS can report a zero or tiny window while the app opens or goes to the background.
+    for (final size in const [Size.zero, Size(390, 0), Size(390, 60)]) {
+      tester.view.physicalSize = size * 3;
+      await _settle(tester);
+      expect(tester.takeException(), isNull, reason: '$size');
+    }
+    tester.view.physicalSize = _size * 3;
+    await _settle(tester, seconds: 3);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Level 1'), findsOneWidget);
+  });
+
   testWidgets('plays level 1, presses Next, and level 2 loads cleanly',
       (tester) async {
     tester.view.physicalSize = _size * 3;

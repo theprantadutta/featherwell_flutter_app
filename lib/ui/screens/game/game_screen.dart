@@ -1137,6 +1137,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
           final trayButton = phone ? const Size(50, 54) : hudButton;
           final trayGap = phone ? 6.0 : 10.0;
           final area = Size(size.width, size.height - top - bottom);
+          // iOS can lay out a zero-size window while opening or leaving; an image can't be drawn at 0×0.
+          if (area.isEmpty) return ColoredBox(color: FeltColors.of(context).bg);
           final layout = BoardLayout.of(
             _session.board,
             area,
