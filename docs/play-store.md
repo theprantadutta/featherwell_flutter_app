@@ -7,60 +7,25 @@ Everything Play Console asks for, ready to paste. In-app products: `docs/store-s
 - App name (30 max): **Featherwell: Bird Sort Puzzle**
 - Package: `com.pranta.featherwell`
 - Default language: English (United States)
-- App or game: Game. Category: **Puzzle**. Tags: Puzzle, Relaxing, Casual, Offline, Sorting.
+- App or game: Game. Category: **Puzzle**. Tags: Puzzle, Logic puzzle, Brain teaser, Casual (Play has no sorting or relaxing tag).
 - Free, contains ads, offers in-app purchases.
 - Contact email: prantadutta1997@gmail.com. Website: https://featherwell.pranta.dev (serves `app-ads.txt` once the backend is live; pranta.dev already does).
 - Privacy policy: https://legal.pranta.dev/featherwell/privacy
 
-## Short description (80 max)
+## Store text (Dec 22, 2026)
 
-Calm bird sort puzzle: sort colorful birds and build a song. Relaxing, offline.
+`docs/store/listing/<Play language code>.txt`, one file per language: line 1 is the app name (30 max), line 2 the short description (80 max), and the full description (4000 max) starts after the blank line. English, plus the app's nine other languages (`es-419` and `es-ES` share one text).
 
-## Full description (4000 max)
+To update Play: put every file in one text file with language, app name, short and full description headings, then Store listings > Default listing > Import a file. Compare each field afterwards, because the import uses AI. Screenshots are English for every language.
 
-Featherwell is a calm bird sort puzzle where every flock you complete adds an instrument to the song. Sort colorful birds onto their branches, clear the tree and listen to the music grow. It's a relaxing color sort game you can play offline, in short sessions or long cozy evenings.
+## Keywords (Dec 22, 2026)
 
-HOW TO PLAY
-• Tap a branch to lift the birds at its tip, then tap another branch to move them.
-• Birds can land on an empty branch or on a bird of the same kind.
-• Gather four of a kind and they sing, then fly away together.
-• Clear every branch and the whole tree plays in harmony.
-Simple to learn, satisfying to master: a sorting game that grows into a real logic puzzle and brain teaser as you go.
+Free sources: Play search suggestions (US and each language's main country), Google autocomplete, Google Trends, and the listings of the top bird sort games. They show what players type, not search volumes.
 
-RELAX, NO PRESSURE
-• No timers, no lives and no fail screens.
-• Undo is free and unlimited, and you can restart any level at any time.
-• Every level is proven solvable by our solver, so there's always a way through.
-• Plays fully offline, on the train, on a plane or on the couch.
-
-A SONG THAT GROWS WITH YOU
-• Six birds, six instruments: flute, harp, glockenspiel, marimba, strings and clarinet.
-• Each flock you complete layers its part into the melody, bar by bar.
-• The Daily Song is a fresh puzzle every day. The order you solve it in becomes your own little music box, and a streak to keep.
-
-150 LEVELS, SIX PHASES, THREE BIOMES
-• Grow from Hatchling to Fledgling, Songbird, Chorus, Flock Leader and Maestro, with a feather chest and a themed outfit waiting at the end of each phase.
-• Travel through Sunny Meadow, Blossom Grove and Autumn Woods, by day and by night.
-• New twists arrive gently: thin twigs with less room, sleepy birds that wake when their neighbors sing, and eggs that hatch the moment they're free.
-
-COLLECT AND DRESS UP
-• Fill your Birdbook with real facts about every bird you meet.
-• Earn feathers as you play and dress each bird in beanies, scarves, flower crowns, party hats and more.
-• Outfits are purely for fun. Nothing you wear or buy changes a puzzle.
-
-MADE FOR COMFORT
-• Bold silhouettes for clearer birds, and a reduce-motion option.
-• Smooth motion on 90 Hz and 120 Hz screens.
-• Light and dark themes that follow your device.
-• Hints when you want them, with free hints every day.
-• Your progress saves on your device and can sync across devices when you sign in.
-
-If you enjoy ball sort, water sort or color sorting puzzles and want something softer and more musical, Featherwell is made for you. Sort the birds, build the song, and take a calm minute for yourself.
-
-Featherwell is free to play, with optional ads and optional purchases (Remove Ads and outfit packs). Nothing you buy makes a puzzle easier or harder.
-
-## Keywords (Dec 2026, keywordtool.io Play autocomplete, Games, worldwide)
-Volumes need a paid plan; these are what players type. Used naturally above, never stuffed, and no competitor names. Core: bird sort, bird sort puzzle, bird sort game, color sort, color sort puzzle (trending up), color sorting games, sort puzzle, sort puzzle games, sort puzzle offline. Angle: relaxing puzzle games, relaxing color sorting puzzle games, relaxing puzzle games for short sessions, zen, offline puzzle. Not usable: "no ads" (we show optional ads), "earn money", numbered sequels of other apps.
+- Used: bird sort puzzle, bird sort color puzzle, sorting games (no timer, offline, for adults), color sort puzzle, relaxing puzzle, cozy puzzle, cute bird, music puzzle, logic puzzle, puzzle games for adults, no wifi.
+- Google Trends, worldwide web search, average over 12 months: offline games 77, cozy games 13, water sort 11, color sort 6, bird sort 2.
+- Rank on Dec 22, 2026 (US): first for "featherwell"; not in the first 30 results for the 16 other searches that loaded. Check again a few weeks after the new text goes live.
+- Not usable: "no ads" (we show optional ads), "earn money", other apps' names or numbered sequels, and word lists (against Google's metadata policy).
 
 ## Graphics
 
