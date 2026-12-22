@@ -42,8 +42,8 @@ Status 2026-12-13: steps 1–3 done (simulator checks on iPhone 17 Pro Max and 1
 4. After 1.0.3 (4) is live on the App Store **and** 100% rolled out on Play, the dashboard's App release page can raise the iOS `latest_build` to 4 (iOS players on 3 then see the update notice). Leave `min_supported_build` alone unless a build must be forced.
 5. Delete this section once 1.0.3 (4) is live on iOS.
 
-## Next Mac session: release 1.2.0 (6)
-Skip 1.1.0 (5) on iOS; 1.2.0 (6) holds all of it. Android 1.2.0 (6) was built on Windows on 2026-12-19. New since 1.0.3:
+## Next Mac session: release 1.2.1 (7)
+Skip 1.1.0 (5) and 1.2.0 (6) on iOS; 1.2.1 (7) holds all of it, plus the fix for the iPhone crash when the board is drawn before the window has a size. Android 1.2.1 (7) was built on Windows on 2026-12-22. New since 1.0.3:
 - "Next up" goals on level complete, from level 3.
 - Nine more languages (Settings > Apps > Featherwell > Language). Check the iPhone shows all ten there.
 - The rating card after 3 levels with no one-day wait (`review_min_*_ios`). iOS simulators always show the card; TestFlight never does.
