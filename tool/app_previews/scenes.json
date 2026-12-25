@@ -1,0 +1,133 @@
+{
+  "music": "assets/audio/blossom",
+  "devices": {
+    "iphone": {
+      "size": [
+        886,
+        1920
+      ],
+      "scale": 1.0,
+      "segments": [
+        {
+          "a": 1.0,
+          "b": 3.5,
+          "title": "Sort the birds",
+          "y": 0.275
+        },
+        {
+          "a": 18.0,
+          "b": 24.0,
+          "title": "Four of a kind sing",
+          "y": 0.848,
+          "stem": "robin",
+          "join": 3.6
+        },
+        {
+          "a": 31.6,
+          "b": 35.9,
+          "title": "Every flock joins in",
+          "y": 0.848,
+          "stem": "cardinal",
+          "join": 2.0
+        },
+        {
+          "a": 39.0,
+          "b": 43.0,
+          "title": "Build the song",
+          "y": 0.848,
+          "stem": "parakeet",
+          "join": 1.6
+        },
+        {
+          "a": 44.8,
+          "b": 48.3,
+          "title": "No timers, no stress",
+          "y": 0.848,
+          "stem": "bluebird",
+          "join": 0.9
+        },
+        {
+          "a": 52.3,
+          "b": 57.3,
+          "title": "Hear the full song",
+          "y": 0.848,
+          "stem": "finch",
+          "join": 0.0
+        },
+        {
+          "a": 7.4,
+          "b": 10.4,
+          "title": "Meet every bird",
+          "y": 0.86,
+          "sub": "Some outfits sold separately",
+          "stem": "owl",
+          "join": 0.2
+        }
+      ]
+    },
+    "ipad": {
+      "size": [
+        1200,
+        1600
+      ],
+      "scale": 1.0,
+      "segments": [
+        {
+          "a": 2.0,
+          "b": 4.5,
+          "title": "Sort the birds",
+          "y": 0.62
+        },
+        {
+          "a": 20.0,
+          "b": 26.0,
+          "title": "Four of a kind sing",
+          "y": 0.898,
+          "stem": "robin",
+          "join": 3.6
+        },
+        {
+          "a": 33.3,
+          "b": 37.6,
+          "title": "Every flock joins in",
+          "y": 0.898,
+          "stem": "cardinal",
+          "join": 2.0
+        },
+        {
+          "a": 41.0,
+          "b": 45.0,
+          "title": "Build the song",
+          "y": 0.898,
+          "stem": "parakeet",
+          "join": 1.6
+        },
+        {
+          "a": 46.8,
+          "b": 50.3,
+          "title": "No timers, no stress",
+          "y": 0.898,
+          "stem": "bluebird",
+          "join": 0.9
+        },
+        {
+          "a": 54.3,
+          "b": 59.3,
+          "title": "Hear the full song",
+          "y": 0.898,
+          "stem": "finch",
+          "join": 0.0
+        },
+        {
+          "a": 8.6,
+          "b": 11.6,
+          "title": "Meet every bird",
+          "y": 0.947,
+          "sub": "Some outfits sold separately",
+          "stem": "owl",
+          "join": 0.2
+        }
+      ]
+    }
+  }
+}
