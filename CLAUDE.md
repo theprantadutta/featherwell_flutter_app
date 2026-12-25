@@ -87,7 +87,7 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 - Review (`lib/state/review.dart`, in_app_review): `requestReview` only on Home after a happy moment (phase complete, first three-star clear, Daily Song), 60 days apart: Android after 5 levels and a day, iOS after 3 levels on any day (both tunable; most new players never reach a second day, and an App Store page with no ratings is rarely found) (synced gift flag `review-asked:<time>`). Never wire `requestReview` to a button (stores cap it at about 3 a year and no-op silently); Settings → Rate Featherwell uses `openStoreListing` with App Store id 6844372274.
 
 ## Languages
-- English plus de, es (Latin American), fr, hi, it, pl, pt (Brazilian), ru, tr. The app follows the phone's language; there is no in-app picker. The translations are machine-made: take corrections from native speakers.
+- English plus de, es (Latin American), fr, hi, it, pl, pt (Brazilian), ru, tr. The app follows the phone's language; there is no in-app picker (iOS: `UIPrefersShowingLanguageSettings` keeps Settings > Apps > Featherwell > Language visible on phones with one language). The translations are machine-made: take corrections from native speakers.
 - A new or changed English string needs all nine other ARB files in the same commit, then `flutter gen-l10n`. `test/l10n_test.dart` checks keys, variables, plurals and the platform lists (`CFBundleLocalizations`, `res/xml/locales_config.xml`).
 - Never build a sentence by joining strings, and expect names ({phase}, {item}, {species}) to arrive undeclined.
 - Uppercase with `upperFor(context, ...)` (Turkish i), dates with `DateFormat` skeletons such as `MMMEd()`, never a fixed pattern or locale.
@@ -109,7 +109,7 @@ Relaxing bird sort puzzle; the song builds as flocks complete. Android + iOS fro
 - Crashlytics collects in profile/release only. Release builds use `--obfuscate --split-debug-info=build/symbols`, then `firebase crashlytics:symbols:upload` (see docs/analytics.md).
 
 ## iOS
-- Pending Mac work (iOS release 1.0.3 (4) and its checks): `docs/app-store.md` → "Next Mac session".
+- Pending Mac work: the "Next Mac session" sections in `docs/app-store.md`.
 - App Store setup, listing, IAP IDs, art and release steps: `docs/app-store.md`. Build: `./tool/release_ios.sh [--upload]` (Release signs manually with the distribution profile; Xcode has no Apple account signed in).
 - Swift Package Manager, no CocoaPods. Gitignored `ios/Runner/GoogleService-Info.plist` must be present.
 - App Store product IDs are the shared IDs prefixed with `com.pranta.featherwell.`; `InappBillingClient` maps them.

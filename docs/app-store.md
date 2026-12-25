@@ -19,6 +19,7 @@ App Store product IDs are unique per developer account, so iOS uses the shared I
 ## Art
 - Screenshots: App Store Connect wants iPhone "medium display" (1206×2622) and iPad 13" (2064×2752); smaller sizes scale down from these. Framed sets in `app_store_screenshots/`, rendered by `python3 tool/store_screenshots.py` from raw simulator captures in `iphone_screenshots/` and `ipad_screenshots/` (gitignored; iPhone 17 Pro Max and iPad Pro 13" simulators). 04-board-blossom is not uploaded (10 max).
 - Header (3840×1646) and search results (3840×2560) images: `python3 tool/app_store_creative.py` → `docs/store/`. Key art stays inside the centered safe area.
+- App previews (iPhone 886×1920, iPad 1200×1600, 28 s): `app_store_previews/`, recorded and rendered with `tool/app_previews/` (see its README).
 - Seeded progress for captures (debug only, compiled out of release): `flutter run --debug --dart-define=SHOT_SEED=true [--dart-define=SHOT_SEED_LEVEL=113]` on a fresh install.
 
 ## Build and upload
@@ -26,23 +27,10 @@ App Store product IDs are unique per developer account, so iOS uses the shared I
 - `./tool/release_ios.sh` builds the obfuscated IPA, uploads the archive's dSYMs to Crashlytics (that is how iOS Dart frames get symbolicated; `firebase crashlytics:symbols:upload` only handles Android) and checks the IPA has production push and a distribution signature. `--upload` opens the IPA in Transporter; press Deliver.
 - Bump `version:` in `pubspec.yaml` for every upload (the build number must grow).
 
-## Next Mac session: release 1.0.3 (4)
-Android 1.0.3 (4) was built on Windows on 2026-12-11. To ship the same version on iOS:
-
-Status 2026-12-13: steps 1–3 done (simulator checks on iPhone 17 Pro Max and 17e; reframed screenshots, header and search results art uploaded with the version); 1.0.3 (4) is waiting for review with automatic release. 1.0.1 (2) was approved. Left: step 4, then step 5.
-1. `git pull` on master, then `flutter pub get`. New plugins since 1.0.2 (3): `in_app_review` and `refresh_rate` (both Swift Package Manager, so Xcode resolves them; no CocoaPods), and `in_app_update` (Android only; iOS skips it).
-2. Check on a simulator or device before uploading:
-   - The App icon is now the flat bluebird on navy (changed in 1.0.2). The App Store screenshots still show the old icon: regenerate `app_store_screenshots/` (see Art above) and upload them with this version.
-   - Settings → Help → "Rate Featherwell" opens the App Store page (`openStoreListing`, id 6844372274).
-   - Settings must not show "Smooth motion" on iOS (Android-only toggle; ProMotion already runs at 120 Hz through `CADisableMinimumFrameDurationOnPhone`).
-   - The game screen's bottom bar on iPhone SE and Pro Max: slimmer undo and hint, instrument chips fill the tray, nothing overflows.
-   - The review card (`requestReview`) only shows on Home after a happy moment, with 5+ levels cleared and a day since install. TestFlight never displays it; in debug it shows Apple's test sheet.
-   - Music stops when the app goes to the background and resumes on return.
-3. `./tool/release_ios.sh --upload`, then Deliver in Transporter. What's new: smoother animation on high refresh rate screens, a rate button in Settings, a bigger instrument tray, and bug fixes.
-4. After 1.0.3 (4) is live on the App Store **and** 100% rolled out on Play, the dashboard's App release page can raise the iOS `latest_build` to 4 (iOS players on 3 then see the update notice). Leave `min_supported_build` alone unless a build must be forced.
-5. Delete this section once 1.0.3 (4) is live on iOS.
-
 ## Next Mac session: release 1.2.1 (7)
+Status 2026-12-25: 1.0.3 (4) is live. 1.2.1 (7) is built and checked on simulators (iPhone 17 Pro, iPad Pro 13"): Next up, languages, rating card, Share and the password eye. Its App Store version has the release notes and the new app previews. App Privacy already matches policy 1.3. Left: upload the build and submit; a Retention row from a fresh install (needs the live API); once 1.2.1 is live and 100% rolled out on Play, raise the iOS `latest_build` to 7 on the dashboard's App release page, then delete this section.
+The iOS build also has two small fixes that Android's 1.2.1 (7) lacks: the Language row always shows in iOS Settings, and the German How to play footer fits narrow phones.
+
 Skip 1.1.0 (5) and 1.2.0 (6) on iOS; 1.2.1 (7) holds all of it, plus the fix for the iPhone crash when the board is drawn before the window has a size. Android 1.2.1 (7) was built on Windows on 2026-12-22. New since 1.0.3:
 - "Next up" goals on level complete, from level 3.
 - Nine more languages (Settings > Apps > Featherwell > Language). Check the iPhone shows all ten there.
