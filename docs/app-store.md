@@ -28,7 +28,7 @@ App Store product IDs are unique per developer account, so iOS uses the shared I
 - Bump `version:` in `pubspec.yaml` for every upload (the build number must grow).
 
 ## Next Mac session: release 1.2.1 (7)
-Status 2026-12-25: 1.0.3 (4) is live. 1.2.1 (7) is built and checked on simulators (iPhone 17 Pro, iPad Pro 13"): Next up, languages, rating card, Share and the password eye. Its App Store version has the release notes and the new app previews. App Privacy already matches policy 1.3. Left: upload the build and submit; a Retention row from a fresh install (needs the live API); once 1.2.1 is live and 100% rolled out on Play, raise the iOS `latest_build` to 7 on the dashboard's App release page, then delete this section.
+Status 2026-12-25: 1.0.3 (4) is live. 1.2.1 (7) is built and checked on simulators (iPhone 17 Pro, iPad Pro 13"): Next up, languages, rating card, Share and the password eye. Its App Store version has the release notes and the new app previews. App Privacy already matches policy 1.3. Submitted for review on 2026-12-25 with automatic release. Left: a Retention row from a fresh install (needs the live API); once 1.2.1 is live and 100% rolled out on Play, raise the iOS `latest_build` to 7 on the dashboard's App release page, then delete this section.
 The iOS build also has two small fixes that Android's 1.2.1 (7) lacks: the Language row always shows in iOS Settings, and the German How to play footer fits narrow phones.
 
 Skip 1.1.0 (5) and 1.2.0 (6) on iOS; 1.2.1 (7) holds all of it, plus the fix for the iPhone crash when the board is drawn before the window has a size. Android 1.2.1 (7) was built on Windows on 2026-12-22. New since 1.0.3:
