@@ -116,18 +116,26 @@ class _HowToPlayScreenState extends State<HowToPlayScreen> {
                       borderRadius: BorderRadius.circular(5),
                     ),
                   ),
-                const Spacer(),
-                if (!last)
-                  TextButton(
-                    onPressed: _close,
-                    child: Text(
-                      l10n.howToSkip,
-                      style: text.label.copyWith(
-                        color: c.inkMuted,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ),
+                Expanded(
+                  child: last
+                      ? const SizedBox.shrink()
+                      : Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: TextButton(
+                              onPressed: _close,
+                              child: Text(
+                                l10n.howToSkip,
+                                style: text.label.copyWith(
+                                  color: c.inkMuted,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                ),
                 const SizedBox(width: 10),
                 FeltButton(
                   label: last ? l10n.howToGotIt : l10n.howToNext,
