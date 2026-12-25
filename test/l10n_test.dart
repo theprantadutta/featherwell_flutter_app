@@ -23,6 +23,8 @@ void main() {
     final ios = File('ios/Runner/Info.plist').readAsStringSync();
     final listed = RegExp(r'CFBundleLocalizations</key>\s*<array>(.*?)</array>', dotAll: true).firstMatch(ios)![1]!;
     expect({for (final m in RegExp('<string>(.*?)</string>').allMatches(listed)) m[1]}, languages.toSet());
+    // Without this key iOS hides Settings > Featherwell > Language on phones with a single language.
+    expect(ios, matches(RegExp(r'UIPrefersShowingLanguageSettings</key>\s*<true/>')));
     final android = File('android/app/src/main/res/xml/locales_config.xml').readAsStringSync();
     expect({for (final m in RegExp('android:name="(.*?)"').allMatches(android)) m[1]}, languages.toSet());
   });
